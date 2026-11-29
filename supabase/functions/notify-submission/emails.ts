@@ -86,6 +86,33 @@ export function reviewEmail(submission: Submission, organiser: Organiser, today:
   }
 }
 
+/** A submission in the evening digest, with the organiser's email address. */
+export type DigestItem = { submission: Submission; email: string }
+
+/**
+ * One email to Nico listing the submissions that came in after the day's review email limit
+ * (settings.review_emails_per_day) was reached.
+ */
+export function digestEmail(items: DigestItem[], today: string, dashboardUrl: string): Email {
+  const count = `${items.length} ${items.length === 1 ? 'submission' : 'submissions'}`
+  const lines = [
+    `${count} came in after today's limit of review emails, so they're collected here.`,
+    'If this looks like a flood of spam, switch submissions_open off in the settings table.',
+  ]
+  for (const { submission, email } of items) {
+    const days = daysUntil(submission.dateStart, today)
+    lines.push(
+      '',
+      `${submission.kind === 'claim' ? 'Claim' : 'New event'}: ${submission.name}`,
+      `  ${submission.city}, ${submission.country} · ${formatDates(submission.dateStart, submission.dateEnd)} (starts in ${days} ${days === 1 ? 'day' : 'days'})`,
+      `  From: ${email} · Role: ${submission.organiser_role}`,
+      `  Submission id: ${submission.id}`,
+    )
+  }
+  lines.push('', 'To decide, open event_submissions in the table editor:', dashboardUrl)
+  return { subject: `Review digest: ${count}`, text: lines.join('\n') }
+}
+
 /** The email to the organiser once their submission is decided, or null when none is sent. */
 export function decisionEmail(submission: Submission): Email | null {
   const event = `${submission.name} (${formatDates(submission.dateStart, submission.dateEnd)}, ${submission.city})`

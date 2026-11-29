@@ -1,6 +1,6 @@
 // Run with `deno test supabase/functions/notify-submission`
 import { assertEquals, assertStringIncludes } from 'jsr:@std/assert@1'
-import { daysUntil, decisionEmail, formatDates, reviewEmail, type Submission } from './emails.ts'
+import { daysUntil, decisionEmail, digestEmail, formatDates, reviewEmail, type Submission } from './emails.ts'
 
 const submission: Submission = {
   id: '6b1f1c1e-0000-4000-8000-000000000001',
@@ -66,4 +66,34 @@ Deno.test('organisers hear about approvals and rejections only', () => {
   assertStringIncludes(rejected?.text ?? '', 'Reason: Already listed')
   assertEquals(decisionEmail({ ...submission, status: 'spam' }), null)
   assertEquals(decisionEmail({ ...submission, status: 'withdrawn' }), null)
+})
+
+Deno.test('the digest lists every held submission', () => {
+  const claim = {
+    ...submission,
+    id: '6b1f1c1e-0000-4000-8000-000000000002',
+    kind: 'claim' as const,
+    name: 'Zurich Open',
+  }
+  const email = digestEmail(
+    [
+      { submission, email: 'anna@scbasel.ch' },
+      { submission: claim, email: 'ben@example.com' },
+    ],
+    '2026-10-25',
+    'https://supabase.com/dashboard/project/abc/editor',
+  )
+  assertEquals(email.subject, 'Review digest: 2 submissions')
+  for (const part of [
+    'New event: Basel Winter Meet',
+    'Claim: Zurich Open',
+    'From: anna@scbasel.ch',
+    'From: ben@example.com',
+    '14–15 Nov 2026 (starts in 20 days)',
+    submission.id,
+    claim.id,
+    'submissions_open',
+  ]) {
+    assertStringIncludes(email.text, part)
+  }
 })

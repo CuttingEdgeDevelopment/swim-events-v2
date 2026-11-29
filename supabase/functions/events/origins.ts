@@ -9,9 +9,16 @@ const ALLOWED = [
 export const isAllowedOrigin = (origin: string | null): origin is string =>
   !!origin && ALLOWED.some((pattern) => pattern.test(origin))
 
-/** The visitor's IP: the first entry of x-forwarded-for, set by the Supabase gateway. */
+/**
+ * The visitor's IP. Supabase runs behind Cloudflare, which sets cf-connecting-ip itself and refuses
+ * requests that send their own (tested 29 Nov 2026: 403). The gateway also replaced a faked
+ * x-forwarded-for, so its first entry is the fallback if Cloudflare's header is ever missing.
+ */
 export const clientIp = (headers: Headers): string =>
-  headers.get('x-forwarded-for')?.split(',')[0]?.trim() || headers.get('x-real-ip') || 'unknown'
+  headers.get('cf-connecting-ip')?.trim() ||
+  headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
+  headers.get('x-real-ip') ||
+  'unknown'
 
 /** SHA-256 of salt + IP, so the database never stores an address. */
 export async function hashIp(ip: string, salt: string): Promise<string> {

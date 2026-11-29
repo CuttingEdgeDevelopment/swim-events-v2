@@ -30,7 +30,11 @@ Deno.test('other sites and missing origins are refused', () => {
   }
 })
 
-Deno.test('the visitor IP is the first forwarded address', () => {
+Deno.test("the visitor IP is Cloudflare's address, else the first forwarded one", () => {
+  assertEquals(
+    clientIp(new Headers({ 'cf-connecting-ip': '198.51.100.4', 'x-forwarded-for': '203.0.113.7, 10.0.0.1' })),
+    '198.51.100.4',
+  )
   assertEquals(clientIp(new Headers({ 'x-forwarded-for': '203.0.113.7, 10.0.0.1' })), '203.0.113.7')
   assertEquals(clientIp(new Headers({ 'x-real-ip': '203.0.113.8' })), '203.0.113.8')
   assertEquals(clientIp(new Headers()), 'unknown')
