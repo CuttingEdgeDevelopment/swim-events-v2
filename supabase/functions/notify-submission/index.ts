@@ -10,6 +10,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
 import { decisionEmail, digestEmail, type Email, reviewEmail, type Submission } from './emails.ts'
+import { sameSecret } from './secret.ts'
 
 type WebhookPayload =
   | {
@@ -138,7 +139,7 @@ async function onDecision(submission: Submission, before: Submission): Promise<v
 
 Deno.serve(async (request) => {
   // The webhook sends this header; anyone else calling the function is turned away
-  if (request.headers.get('x-webhook-secret') !== env('WEBHOOK_SECRET')) {
+  if (!(await sameSecret(request.headers.get('x-webhook-secret'), env('WEBHOOK_SECRET')))) {
     return new Response('Forbidden', { status: 403 })
   }
 
