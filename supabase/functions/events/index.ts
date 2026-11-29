@@ -6,6 +6,7 @@
 // - Rate limit per visitor (hashed IP), set in the `settings` table; events_rate_limit = 0 turns it off.
 // - verify_jwt is off (supabase/config.toml): visitors aren't signed in.
 //
+// Secret (Edge Functions > Secrets): RATE_LIMIT_SALT, a random value that salts the visitor hashes.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
@@ -37,7 +38,7 @@ const json = (body: unknown, status: number, headers: Record<string, string> = {
 
 /** True when the visitor is within the limit. A failing check lets the request through. */
 async function withinLimit(request: Request): Promise<boolean> {
-  const key = await hashIp(clientIp(request.headers), env('SUPABASE_SERVICE_ROLE_KEY'))
+  const key = await hashIp(clientIp(request.headers), env('RATE_LIMIT_SALT'))
   const { data, error } = await supabase.rpc('events_rate_check', { visitor_key: key })
   if (error) {
     console.error('Rate limit check failed, letting the request through:', error.message)
