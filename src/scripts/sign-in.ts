@@ -185,6 +185,10 @@ export function initSignIn(section: HTMLElement, onSignedIn: () => void): SignIn
   }
 
   function sendProblem(error: { status?: number; code?: string; message: string }): string {
+    // The site-wide limit on sign-in emails (Supabase Auth rate limits), not this visitor's tries
+    if (error.code === 'over_email_send_rate_limit') {
+      return `We can't send more sign-in codes right now. Please try again later or tomorrow, or write to ${CONTACT_EMAIL}.`
+    }
     if (error.status === 429 || error.code?.startsWith('over_')) {
       return 'Too many codes were asked for in a short time. Wait a few minutes, then try again.'
     }
