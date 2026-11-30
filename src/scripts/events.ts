@@ -251,7 +251,10 @@ function renderCard(template: HTMLTemplateElement, event: SwimEvent, today: Cale
   const unit = field(card, 'unit')
 
   if (atBuild) {
-    reserve(field(card, 'countdown'))
+    const countdown = field(card, 'countdown')
+    reserve(countdown)
+    // For the inline script in src/pages/index.astro, which fills the countdown before first paint
+    countdown.dataset.start = event.dateStart.slice(0, 10)
     return card
   }
   switch (timing.kind) {
@@ -287,8 +290,10 @@ function renderPastRow(template: HTMLTemplateElement, event: SwimEvent, today: C
   fillName(row, event)
   fillPlace(field(row, 'place'), event, listLocation(event))
   fillDates(field(row, 'dates'), event)
-  if (atBuild) reserve(field(row, 'finished'))
-  else {
+  if (atBuild) {
+    reserve(field(row, 'finished'))
+    field(row, 'finished').dataset.end = event.dateEnd.slice(0, 10)
+  } else {
     field(row, 'finished').textContent = daysAgo === 1 ? 'Finished yesterday' : `Finished ${daysAgo} days ago`
   }
   fillShare(field(row, 'actions'), event)
@@ -370,6 +375,7 @@ function renderNextCard(template: HTMLTemplateElement, event: SwimEvent, daysToG
   if (atBuild) {
     reserve(field(card, 'number'))
     reserve(field(card, 'unit'))
+    field(card, 'countdown').dataset.start = event.dateStart.slice(0, 10)
     return card
   }
   field(card, 'number').textContent = String(daysToGo)
