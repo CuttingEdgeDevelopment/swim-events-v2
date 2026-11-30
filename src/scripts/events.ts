@@ -861,5 +861,8 @@ export function initEvents(load: LoadEvents): void {
   initFilters()
   initYearFilter()
   renderToday(localToday())
+  // The built page already has its "Add to calendar" buttons: load their script now, so they show
+  // without waiting for the latest events
+  if (document.querySelector('add-to-calendar-button')) calendarScript ??= import('add-to-calendar-button')
   loadEvents()
 }
