@@ -9,6 +9,7 @@ import {
   toLocalDate,
   type CalendarDate,
 } from '../lib/countdown'
+import { COUNTDOWN_TEXT, finishedText, unitText } from '../lib/countdown-text'
 import {
   eventCountries,
   eventYears,
@@ -31,10 +32,8 @@ import { initClickTracking, labelEvent } from '../lib/analytics'
 import { field, fillDates, fillName, fillPlace, flagImage } from '../lib/event-card'
 import { initShare, shareButton } from './share'
 
-const LOCALE = 'en-US'
-// Day-month-year, as in the design ("18 October 2026")
-const headerDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' })
+const headerDate = new Intl.DateTimeFormat(COUNTDOWN_TEXT.date.locale, COUNTDOWN_TEXT.date.options)
+const weekday = new Intl.DateTimeFormat(COUNTDOWN_TEXT.weekday.locale, COUNTDOWN_TEXT.weekday.options)
 const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
 const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
 
@@ -271,9 +270,9 @@ function renderCard(template: HTMLTemplateElement, event: SwimEvent, today: Cale
       break
     case 'upcoming':
       number.textContent = String(timing.daysToGo)
-      unit.textContent = timing.daysToGo === 1 ? 'day to go' : 'days to go'
+      unit.textContent = unitText(timing.daysToGo)
       if (timing.daysToGo === 1) {
-        badge.textContent = 'Tomorrow'
+        badge.textContent = COUNTDOWN_TEXT.tomorrow
         badge.hidden = false
       }
       break
@@ -294,7 +293,7 @@ function renderPastRow(template: HTMLTemplateElement, event: SwimEvent, today: C
     reserve(field(row, 'finished'))
     field(row, 'finished').dataset.end = event.dateEnd.slice(0, 10)
   } else {
-    field(row, 'finished').textContent = daysAgo === 1 ? 'Finished yesterday' : `Finished ${daysAgo} days ago`
+    field(row, 'finished').textContent = finishedText(daysAgo)
   }
   fillShare(field(row, 'actions'), event)
   setEventId(row, event)
@@ -379,7 +378,7 @@ function renderNextCard(template: HTMLTemplateElement, event: SwimEvent, daysToG
     return card
   }
   field(card, 'number').textContent = String(daysToGo)
-  field(card, 'unit').textContent = daysToGo === 1 ? 'day to go' : 'days to go'
+  field(card, 'unit').textContent = unitText(daysToGo)
   return card
 }
 

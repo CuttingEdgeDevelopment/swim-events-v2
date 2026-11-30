@@ -5,6 +5,7 @@ import FeaturedEventTemplate from '@components/FeaturedEventTemplate.astro'
 import ShareMenu from '@components/ShareMenu.astro'
 import { Icon } from 'astro-icon/components'
 import { Notification, Tabs, TabsList, TabsPanel, TabsTab } from 'accessible-astro-components'
+import { COUNTDOWN_TEXT } from '../lib/countdown-text'
 ---
 
 <DefaultLayout
@@ -132,51 +133,50 @@ import { Notification, Tabs, TabsList, TabsPanel, TabsTab } from 'accessible-ast
     and src/scripts/events.ts fills them once the latest events have loaded. That takes a moment, so
     this fills them from the built page right away, before the first paint. It skips anything that
     has started or ended since the build; the full render shows those a moment later, as before.
-    Keep the texts in step with renderToday, renderCard, renderNextCard and renderPastRow.
+    The words come from src/lib/countdown-text.ts, the same as the full render's.
   */}
-  <script is:inline>
-    ;(() => {
-      const now = new Date()
-      const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
-      const daysTo = (iso) => {
-        const [year, month, day] = iso.split('-').map(Number)
-        return Math.round((Date.UTC(year, month - 1, day) - today) / 86_400_000)
-      }
-      const show = (element, text) => {
-        if (!element) return
-        element.textContent = text
-        delete element.dataset.pending
-      }
+  <script is:inline define:vars={{ text: COUNTDOWN_TEXT }}>
+    const now = new Date()
+    const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
+    const daysTo = (iso) => {
+      const [year, month, day] = iso.split('-').map(Number)
+      return Math.round((Date.UTC(year, month - 1, day) - today) / 86_400_000)
+    }
+    const show = (element, content) => {
+      if (!element) return
+      element.textContent = content
+      delete element.dataset.pending
+    }
 
-      const header = document.getElementById('today')
-      if (header) {
-        const date = new Date(now.getFullYear(), now.getMonth(), now.getDate())
-        const time = header.querySelector('[data-field="date"]')
-        show(header.querySelector('[data-field="weekday"]'), date.toLocaleDateString('en-US', { weekday: 'long' }))
-        show(time, date.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))
-        time.dateTime = new Date(today).toISOString().slice(0, 10)
-        header.hidden = false
-        delete header.dataset.pending
+    const header = document.getElementById('today')
+    if (header) {
+      const date = new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      const time = header.querySelector('[data-field="date"]')
+      show(header.querySelector('[data-field="weekday"]'), date.toLocaleDateString(text.weekday.locale, text.weekday.options))
+      show(time, date.toLocaleDateString(text.date.locale, text.date.options))
+      time.dateTime = new Date(today).toISOString().slice(0, 10)
+      header.hidden = false
+      delete header.dataset.pending
+    }
+
+    document.querySelectorAll('#featured-events [data-start], #upcoming-events [data-start]').forEach((countdown) => {
+      const days = daysTo(countdown.dataset.start)
+      if (!(days > 0)) return
+      show(countdown.querySelector('[data-field="number"]'), String(days))
+      show(countdown.querySelector('[data-field="unit"]'), days === 1 ? text.dayToGo : text.daysToGo)
+      delete countdown.dataset.pending
+      const badge = countdown.parentElement.querySelector('[data-field="badge"]')
+      if (days === 1 && badge) {
+        badge.textContent = text.tomorrow
+        badge.hidden = false
       }
+    })
 
-      document.querySelectorAll('#featured-events [data-start], #upcoming-events [data-start]').forEach((countdown) => {
-        const days = daysTo(countdown.dataset.start)
-        if (!(days > 0)) return
-        show(countdown.querySelector('[data-field="number"]'), String(days))
-        show(countdown.querySelector('[data-field="unit"]'), days === 1 ? 'day to go' : 'days to go')
-        delete countdown.dataset.pending
-        const badge = countdown.parentElement.querySelector('[data-field="badge"]')
-        if (days === 1 && badge) {
-          badge.textContent = 'Tomorrow'
-          badge.hidden = false
-        }
-      })
-
-      document.querySelectorAll('#past-events [data-end]').forEach((finished) => {
-        const days = -daysTo(finished.dataset.end)
-        if (days > 0) show(finished, days === 1 ? 'Finished yesterday' : `Finished ${days} days ago`)
-      })
-    })()
+    document.querySelectorAll('#past-events [data-end]').forEach((finished) => {
+      const days = -daysTo(finished.dataset.end)
+      if (days === 1) show(finished, text.finishedYesterday)
+      else if (days > 1) show(finished, text.finishedDaysAgo.replace('{days}', days))
+    })
   </script>
 
   <FeaturedEventTemplate />
