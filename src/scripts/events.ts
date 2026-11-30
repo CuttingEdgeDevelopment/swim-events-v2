@@ -9,6 +9,7 @@ import {
   toLocalDate,
   type CalendarDate,
 } from '../lib/countdown'
+import { COUNTDOWN_TEXT, finishedText, unitText } from '../lib/countdown-text'
 import {
   eventCountries,
   eventYears,
@@ -31,10 +32,8 @@ import { initClickTracking, labelEvent } from '../lib/analytics'
 import { field, fillDates, fillName, fillPlace, flagImage } from '../lib/event-card'
 import { initShare, shareButton } from './share'
 
-const LOCALE = 'en-US'
-// Day-month-year, as in the design ("18 October 2026")
-const headerDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-const weekday = new Intl.DateTimeFormat(LOCALE, { weekday: 'long' })
+const headerDate = new Intl.DateTimeFormat(COUNTDOWN_TEXT.date.locale, COUNTDOWN_TEXT.date.options)
+const weekday = new Intl.DateTimeFormat(COUNTDOWN_TEXT.weekday.locale, COUNTDOWN_TEXT.weekday.options)
 const monthYear = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' })
 const time = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
 
@@ -251,7 +250,10 @@ function renderCard(template: HTMLTemplateElement, event: SwimEvent, today: Cale
   const unit = field(card, 'unit')
 
   if (atBuild) {
-    reserve(field(card, 'countdown'))
+    const countdown = field(card, 'countdown')
+    reserve(countdown)
+    // For the inline script in src/pages/index.astro, which fills the countdown before first paint
+    countdown.dataset.start = event.dateStart.slice(0, 10)
     return card
   }
   switch (timing.kind) {
@@ -268,9 +270,9 @@ function renderCard(template: HTMLTemplateElement, event: SwimEvent, today: Cale
       break
     case 'upcoming':
       number.textContent = String(timing.daysToGo)
-      unit.textContent = timing.daysToGo === 1 ? 'day to go' : 'days to go'
+      unit.textContent = unitText(timing.daysToGo)
       if (timing.daysToGo === 1) {
-        badge.textContent = 'Tomorrow'
+        badge.textContent = COUNTDOWN_TEXT.tomorrow
         badge.hidden = false
       }
       break
@@ -287,9 +289,11 @@ function renderPastRow(template: HTMLTemplateElement, event: SwimEvent, today: C
   fillName(row, event)
   fillPlace(field(row, 'place'), event, listLocation(event))
   fillDates(field(row, 'dates'), event)
-  if (atBuild) reserve(field(row, 'finished'))
-  else {
-    field(row, 'finished').textContent = daysAgo === 1 ? 'Finished yesterday' : `Finished ${daysAgo} days ago`
+  if (atBuild) {
+    reserve(field(row, 'finished'))
+    field(row, 'finished').dataset.end = event.dateEnd.slice(0, 10)
+  } else {
+    field(row, 'finished').textContent = finishedText(daysAgo)
   }
   fillShare(field(row, 'actions'), event)
   setEventId(row, event)
@@ -370,10 +374,11 @@ function renderNextCard(template: HTMLTemplateElement, event: SwimEvent, daysToG
   if (atBuild) {
     reserve(field(card, 'number'))
     reserve(field(card, 'unit'))
+    field(card, 'countdown').dataset.start = event.dateStart.slice(0, 10)
     return card
   }
   field(card, 'number').textContent = String(daysToGo)
-  field(card, 'unit').textContent = daysToGo === 1 ? 'day to go' : 'days to go'
+  field(card, 'unit').textContent = unitText(daysToGo)
   return card
 }
 
@@ -856,5 +861,8 @@ export function initEvents(load: LoadEvents): void {
   initFilters()
   initYearFilter()
   renderToday(localToday())
+  // The built page already has its "Add to calendar" buttons: load their script now, so they show
+  // without waiting for the latest events
+  if (document.querySelector('add-to-calendar-button')) calendarScript ??= import('add-to-calendar-button')
   loadEvents()
 }

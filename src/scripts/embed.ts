@@ -11,6 +11,7 @@ import {
   parseCalendarDate,
   toLocalDate,
 } from '../lib/countdown'
+import { COUNTDOWN_TEXT, unitText } from '../lib/countdown-text'
 import { countryCode } from '../lib/countries'
 import { listLocation, parseLocation } from '../lib/locations'
 import { initClickTracking, labelEvent } from '../lib/analytics'
@@ -198,9 +199,9 @@ function card(template: HTMLTemplateElement, event: SwimEvent): DocumentFragment
       break
     case 'upcoming':
       field(root, 'number').textContent = String(timing.daysToGo)
-      field(root, 'unit').textContent = timing.daysToGo === 1 ? 'day to go' : 'days to go'
+      field(root, 'unit').textContent = unitText(timing.daysToGo)
       if (timing.daysToGo === 1) {
-        badge.textContent = 'Tomorrow'
+        badge.textContent = COUNTDOWN_TEXT.tomorrow
         badge.hidden = false
       }
       break
