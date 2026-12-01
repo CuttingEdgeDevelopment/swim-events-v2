@@ -10,6 +10,8 @@ export const COUNTDOWN_TEXT = {
   finishedYesterday: 'Finished yesterday',
   /** `{days}` is replaced by the number. */
   finishedDaysAgo: 'Finished {days} days ago',
+  /** Read out by screen readers for "2 / 5 days" on a running event. */
+  dayOfTotal: 'Day {day} of {total}',
   /** "Monday" in "Happy Monday · 30 November 2026" */
   weekday: { locale: 'en-US', options: { weekday: 'long' } },
   /** "30 November 2026", day-month-year as in the design */
@@ -22,3 +24,7 @@ export const unitText = (days: number): string => (days === 1 ? COUNTDOWN_TEXT.d
 /** "Finished yesterday" or "Finished 3 days ago". */
 export const finishedText = (days: number): string =>
   days === 1 ? COUNTDOWN_TEXT.finishedYesterday : COUNTDOWN_TEXT.finishedDaysAgo.replace('{days}', String(days))
+
+/** "Day 2 of 5", for screen readers. */
+export const progressText = (day: number, total: number): string =>
+  COUNTDOWN_TEXT.dayOfTotal.replace('{day}', String(day)).replace('{total}', String(total))
