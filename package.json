@@ -35,7 +35,7 @@
     "@types/sanitize-html": "^2.16.1",
     "@typescript-eslint/eslint-plugin": "^8.72.2",
     "@typescript-eslint/parser": "^8.59.1",
-    "astro": "^7.4.10",
+    "astro": "^7.4.13",
     "astro-compress": "^2.4.3",
     "astro-eslint-parser": "^3.2.0",
     "astro-icon": "^1.1.5",
@@ -56,10 +56,10 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
-    "@astrojs/sitemap": "^3.7.3",
+    "@astrojs/sitemap": "^3.7.6",
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.3.5",
-    "accessible-astro-components": "^5.8.1",
+    "accessible-astro-components": "^5.9.0",
     "add-to-calendar-button": "3.6.0",
     "astro-seo": "^1.1.0",
     "typescript": "^6.0.3"
