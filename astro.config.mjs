@@ -86,7 +86,12 @@ export default defineConfig({
     // After compress(), so it hashes the inline scripts as they are finally written
     cspInlineHashes(),
     icon(),
-    sitemap({ filter: (page) => !NOT_IN_SITEMAP.some((path) => new URL(page).pathname.startsWith(path)) }),
+    sitemap({
+      filter: (page) => !NOT_IN_SITEMAP.some((path) => new URL(page).pathname.startsWith(path)),
+      // Only the home page changes (its events, rebuilt every night): give it the build date.
+      // The other pages get none, as Google ignores a date that isn't accurate.
+      serialize: (item) => (new URL(item.url).pathname === '/' ? { ...item, lastmod: new Date().toISOString() } : item),
+    }),
   ],
   vite: viteConfig,
   env: {
