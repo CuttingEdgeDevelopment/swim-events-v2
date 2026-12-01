@@ -172,6 +172,31 @@ import { COUNTDOWN_TEXT } from '../lib/countdown-text'
       }
     })
 
+    // "Happening now": the Ongoing or Starts today badge, and "2 / 5 days" for longer meets
+    document.querySelectorAll('#featured-events [data-live-start]').forEach((card) => {
+      const toStart = daysTo(card.dataset.liveStart)
+      const toEnd = daysTo(card.dataset.liveEnd)
+      if (toStart > 0 || toEnd < 0) return
+      const field = (name) => card.querySelector(`[data-field="${name}"]`)
+      const ongoing = field('badge-ongoing')
+      if (toStart === 0) {
+        ongoing.hidden = true
+        field('badge-today').hidden = false
+      }
+      delete ongoing.dataset.pending
+      const progress = field('progress')
+      const day = 1 - toStart
+      const total = toEnd - toStart + 1
+      if (total > 1) {
+        field('day').textContent = String(day)
+        field('total').textContent = String(total)
+        field('progress-text').textContent = text.dayOfTotal.replace('{day}', day).replace('{total}', total)
+        delete progress.dataset.pending
+      } else {
+        progress.hidden = true
+      }
+    })
+
     document.querySelectorAll('#past-events [data-end]').forEach((finished) => {
       const days = -daysTo(finished.dataset.end)
       if (days === 1) show(finished, text.finishedYesterday)

@@ -9,7 +9,7 @@ import {
   toLocalDate,
   type CalendarDate,
 } from '../lib/countdown'
-import { COUNTDOWN_TEXT, finishedText, unitText } from '../lib/countdown-text'
+import { COUNTDOWN_TEXT, finishedText, progressText, unitText } from '../lib/countdown-text'
 import {
   eventCountries,
   eventYears,
@@ -345,10 +345,14 @@ function renderLiveCard(template: HTMLTemplateElement, event: SwimEvent, today: 
   if (atBuild) {
     reserve(field(card, 'badge-ongoing'))
     reserve(field(card, 'progress'))
+    // For the inline script in src/pages/index.astro, which fills the badge and progress before first paint
+    const item = card.firstElementChild as HTMLElement
+    item.dataset.liveStart = event.dateStart.slice(0, 10)
+    item.dataset.liveEnd = event.dateEnd.slice(0, 10)
   } else if (total > 1) {
     field(card, 'day').textContent = String(day)
     field(card, 'total').textContent = String(total)
-    field(card, 'progress-text').textContent = `Day ${day} of ${total}`
+    field(card, 'progress-text').textContent = progressText(day, total)
   } else {
     field(card, 'progress').hidden = true
   }
