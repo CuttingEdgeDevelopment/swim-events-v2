@@ -14,6 +14,9 @@ export const MIN_DAYS_AHEAD = 3
 export const MAX_YEARS_AHEAD = 3
 export const MAX_EVENT_DAYS = 31
 export const NOTE_MAX = 1000
+export const ATHLETES_MAX = 5
+export const ATHLETE_NAME_MAX = 80
+export const COURSES = ['SCM', 'LCM', 'SCY', 'OW'] as const
 
 export type SubmissionFields = {
   name: string
@@ -25,6 +28,18 @@ export type SubmissionFields = {
   note: string
   role: string
   organiser: boolean
+  // the optional details, empty when left out
+  course: string
+  startTime: string
+  venue: string
+  host: string
+  federationId: string
+  seriesId: string
+  resultsLink: string
+  price: string
+  ticketsLink: string
+  /** The names as typed, separated by commas */
+  athletes: string
 }
 
 export type FieldName = keyof SubmissionFields
@@ -81,6 +96,55 @@ function isWebLink(value: string): boolean {
   }
 }
 
+/** The featured athletes as a list: trimmed, empty names dropped. */
+export function parseAthletes(value: string): string[] {
+  return value
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean)
+}
+
+/** Problems with the optional details; every one of them may be left empty. */
+export function validateDetails(fields: SubmissionFields): FieldError[] {
+  const errors: FieldError[] = []
+
+  if (fields.course && !(COURSES as readonly string[]).includes(fields.course)) {
+    errors.push({ field: 'course', message: 'Choose the course from the list' })
+  }
+  if (fields.startTime && !/^([01]\d|2[0-3]):[0-5]\d$/.test(fields.startTime)) {
+    errors.push({ field: 'startTime', message: 'Enter the start time as hours and minutes, e.g. 09:30' })
+  }
+  if (fields.venue.trim().length > 120) {
+    errors.push({ field: 'venue', message: 'The venue must be 120 characters or fewer' })
+  }
+  if (fields.host.trim().length > 120) {
+    errors.push({ field: 'host', message: 'The host must be 120 characters or fewer' })
+  }
+  if (fields.price.trim().length > 40) {
+    errors.push({ field: 'price', message: 'The price must be 40 characters or fewer' })
+  }
+  for (const [field, label] of [
+    ['resultsLink', 'results link'],
+    ['ticketsLink', 'tickets link'],
+  ] as const) {
+    const link = normaliseLink(fields[field])
+    if (link && (!isWebLink(link) || link.length > 500)) {
+      errors.push({ field, message: `Enter the ${label} as a web address, e.g. https://example.com` })
+    }
+  }
+
+  const athletes = parseAthletes(fields.athletes)
+  if (athletes.length > ATHLETES_MAX) {
+    errors.push({
+      field: 'athletes',
+      message: `Name at most ${ATHLETES_MAX} athletes (you entered ${athletes.length})`,
+    })
+  } else if (athletes.some((name) => name.length > ATHLETE_NAME_MAX)) {
+    errors.push({ field: 'athletes', message: `Each name must be ${ATHLETE_NAME_MAX} characters or fewer` })
+  }
+  return errors
+}
+
 /** Problems with a new event, in the order of the fields on the form. */
 export function validateSubmission(fields: SubmissionFields, today: CalendarDate): FieldError[] {
   const errors: FieldError[] = []
@@ -125,6 +189,7 @@ export function validateSubmission(fields: SubmissionFields, today: CalendarDate
     errors.push({ field: 'note', message: `The note must be ${NOTE_MAX.toLocaleString('en-GB')} characters or fewer` })
   }
 
+  errors.push(...validateDetails(fields))
   errors.push(...validateOrganiser(fields))
   return errors
 }

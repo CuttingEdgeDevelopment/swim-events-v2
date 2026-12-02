@@ -10,10 +10,9 @@
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
+import { FIELDS, shapeEvent } from './fields.ts'
 import { clientIp, hashIp, isAllowedOrigin } from './origins.ts'
 
-/** The fields the site shows. Nothing else leaves the database. */
-const FIELDS = 'id, name, city, country, dateStart, dateEnd, link'
 /** How long a browser may reuse a response. "Update events" bypasses it. */
 const MAX_AGE_SECONDS = 120
 
@@ -65,5 +64,5 @@ Deno.serve(async (request) => {
     console.error('Loading events failed:', error.message)
     return json({ error: 'events_unavailable' }, 500, cors)
   }
-  return json(data ?? [], 200, { ...cors, 'Cache-Control': `private, max-age=${MAX_AGE_SECONDS}` })
+  return json((data ?? []).map(shapeEvent), 200, { ...cors, 'Cache-Control': `private, max-age=${MAX_AGE_SECONDS}` })
 })

@@ -9,6 +9,7 @@ import {
   latestStart,
   normaliseLink,
   NOTE_MAX,
+  parseAthletes,
   possibleDuplicates,
   sendProblem,
   shortDate,
@@ -66,6 +67,16 @@ export function initSubmit(): void {
     note: $<HTMLTextAreaElement>('#note'),
     role: $<HTMLInputElement>('#role'),
     organiser: $<HTMLInputElement>('#organiser'),
+    course: $<HTMLSelectElement>('#course'),
+    startTime: $<HTMLInputElement>('#startTime'),
+    venue: $<HTMLInputElement>('#venue'),
+    host: $<HTMLInputElement>('#host'),
+    federationId: $<HTMLSelectElement>('#federationId'),
+    seriesId: $<HTMLSelectElement>('#seriesId'),
+    resultsLink: $<HTMLInputElement>('#resultsLink'),
+    price: $<HTMLInputElement>('#price'),
+    ticketsLink: $<HTMLInputElement>('#ticketsLink'),
+    athletes: $<HTMLInputElement>('#athletes'),
   }
 
   let signIn: SignIn
@@ -96,7 +107,57 @@ export function initSubmit(): void {
       note: inputs.note.value,
       role: inputs.role.value,
       organiser: inputs.organiser.checked,
+      course: inputs.course.value,
+      startTime: inputs.startTime.value,
+      venue: inputs.venue.value,
+      host: inputs.host.value,
+      federationId: inputs.federationId.value,
+      seriesId: inputs.seriesId.value,
+      resultsLink: inputs.resultsLink.value,
+      price: inputs.price.value,
+      ticketsLink: inputs.ticketsLink.value,
+      athletes: inputs.athletes.value,
     }
+  }
+
+  /** The optional details as the columns they are stored in; empty ones are null. */
+  function details() {
+    const fields = values()
+    const text = (value: string) => value.trim() || null
+    const athletes = parseAthletes(fields.athletes)
+    return {
+      course: fields.course || null,
+      start_time: fields.startTime || null,
+      venue: text(fields.venue),
+      host: text(fields.host),
+      federation_id: fields.federationId ? Number(fields.federationId) : null,
+      series_id: fields.seriesId ? Number(fields.seriesId) : null,
+      results_link: normaliseLink(fields.resultsLink) || null,
+      price: text(fields.price),
+      tickets_link: normaliseLink(fields.ticketsLink) || null,
+      athletes: athletes.length ? athletes : null,
+    }
+  }
+
+  /** Fills a dropdown of the governing bodies or series; a failure leaves it empty, which is fine. */
+  async function fillList(
+    select: HTMLSelectElement,
+    table: 'federations' | 'series',
+    label: (row: { name: string; abbreviation?: string }) => string,
+  ): Promise<void> {
+    const { data, error } = await auth.from(table).select('*').order('name')
+    if (error || !data) return
+    const chosen = select.value
+    select.replaceChildren(
+      select.options[0],
+      ...data.map((row: { id: number; name: string; abbreviation?: string }) => {
+        const option = document.createElement('option')
+        option.value = String(row.id)
+        option.textContent = label(row)
+        return option
+      }),
+    )
+    select.value = chosen
   }
 
   function setDateLimits(): void {
@@ -173,6 +234,9 @@ export function initSubmit(): void {
   }
 
   function showErrors(errors: FieldError[], messages: string[] = []): void {
+    // a problem in the optional details needs the section open, so the message can be reached
+    const more = field<HTMLDetailsElement>('more-details')
+    if (errors.some(({ field: name }) => more.contains(inputs[name]))) more.open = true
     const shown = errors.map(({ field: name, message }) => {
       showFieldError(inputs[name], message)
       return { input: inputs[name], message }
@@ -248,6 +312,8 @@ export function initSubmit(): void {
 
     const link = normaliseLink(fields.link)
     inputs.link.value = link
+    inputs.resultsLink.value = normaliseLink(fields.resultsLink)
+    inputs.ticketsLink.value = normaliseLink(fields.ticketsLink)
     setBusy(submitButton, true, 'Sending…')
     sendStatus.textContent = 'Sending the event…'
     const { error } = await auth.from('event_submissions').insert({
@@ -262,6 +328,7 @@ export function initSubmit(): void {
       organiser_role: fields.role.trim(),
       organiser_confirmed: true,
       idempotency_key: idempotencyKey,
+      ...details(),
     })
     setBusy(submitButton, false, '')
     sendStatus.textContent = ''
@@ -342,6 +409,9 @@ export function initSubmit(): void {
       return
     }
 
+    // the lists only fill the optional dropdowns, so the form doesn't wait for them
+    void fillList(inputs.federationId, 'federations', (row) => `${row.name} (${row.abbreviation})`)
+    void fillList(inputs.seriesId, 'series', (row) => row.name)
     setDateLimits()
     updateWaitingLine()
     updateDuplicates()
@@ -380,6 +450,14 @@ export function initSubmit(): void {
     }),
   )
   inputs.link.addEventListener('blur', () => (inputs.link.value = normaliseLink(inputs.link.value)))
+  inputs.resultsLink.addEventListener(
+    'blur',
+    () => (inputs.resultsLink.value = normaliseLink(inputs.resultsLink.value)),
+  )
+  inputs.ticketsLink.addEventListener(
+    'blur',
+    () => (inputs.ticketsLink.value = normaliseLink(inputs.ticketsLink.value)),
+  )
 
   $('[data-action="sign-out"]').addEventListener('click', async () => {
     await auth.auth.signOut({ scope: 'local' })
