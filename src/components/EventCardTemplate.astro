@@ -178,7 +178,7 @@
       border-color: var(--pool-color);
       border-radius: var(--radius-m);
       background-color: var(--pool-color);
-      color: #ffffff;
+      color: var(--on-pool-color);
       font-weight: 700;
       cursor: help;
     }
@@ -202,6 +202,8 @@
     display: inline-flex;
     align-items: center;
     gap: var(--space-3xs);
+    // a touch target of at least 24px, as the links are small text
+    min-block-size: 2rem;
     font-weight: 700;
     font-size: var(--font-size--1);
   }

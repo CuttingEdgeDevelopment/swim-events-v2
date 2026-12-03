@@ -21,7 +21,8 @@ export function eventsJson(events: SwimEvent[], today: string, updated: string):
   return JSON.stringify(
     {
       source: SITE,
-      description: 'Upcoming swimming events on Swim Events Calendar. Dates are whole days, local to the venue.',
+      description:
+        'Upcoming swimming events on Swim Events Calendar. Dates are whole days, local to the venue; startTime, when given, is the local time at the venue. Fields without a value are null.',
       updated,
       events: upcomingEvents(events, today).map((event) => {
         const place = parseLocation(event)
@@ -35,6 +36,17 @@ export function eventsJson(events: SwimEvent[], today: string, updated: string):
           countryCode: place?.code ?? null,
           website: event.link || null,
           url: eventPage(event),
+          type: event.type ?? 'competition',
+          course: event.course ?? null,
+          venue: event.venue ?? null,
+          host: event.host ?? null,
+          startTime: event.startTime ?? null,
+          resultsLink: event.resultsLink ?? null,
+          ticketsLink: event.ticketsLink ?? null,
+          price: event.price ?? null,
+          athletes: event.athletes ?? [],
+          governingBody: event.federation ?? null,
+          series: event.series ?? null,
         }
       }),
     },
@@ -76,6 +88,25 @@ function nextDay(isoDate: string): string {
   return next.toISOString().slice(0, 10).replaceAll('-', '')
 }
 
+const COURSES = { SCM: 'Short course (25 m)', LCM: 'Long course (50 m)', SCY: 'Short course (25 yards)', OW: 'Open water' }
+
+/** The details a calendar entry carries in its notes, one per line; empty when there are none. */
+function calendarDescription(event: SwimEvent): string {
+  return [
+    event.series && `Series: ${event.series.name}`,
+    event.federation && `${event.federation.name} (${event.federation.abbreviation})`,
+    event.course && COURSES[event.course],
+    event.host && `Hosted by ${event.host}`,
+    event.startTime && `Starts ${event.startTime} (local time)`,
+    event.athletes?.length && `Featured: ${event.athletes.join(', ')}`,
+    event.price && `Price: ${event.price}`,
+    event.ticketsLink && `Tickets: ${event.ticketsLink}`,
+    event.resultsLink && `Results: ${event.resultsLink}`,
+  ]
+    .filter(Boolean)
+    .join('\n')
+}
+
 /** The calendar feed: one all-day entry per event, to subscribe to in any calendar app. */
 export function eventsIcs(events: SwimEvent[], today: string, updated: Date): string {
   // "20261123T173000Z"
@@ -93,7 +124,9 @@ export function eventsIcs(events: SwimEvent[], today: string, updated: Date): st
   ]
   for (const event of upcomingEvents(events, today)) {
     const place = parseLocation(event)
-    const where = place ? `${place.city}, ${place.country}` : (event.city ?? event.location ?? '').trim()
+    const city = place ? `${place.city}, ${place.country}` : (event.city ?? event.location ?? '').trim()
+    const where = [event.venue, city].filter(Boolean).join(', ')
+    const description = calendarDescription(event)
     lines.push(
       'BEGIN:VEVENT',
       `UID:event-${event.id}@swim-events.com`,
@@ -102,6 +135,7 @@ export function eventsIcs(events: SwimEvent[], today: string, updated: Date): st
       `DTEND;VALUE=DATE:${nextDay(event.dateEnd)}`,
       `SUMMARY:${escapeText(event.name)}`,
       ...(where ? [`LOCATION:${escapeText(where)}`] : []),
+      ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
       `URL:${event.link || eventPage(event)}`,
       'TRANSP:TRANSPARENT',
       'END:VEVENT',

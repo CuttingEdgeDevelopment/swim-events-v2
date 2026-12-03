@@ -40,16 +40,16 @@ export function siteData(sameAs: string[] = []): Thing {
   }
 }
 
-/** Where the event takes place: the city with its country, or the place as stored. */
+/** Where the event takes place: the venue (when known) in its city and country, or the place as stored. */
 function place(event: SwimEvent): Thing {
   const parsed = parseLocation(event)
   if (!parsed) {
     const text = (event.city ?? event.location ?? '').trim()
-    return { '@type': 'Place', name: text, address: text }
+    return { '@type': 'Place', name: event.venue || text, address: text }
   }
   return {
     '@type': 'Place',
-    name: `${parsed.city}, ${parsed.country}`,
+    name: event.venue || `${parsed.city}, ${parsed.country}`,
     address: {
       '@type': 'PostalAddress',
       addressLocality: parsed.city,
@@ -59,18 +59,56 @@ function place(event: SwimEvent): Thing {
   }
 }
 
-/** One event: name, all-day dates, place and its official website. */
+const CURRENCIES: Record<string, string> = { CHF: 'CHF', EUR: 'EUR', '€': 'EUR', USD: 'USD', $: 'USD', GBP: 'GBP', '£': 'GBP' }
+
+/**
+ * The price as free text ("Free", "CHF 15", "25 EUR") turned into what search engines read: a
+ * number and a currency where both can be told, "0" for free. Anything else, such as "from CHF 15
+ * per day", is passed on as a description only, so nothing is guessed.
+ */
+export function priceData(price: string): Thing {
+  const text = price.trim()
+  if (/^(free|free entry|no charge|gratis|kostenlos|gratuit)$/i.test(text)) return { price: '0' }
+  const match =
+    text.match(/^(CHF|EUR|USD|GBP|€|\$|£)\s*(\d+(?:[.,]\d{1,2})?)$/i) ??
+    text.match(/^(\d+(?:[.,]\d{1,2})?)\s*(CHF|EUR|USD|GBP|€|\$|£)$/i)
+  if (!match) return { description: text }
+  const [amount, currency] = /^\d/.test(match[1]) ? [match[1], match[2]] : [match[2], match[1]]
+  return { price: amount.replace(',', '.'), priceCurrency: CURRENCIES[currency.toUpperCase()] ?? CURRENCIES[currency] }
+}
+
+/**
+ * One event: name, dates (with the start time when it is set, local to the venue and without a
+ * time zone; never a default one), place, organiser, featured athletes, series, an offer when a
+ * price is set, and its official website. Camps and clinics are education events.
+ */
 export function eventData(event: SwimEvent): Thing {
+  const page = event.link || `${SITE}/#event-${event.id}`
+  const start = event.dateStart.slice(0, 10)
   return {
-    '@type': 'Event',
+    '@type': event.type === 'camp' || event.type === 'clinic' ? 'EducationEvent' : 'SportsEvent',
     '@id': `${SITE}/#event-${event.id}`,
     name: event.name,
-    startDate: event.dateStart.slice(0, 10),
+    startDate: event.startTime ? `${start}T${event.startTime}` : start,
     endDate: event.dateEnd.slice(0, 10),
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: place(event),
-    url: event.link || `${SITE}/#event-${event.id}`,
+    url: page,
+    ...(event.host ? { organizer: { '@type': 'Organization', name: event.host } } : {}),
+    ...(event.athletes?.length ? { performer: event.athletes.map((name) => ({ '@type': 'Person', name })) } : {}),
+    ...(event.series
+      ? {
+          superEvent: {
+            '@type': 'EventSeries',
+            name: event.series.name,
+            ...(event.series.website ? { url: event.series.website } : {}),
+          },
+        }
+      : {}),
+    ...(event.price
+      ? { offers: { '@type': 'Offer', url: event.ticketsLink || page, ...priceData(event.price) } }
+      : {}),
   }
 }
 
