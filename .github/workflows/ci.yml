@@ -32,6 +32,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unused dependencies
+        run: npm run test:deps
+
       - name: Type check
         run: npx astro check
 

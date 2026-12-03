@@ -12,7 +12,8 @@
     "preview": "astro preview",
     "lint": "eslint .",
     "flags": "node scripts/flags.mjs",
-    "test:a11y": "node scripts/a11y-scan.mjs"
+    "test:a11y": "node scripts/a11y-scan.mjs",
+    "test:deps": "node scripts/check-unused-deps.mjs"
   },
   "keywords": [
     "astro",
@@ -34,7 +35,6 @@
     "@eslint/eslintrc": "^3.3.5",
     "@eslint/js": "^10.0.1",
     "@iconify-json/lucide": "^1.2.159",
-    "@types/sanitize-html": "^2.16.1",
     "@typescript-eslint/eslint-plugin": "^8.74.0",
     "@typescript-eslint/parser": "^8.59.1",
     "astro": "^7.4.13",
@@ -52,7 +52,6 @@
     "prettier-plugin-astro": "^1.1.2",
     "prettier-plugin-css-order": "^2.2.0",
     "prettier-plugin-tailwindcss": "^0.8.0",
-    "sanitize-html": "^2.18.2",
     "sass": "^1.108.2",
     "svgo": "^4.0.1",
     "tailwindcss": "^4.2.4"

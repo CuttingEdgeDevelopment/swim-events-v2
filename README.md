@@ -81,6 +81,7 @@ Requires Node 24.19 or newer.
 | `npm run lint`    | Checks the code with ESLint                 |
 | `npm run flags`   | Copies the country flags to `public/flags/` |
 | `npm run test:a11y` | Scans the built pages with axe (run `npm run build` first) |
+| `npm run test:deps` | Fails on a dependency nothing references   |
 
 ### Deployment
 Netlify builds the site using `netlify.toml`. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_KEY` in the site's environment
@@ -97,7 +98,7 @@ once events load again. It needs the same `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPA
   pull requests on the 1st and 15th of each month. Minor and patch updates come grouped (Astro, Tailwind, dev tools, everything else); each
   major update comes on its own, so read its upgrade guide before merging. New releases wait a few days (two weeks for
   majors) before they are proposed. Nothing merges automatically.
-- **Checks**: `.github/workflows/ci.yml` installs exactly what `package-lock.json` lists, runs the linter (`npm run lint`), `astro check`, builds
+- **Checks**: `.github/workflows/ci.yml` installs exactly what `package-lock.json` lists, runs the linter (`npm run lint`), checks for unused dependencies (`npm run test:deps`), `astro check`, builds
   the site and scans every built page for WCAG A/AA violations with axe (`npm run test:a11y`, light and dark mode) on every pull request and push to `main`. Merge an update only when it is green, and look at the Netlify
   deploy preview for anything visual.
 - **Accessible Astro Starter**: it is a template we copied, not a package, so Dependabot cannot update it.
