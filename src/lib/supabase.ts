@@ -13,6 +13,22 @@ export type SwimEvent = {
   dateStart: string
   dateEnd: string
   link: string | null
+  // The optional details. Each is null when it isn't filled in, and undefined when the events
+  // function that answered is older than the site.
+  course?: 'SCM' | 'LCM' | 'SCY' | 'OW' | null
+  venue?: string | null
+  host?: string | null
+  /** Local time at the venue, "09:30" */
+  startTime?: string | null
+  resultsLink?: string | null
+  ticketsLink?: string | null
+  /** Free text, e.g. "Free" or "CHF 15" */
+  price?: string | null
+  athletes?: string[] | null
+  type?: 'competition' | 'camp' | 'clinic'
+  /** The governing body: "WA", with "World Aquatics" for the hover text */
+  federation?: { abbreviation: string; name: string } | null
+  series?: { name: string; website: string | null } | null
 }
 
 /** The `events` Edge Function; the table itself is closed to visitors. */

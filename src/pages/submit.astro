@@ -161,6 +161,95 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
             />
           </div>
 
+          <details class="more-details" data-field="more-details">
+            <summary>More details <span class="field__required">(all optional)</span></summary>
+            <div class="more-details__body">
+            <p class="hint">Everything here helps swimmers decide. Leave out what you don't know.</p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="course">Course <span class="field__required">(optional)</span></label>
+                <select id="course" name="course">
+                  <option value="">Select</option>
+                  <option value="SCM">SCM (25 m)</option>
+                  <option value="LCM">LCM (50 m)</option>
+                  <option value="SCY">SCY (25 yards)</option>
+                  <option value="OW">OW (open water)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="startTime">Start time <span class="field__required">(optional)</span></label>
+                <input id="startTime" name="startTime" type="time" aria-describedby="start-time-hint" />
+              </div>
+            </div>
+            <p class="hint" id="start-time-hint">The start time is local to the venue. Leave it empty if unknown.</p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="venue">Venue <span class="field__required">(optional)</span></label>
+                <input id="venue" name="venue" type="text" maxlength="120" placeholder="Name of the pool or lake" />
+              </div>
+              <div class="field">
+                <label for="host">Host <span class="field__required">(optional)</span></label>
+                <input id="host" name="host" type="text" maxlength="120" placeholder="Club or organiser" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="federationId">Governing body <span class="field__required">(optional)</span></label>
+                <select id="federationId" name="federationId" data-field="federations">
+                  <option value="">Select</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="seriesId">Series <span class="field__required">(optional)</span></label>
+                <select id="seriesId" name="seriesId" data-field="series">
+                  <option value="">Select</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="resultsLink">Results link <span class="field__required">(optional)</span></label>
+              <input
+                id="resultsLink"
+                name="resultsLink"
+                type="url"
+                inputmode="url"
+                maxlength="500"
+                spellcheck="false"
+                placeholder="https://"
+              />
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="price">Price <span class="field__required">(optional)</span></label>
+                <input id="price" name="price" type="text" maxlength="40" placeholder="Free, or CHF 15" />
+              </div>
+              <div class="field">
+                <label for="ticketsLink">Tickets link <span class="field__required">(optional)</span></label>
+                <input
+                  id="ticketsLink"
+                  name="ticketsLink"
+                  type="url"
+                  inputmode="url"
+                  maxlength="500"
+                  spellcheck="false"
+                  placeholder="https://"
+                />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="athletes">Featured athletes <span class="field__required">(optional, up to 5)</span></label>
+              <p class="hint" id="athletes-hint">Separate the names with commas. Every submission is reviewed first.</p>
+              <input id="athletes" name="athletes" type="text" maxlength="400" aria-describedby="athletes-hint" />
+            </div>
+            </div>
+          </details>
+
           <div class="field">
             <label for="note">Anything we should know? <span class="field__required">(optional)</span></label>
             <textarea id="note" name="note" rows="4" maxlength={NOTE_MAX} aria-describedby="note-count"></textarea>
