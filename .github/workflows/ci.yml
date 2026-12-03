@@ -32,6 +32,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Unused dependencies
+        run: npm run test:deps
+
       - name: Type check
         run: npx astro check
 
@@ -43,3 +46,11 @@ jobs:
           PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
           PUBLIC_SUPABASE_KEY: ${{ vars.PUBLIC_SUPABASE_KEY || 'placeholder' }}
         run: npm run build
+
+      - name: Install browser for the accessibility scan
+        run: npx playwright install --with-deps chromium
+
+      - name: Accessibility scan
+        # Opens every built page in light and dark mode and fails on WCAG 2.x A/AA violations (axe).
+        # Reads dist/ from the build above, so it needs no Supabase variables of its own.
+        run: npm run test:a11y
