@@ -7,10 +7,16 @@ import type { SwimEvent } from './supabase'
  * Submissions are already checked (lib/submission.ts); this also covers events entered directly.
  */
 export function safeLinks(events: SwimEvent[]): SwimEvent[] {
-  return events.map((event) => (isWebLink(event.link) ? event : { ...event, link: null }))
+  return events.map((event) => ({
+    ...event,
+    link: isWebLink(event.link) ? event.link : null,
+    // the details are optional and missing on older responses, so only the ones present are checked
+    ...(event.resultsLink !== undefined && { resultsLink: isWebLink(event.resultsLink) ? event.resultsLink : null }),
+    ...(event.ticketsLink !== undefined && { ticketsLink: isWebLink(event.ticketsLink) ? event.ticketsLink : null }),
+  }))
 }
 
-function isWebLink(value: string | null): boolean {
+function isWebLink(value: string | null | undefined): boolean {
   if (!value) return false
   try {
     const { protocol } = new URL(value)

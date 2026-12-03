@@ -37,6 +37,7 @@ import { Icon } from 'astro-icon/components'
       </h3>
       <p class="featured-card__meta" data-field="place"></p>
       <p class="featured-card__meta" data-field="dates"></p>
+      <div class="event-details event-details--featured" data-field="details"></div>
     </div>
     <div class="event-actions featured-card__calendar" data-field="actions">
       <div data-field="calendar"></div>
@@ -55,6 +56,7 @@ import { Icon } from 'astro-icon/components'
       </h3>
       <p class="featured-card__meta" data-field="place"></p>
       <p class="featured-card__meta" data-field="dates"></p>
+      <div class="event-details event-details--featured" data-field="details"></div>
     </div>
     <p class="featured-card__countdown" data-field="countdown">
       <span class="featured-card__number" data-field="number"></span>
@@ -155,6 +157,29 @@ import { Icon } from 'astro-icon/components'
 
   .featured-card__meta {
     color: var(--featured-muted);
+  }
+
+  // the details sit on the blue card: muted text, white outlines and links
+  .event-details--featured {
+    .event-detail {
+      color: var(--featured-muted);
+    }
+
+    .event-tag {
+      border-color: var(--featured-muted);
+    }
+
+    .event-tag--body,
+    .event-tag--series {
+      border-color: #ffffff;
+      background-color: #ffffff;
+      color: #0b4f94;
+    }
+
+    a {
+      color: var(--featured-text);
+      text-decoration-color: var(--featured-text);
+    }
   }
 
   // pushed to the bottom so buttons line up when two cards share a row

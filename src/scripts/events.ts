@@ -4,6 +4,7 @@ import {
   eventProgress,
   eventTiming,
   formatDateRange,
+  hasStarted,
   isoDate,
   localToday,
   toLocalDate,
@@ -12,6 +13,7 @@ import {
 import { COUNTDOWN_TEXT, finishedText, progressText, unitText } from '../lib/countdown-text'
 import {
   eventCountries,
+  eventSeries,
   eventYears,
   filtersFromUrl,
   filtersToUrl,
@@ -29,7 +31,7 @@ import { COUNTRIES } from '../lib/countries'
 import { listLocation, shortLocation } from '../lib/locations'
 import type { SwimEvent } from '../lib/supabase'
 import { initClickTracking, labelEvent } from '../lib/analytics'
-import { field, fillDates, fillName, fillPlace, flagImage } from '../lib/event-card'
+import { field, fillDates, fillDetails, fillName, fillPlace, flagImage } from '../lib/event-card'
 import { initShare, shareButton } from './share'
 
 const headerDate = new Intl.DateTimeFormat(COUNTDOWN_TEXT.date.locale, COUNTDOWN_TEXT.date.options)
@@ -189,7 +191,7 @@ function countdownText(event: SwimEvent): string {
     case 'ongoing':
       return 'Happening now'
     case 'today':
-      return 'Starts today'
+      return hasStarted(event.startTime) ? 'Happening now' : 'Starts today'
     case 'upcoming':
       return timing.daysToGo === 1 ? 'Starts tomorrow' : `Starts in ${timing.daysToGo} days`
     default:
@@ -241,6 +243,7 @@ function renderCard(template: HTMLTemplateElement, event: SwimEvent, today: Cale
   fillName(card, event)
   fillPlace(field(card, 'place'), event, listLocation(event))
   fillDates(field(card, 'dates'), event)
+  fillDetails(card, event)
   fillCalendar(field(card, 'calendar'), event)
   fillShare(field(card, 'actions'), event)
   setEventId(card, event)
@@ -256,7 +259,9 @@ function renderCard(template: HTMLTemplateElement, event: SwimEvent, today: Cale
     countdown.dataset.start = event.dateStart.slice(0, 10)
     return card
   }
-  switch (timing.kind) {
+  // An event that starts today counts as ongoing once its start time (9:00 when unknown) has passed
+  const status = timing.kind === 'today' && hasStarted(event.startTime) ? ({ kind: 'ongoing' } as const) : timing
+  switch (status.kind) {
     case 'ongoing':
       badge.textContent = 'Ongoing'
       badge.className = 'badge badge--live event-card__badge'
@@ -269,9 +274,9 @@ function renderCard(template: HTMLTemplateElement, event: SwimEvent, today: Cale
       field(card, 'countdown').remove()
       break
     case 'upcoming':
-      number.textContent = String(timing.daysToGo)
-      unit.textContent = unitText(timing.daysToGo)
-      if (timing.daysToGo === 1) {
+      number.textContent = String(status.daysToGo)
+      unit.textContent = unitText(status.daysToGo)
+      if (status.daysToGo === 1) {
         badge.textContent = COUNTDOWN_TEXT.tomorrow
         badge.hidden = false
       }
@@ -337,7 +342,7 @@ const startYear = (event: SwimEvent) => event.dateStart.slice(0, 4)
 
 function renderLiveCard(template: HTMLTemplateElement, event: SwimEvent, today: CalendarDate): DocumentFragment {
   const card = template.content.cloneNode(true) as DocumentFragment
-  const isToday = eventTiming(event.dateStart, event.dateEnd, today).kind === 'today'
+  const isToday = eventTiming(event.dateStart, event.dateEnd, today).kind === 'today' && !hasStarted(event.startTime)
   const { day, total } = eventProgress(event.dateStart, event.dateEnd, today)
 
   if (!atBuild) field(card, isToday ? 'badge-today' : 'badge-ongoing').hidden = false
@@ -349,6 +354,7 @@ function renderLiveCard(template: HTMLTemplateElement, event: SwimEvent, today: 
     const item = card.firstElementChild as HTMLElement
     item.dataset.liveStart = event.dateStart.slice(0, 10)
     item.dataset.liveEnd = event.dateEnd.slice(0, 10)
+    if (event.startTime) item.dataset.liveTime = event.startTime
   } else if (total > 1) {
     field(card, 'day').textContent = String(day)
     field(card, 'total').textContent = String(total)
@@ -360,6 +366,7 @@ function renderLiveCard(template: HTMLTemplateElement, event: SwimEvent, today: 
   fillName(card, event)
   fillPlace(field(card, 'place'), event, shortLocation(event))
   fillDates(field(card, 'dates'), event)
+  fillDetails(card, event)
   fillCalendar(field(card, 'calendar'), event)
   fillShare(field(card, 'actions'), event)
   setEventId(card, event)
@@ -372,6 +379,7 @@ function renderNextCard(template: HTMLTemplateElement, event: SwimEvent, daysToG
   fillName(card, event)
   fillPlace(field(card, 'place'), event, shortLocation(event))
   fillDates(field(card, 'dates'), event)
+  fillDetails(card, event)
   fillCalendar(field(card, 'calendar'), event)
   fillShare(field(card, 'actions'), event)
   setEventId(card, event)
@@ -448,6 +456,9 @@ function render(today: CalendarDate = localToday()): void {
   }
   const pastShown = pastList.slice(0, pastPages * pastPageSize())
 
+  // like the country chips, the series list ignores the series filter itself
+  const unlessSeries = events.filter((event) => matchesFilters(event, { ...filters, series: '' }, today))
+  renderSeriesOptions(unlessSeries.filter((event) => ['ongoing', 'today', 'upcoming'].includes(kindOf(event))))
   const upcomingList = renderFeatured(live, upcoming, today)
 
   if (atBuild) reserve(document.getElementById('today'))
@@ -486,6 +497,34 @@ function render(today: CalendarDate = localToday()): void {
   )
 }
 
+/**
+ * The Series dropdown lists the series that have upcoming events (running ones count), and stays
+ * hidden while there are none. A series picked in a shared link stays in the list, so it can be changed.
+ */
+function renderSeriesOptions(upcoming: SwimEvent[]): void {
+  const select = document.getElementById('filter-series') as HTMLSelectElement | null
+  const wrapper = select?.closest<HTMLElement>('[data-field="series-filter"]')
+  if (!select || !wrapper) return
+
+  const names = eventSeries(upcoming)
+  if (filters.series && !names.includes(filters.series)) names.push(filters.series)
+  wrapper.hidden = names.length === 0
+
+  const options = ['', ...names]
+  const current = [...select.options].map((option) => option.value)
+  if (options.join('\n') !== current.join('\n')) {
+    select.replaceChildren(
+      ...options.map((name) => {
+        const option = document.createElement('option')
+        option.value = name
+        option.textContent = name || 'All series'
+        return option
+      }),
+    )
+  }
+  select.value = filters.series
+}
+
 /** "Showing 6 of 95 events · 20 Oct – 19 Jan 2027 · Switzerland" while a filter is set, empty otherwise. */
 function renderFilterSummary(shownCount: number, today: CalendarDate): void {
   const summary = document.getElementById('filter-summary')
@@ -505,7 +544,7 @@ function renderFilterSummary(shownCount: number, today: CalendarDate): void {
           : ''
   const countries = filters.countries.map((code) => COUNTRIES[code]?.name ?? code).join(', ')
   const text = filtered
-    ? `Showing ${shownCount} of ${events.length} events${period}${countries ? ` · ${countries}` : ''}`
+    ? `Showing ${shownCount} of ${events.length} events${period}${countries ? ` · ${countries}` : ''}${filters.series ? ` · ${filters.series}` : ''}`
     : ''
   if (summary.textContent !== text) summary.textContent = text
 }
@@ -667,6 +706,7 @@ function readFilterForm(form: HTMLFormElement): EventFilters {
     from: String(data.get('from') ?? ''),
     to: String(data.get('to') ?? ''),
     countries: data.getAll('country').map(String),
+    series: String(data.get('series') ?? ''),
   }
 }
 
@@ -684,6 +724,7 @@ function fillFilterForm(form: HTMLFormElement): void {
   ;(form.elements.namedItem('when') as HTMLSelectElement).value = filters.period
   ;(form.elements.namedItem('from') as HTMLInputElement).value = filters.from
   ;(form.elements.namedItem('to') as HTMLInputElement).value = filters.to
+  ;(form.elements.namedItem('series') as HTMLSelectElement).value = filters.series
   syncDateFields(form)
 }
 

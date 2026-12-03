@@ -7,6 +7,7 @@ import {
   eventProgress,
   eventTiming,
   formatDateRange,
+  hasStarted,
   localToday,
   parseCalendarDate,
   toLocalDate,
@@ -15,7 +16,7 @@ import { COUNTDOWN_TEXT, unitText } from '../lib/countdown-text'
 import { countryCode } from '../lib/countries'
 import { listLocation, parseLocation } from '../lib/locations'
 import { initClickTracking, labelEvent } from '../lib/analytics'
-import { field, fillDates, fillName, fillPlace } from '../lib/event-card'
+import { field, fillDates, fillDetails, fillName, fillPlace } from '../lib/event-card'
 import { fetchEvents, type SwimEvent } from '../lib/supabase'
 
 const DEFAULT_LIMIT = 5
@@ -78,7 +79,7 @@ function nameNode(event: SwimEvent): Node {
 function liveItem(event: SwimEvent, today = localToday()): HTMLLIElement {
   const item = document.createElement('li')
   item.className = 'live-strip__item'
-  const startsToday = eventTiming(event.dateStart, event.dateEnd, today).kind === 'today'
+  const startsToday = eventTiming(event.dateStart, event.dateEnd, today).kind === 'today' && !hasStarted(event.startTime)
   const { day, total } = eventProgress(event.dateStart, event.dateEnd, today)
 
   const name = document.createElement('span')
@@ -181,11 +182,13 @@ function card(template: HTMLTemplateElement, event: SwimEvent): DocumentFragment
   fillName(root, event)
   fillPlace(field(root, 'place'), event, listLocation(event))
   fillDates(field(root, 'dates'), event)
+  fillDetails(root, event)
 
   field(root, 'actions').remove()
 
   const badge = field(root, 'badge')
-  switch (timing.kind) {
+  const status = timing.kind === 'today' && hasStarted(event.startTime) ? ({ kind: 'ongoing' } as const) : timing
+  switch (status.kind) {
     case 'ongoing':
       badge.textContent = 'Ongoing'
       badge.className = 'badge badge--live event-card__badge'
@@ -198,9 +201,9 @@ function card(template: HTMLTemplateElement, event: SwimEvent): DocumentFragment
       field(root, 'countdown').remove()
       break
     case 'upcoming':
-      field(root, 'number').textContent = String(timing.daysToGo)
-      field(root, 'unit').textContent = unitText(timing.daysToGo)
-      if (timing.daysToGo === 1) {
+      field(root, 'number').textContent = String(status.daysToGo)
+      field(root, 'unit').textContent = unitText(status.daysToGo)
+      if (status.daysToGo === 1) {
         badge.textContent = COUNTDOWN_TEXT.tomorrow
         badge.hidden = false
       }

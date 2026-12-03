@@ -15,12 +15,20 @@ export type Period = (typeof PERIODS)[number]
  * open end) and only count when `period` is "custom". `countries` holds IOC codes; an
  * event matches when it's in any of them.
  */
-export type EventFilters = { query: string; period: Period; from: string; to: string; countries: string[] }
+export type EventFilters = {
+  query: string
+  period: Period
+  from: string
+  to: string
+  countries: string[]
+  /** The name of one series, e.g. "World Cup 2026"; empty for all series. */
+  series: string
+}
 
-export const NO_FILTERS: EventFilters = { query: '', period: '', from: '', to: '', countries: [] }
+export const NO_FILTERS: EventFilters = { query: '', period: '', from: '', to: '', countries: [], series: '' }
 
-export function hasFilters({ query, period, countries }: EventFilters): boolean {
-  return query.trim() !== '' || period !== '' || countries.length > 0
+export function hasFilters({ query, period, countries, series }: EventFilters): boolean {
+  return query.trim() !== '' || period !== '' || countries.length > 0 || series !== ''
 }
 
 /** Lower case without accents, so "zurich" finds "Zürich" and "munchen" finds "München". */
@@ -84,12 +92,23 @@ function matchesCountry(event: SwimEvent, countries: string[]): boolean {
   return countries.length === 0 || countries.includes(parseLocation(event)?.code ?? '')
 }
 
+function matchesSeries(event: SwimEvent, series: string): boolean {
+  return series === '' || event.series?.name === series
+}
+
 export function matchesFilters(event: SwimEvent, filters: EventFilters, today: CalendarDate): boolean {
   return (
     matchesQuery(event, filters.query) &&
     matchesRange(event, periodRange(filters, today)) &&
-    matchesCountry(event, filters.countries)
+    matchesCountry(event, filters.countries) &&
+    matchesSeries(event, filters.series)
   )
+}
+
+/** The names of the series that `events` belong to, alphabetically, for the Series dropdown. */
+export function eventSeries(events: SwimEvent[]): string[] {
+  const names = new Set(events.map((event) => event.series?.name).filter((name): name is string => !!name))
+  return [...names].sort((a, b) => a.localeCompare(b))
 }
 
 /**
@@ -132,10 +151,11 @@ export function filtersFromUrl(url: URL): EventFilters {
     from: params.get('from') ?? '',
     to: params.get('to') ?? '',
     countries: toCountries(params.get('country')),
+    series: (params.get('series') ?? '').trim().slice(0, 120),
   }
 }
 
-export function filtersToUrl(url: URL, { query, period, from, to, countries }: EventFilters): URL {
+export function filtersToUrl(url: URL, { query, period, from, to, countries, series }: EventFilters): URL {
   const next = new URL(url)
   const set = (name: string, value: string) =>
     value ? next.searchParams.set(name, value) : next.searchParams.delete(name)
@@ -144,6 +164,7 @@ export function filtersToUrl(url: URL, { query, period, from, to, countries }: E
   set('from', period === 'custom' ? from : '')
   set('to', period === 'custom' ? to : '')
   set('country', countries.join(','))
+  set('series', series)
   return next
 }
 
