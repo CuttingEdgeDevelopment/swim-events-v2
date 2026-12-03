@@ -76,6 +76,12 @@ import { COUNTDOWN_TEXT } from '../lib/countdown-text'
           <label for="filter-to">To</label>
           <input id="filter-to" name="to" type="date" />
         </div>
+        <div class="event-filters__field" data-field="series-filter" hidden>
+          <label for="filter-series">Series</label>
+          <select id="filter-series" name="series">
+            <option value="">All series</option>
+          </select>
+        </div>
         <fieldset id="country-filter" class="country-filter" hidden>
           <legend>Country</legend>
           <ul id="country-chips" class="country-filter__chips"></ul>
@@ -179,7 +185,9 @@ import { COUNTDOWN_TEXT } from '../lib/countdown-text'
       if (toStart > 0 || toEnd < 0) return
       const field = (name) => card.querySelector(`[data-field="${name}"]`)
       const ongoing = field('badge-ongoing')
-      if (toStart === 0) {
+      // Starting today, the badge says "Starts today" until the start time (9:00 when unknown) has passed
+      const [hours, minutes] = (card.dataset.liveTime || '09:00').split(':').map(Number)
+      if (toStart === 0 && now.getHours() * 60 + now.getMinutes() < hours * 60 + minutes) {
         ongoing.hidden = true
         field('badge-today').hidden = false
       }
@@ -441,7 +449,8 @@ import { COUNTDOWN_TEXT } from '../lib/countdown-text'
     }
   }
 
-  .event-filters__field--date[hidden] {
+  .event-filters__field--date[hidden],
+  .event-filters__field[data-field='series-filter'][hidden] {
     display: none;
   }
 

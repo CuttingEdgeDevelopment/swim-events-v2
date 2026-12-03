@@ -89,3 +89,15 @@ export function eventProgress(dateStart: string, dateEnd: string, today: Calenda
     total: daysBetween(start, parseCalendarDate(dateEnd)) + 1,
   }
 }
+
+/** Start time assumed for events without one, so one-day meets stop saying "Starts today" once the morning is under way. */
+export const DEFAULT_START_TIME = '09:00'
+
+/**
+ * True once an event that starts today is under way: the clock has reached its start time
+ * ("09:30", local time at the venue, taken as the visitor's own clock) or 09:00 when it has none.
+ */
+export function hasStarted(startTime: string | null | undefined, now: Date = new Date()): boolean {
+  const [hours, minutes] = (/^\d{2}:\d{2}$/.test(startTime ?? '') ? startTime! : DEFAULT_START_TIME).split(':').map(Number)
+  return now.getHours() * 60 + now.getMinutes() >= hours * 60 + minutes
+}

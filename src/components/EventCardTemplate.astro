@@ -26,6 +26,7 @@
         </span>
         <span class="event-card__dates" data-field="dates"></span>
       </p>
+      <div class="event-details" data-field="details"></div>
     </div>
     <span class="badge badge--info event-card__badge" data-field="badge" hidden></span>
     <p class="event-card__countdown" data-field="countdown">
@@ -129,6 +130,80 @@
 
   .event-card__meta {
     color: var(--text-muted-color);
+  }
+
+  // The optional details (course, venue, host, tags, price, results); only what is filled in is there
+  .event-details {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3xs);
+    margin-block-start: var(--space-3xs);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  .event-detail {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    color: var(--text-muted-color);
+    font-size: var(--font-size--1);
+  }
+
+  .event-detail__icon {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .event-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .event-tag {
+    display: inline-block;
+    border: 1px solid var(--border-subtle-color);
+    border-radius: 999px;
+    padding: 0 var(--space-xs);
+    font-size: var(--font-size--1);
+
+    // the governing body: a solid label, so the big events stand out
+    &--body {
+      border-color: var(--pool-color);
+      border-radius: var(--radius-m);
+      background-color: var(--pool-color);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: help;
+    }
+
+    &--series {
+      border-color: transparent;
+      background-color: var(--badge-info-bg);
+      color: var(--badge-info-text);
+      font-weight: 700;
+    }
+  }
+
+  .event-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs) var(--space-m);
+  }
+
+  .event-links__item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3xs);
+    font-weight: 700;
+    font-size: var(--font-size--1);
   }
 
   // Place and dates on separate lines on small screens, one line from tablet up
