@@ -236,107 +236,110 @@ export function EventBrowser(props: Props) {
   return (
     <ShareOrigin.Provider value={origin}>
       <div class="intro-block">
-        <p id="today" class="intro__date" hidden={!ready}>
+        <p id="today" class="intro__date">
           Happy <span>{weekday.format(date)}</span> · <time dateTime={isoDate(today)}>{headerDate.format(date)}</time>
         </p>
         <h1 class="intro__title">Swim Events Calendar</h1>
         <p class="intro__tagline">Find and share your next swimming event.</p>
       </div>
       <Featured kind={featuredKind} events={featured} today={today} />
-      <div class="events-toolbar">
-        <h2 id="events-heading" class="events-toolbar__heading">
-          All events
-        </h2>
-        <div class="events-toolbar__actions">
-          <p id="events-status" role="status" class={status.visible ? 'events-status' : 'events-status sr-only'}>
-            {status.visible && updatedAt && !loading && <span class="sr-only">Events </span>}
-            {status.text}
-          </p>
-          <button
-            id="refresh-events"
-            type="button"
-            class="refresh-button"
-            aria-disabled={loading}
-            onClick={() => load(true)}
-          >
-            <Icon name="refresh" size="1.1rem" />
-            <span>{loading ? LOADING_TEXT : BUTTON_LABEL}</span>
-          </button>
+      {/* Named for screen readers, as the home page names it */}
+      <section aria-labelledby="events-heading">
+        <div class="events-toolbar">
+          <h2 id="events-heading" class="events-toolbar__heading">
+            All events
+          </h2>
+          <div class="events-toolbar__actions">
+            <p id="events-status" role="status" class={status.visible ? 'events-status' : 'events-status sr-only'}>
+              {status.visible && updatedAt && !loading && <span class="sr-only">Events </span>}
+              {status.text}
+            </p>
+            <button
+              id="refresh-events"
+              type="button"
+              class="refresh-button"
+              aria-disabled={loading}
+              onClick={() => load(true)}
+            >
+              <Icon name="refresh" size="1.1rem" />
+              <span>{loading ? LOADING_TEXT : BUTTON_LABEL}</span>
+            </button>
+          </div>
         </div>
-      </div>
-      <p class="submit-hint">
-        Organising a competition that&apos;s missing? <a href="/submit">Submit it</a>
-      </p>
-      <FilterBar
-        filters={filters}
-        onChange={changeFilters}
-        seriesNames={seriesNames(events, filters, today)}
-        countries={countryChips(events, filters, today, tab)}
-        expanded={expanded}
-        onExpand={() => setExpanded(true)}
-        filtered={filtered}
-        summary={filterSummary(shown.length, events.length, filters, today)}
-      />
-      <Tabs
-        selected={tab}
-        onSelect={setTab}
-        tabs={[
-          { id: 'upcoming', label: 'Upcoming', count: upcoming.length },
-          { id: 'past', label: 'Past', count: past.length },
-        ]}
-        panels={{
-          upcoming: (
-            <>
-              <UpcomingList events={upcoming} today={today} />
-              <Message>
-                {upcoming.length > 0 ? null : filtered ? (
-                  <>
-                    <p>
-                      <strong>No upcoming events match your filters.</strong>
-                    </p>
-                    <p>Try another search, time period or country.</p>
-                  </>
-                ) : (
-                  <>
-                    <p>
-                      <strong>No upcoming events right now.</strong>
-                    </p>
-                    <p>New meets show up here as soon as they’re added. Recent results are under Past.</p>
-                  </>
-                )}
-              </Message>
-            </>
-          ),
-          past: (
-            <>
-              <YearChips years={years.years} selected={years.selected} total={past.length} onSelect={pickYear} />
-              <PastList events={pastShown} today={today} allYears={years.selected === 'all'} />
-              <button
-                id="past-more"
-                type="button"
-                class="show-more"
-                hidden={hiddenPast <= 0}
-                onClick={() => {
-                  focusPastRow.current = pastShown.length
-                  setPastPages(pastPages + 1)
-                }}
-              >
-                Show more{' '}
-                <span class="show-more__count">
-                  ({hiddenPast} more {hiddenPast === 1 ? 'event' : 'events'})
-                </span>
-              </button>
-              <Message>
-                {pastList.length > 0 ? null : past.length > 0 ? (
-                  <p>No past events in {years.selected} match your filters.</p>
-                ) : (
-                  <p>{filtered ? 'No past events match your filters.' : 'No past events yet.'}</p>
-                )}
-              </Message>
-            </>
-          ),
-        }}
-      />
+        <p class="submit-hint">
+          Organising a competition that&apos;s missing? <a href="/submit">Submit it</a>
+        </p>
+        <FilterBar
+          filters={filters}
+          onChange={changeFilters}
+          seriesNames={seriesNames(events, filters, today)}
+          countries={countryChips(events, filters, today, tab)}
+          expanded={expanded}
+          onExpand={() => setExpanded(true)}
+          filtered={filtered}
+          summary={filterSummary(shown.length, events.length, filters, today)}
+        />
+        <Tabs
+          selected={tab}
+          onSelect={setTab}
+          tabs={[
+            { id: 'upcoming', label: 'Upcoming', count: upcoming.length },
+            { id: 'past', label: 'Past', count: past.length },
+          ]}
+          panels={{
+            upcoming: (
+              <>
+                <UpcomingList events={upcoming} today={today} />
+                <Message>
+                  {upcoming.length > 0 ? null : filtered ? (
+                    <>
+                      <p>
+                        <strong>No upcoming events match your filters.</strong>
+                      </p>
+                      <p>Try another search, time period or country.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p>
+                        <strong>No upcoming events right now.</strong>
+                      </p>
+                      <p>New meets show up here as soon as they’re added. Recent results are under Past.</p>
+                    </>
+                  )}
+                </Message>
+              </>
+            ),
+            past: (
+              <>
+                <YearChips years={years.years} selected={years.selected} total={past.length} onSelect={pickYear} />
+                <PastList events={pastShown} today={today} allYears={years.selected === 'all'} />
+                <button
+                  id="past-more"
+                  type="button"
+                  class="show-more"
+                  hidden={hiddenPast <= 0}
+                  onClick={() => {
+                    focusPastRow.current = pastShown.length
+                    setPastPages(pastPages + 1)
+                  }}
+                >
+                  Show more{' '}
+                  <span class="show-more__count">
+                    ({hiddenPast} more {hiddenPast === 1 ? 'event' : 'events'})
+                  </span>
+                </button>
+                <Message>
+                  {pastList.length > 0 ? null : past.length > 0 ? (
+                    <p>No past events in {years.selected} match your filters.</p>
+                  ) : (
+                    <p>{filtered ? 'No past events match your filters.' : 'No past events yet.'}</p>
+                  )}
+                </Message>
+              </>
+            ),
+          }}
+        />
+      </section>
     </ShareOrigin.Provider>
   )
 }
