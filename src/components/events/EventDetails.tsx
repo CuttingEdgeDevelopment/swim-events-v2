@@ -50,14 +50,14 @@ function ExternalLink({ href, children }: { href: string; children: ComponentChi
  * featured athletes as tags, and the price (linked to the tickets page) and results link. Only what is
  * filled in shows; a plain event has none.
  */
-export function EventDetails({ event }: { event: ListEvent }) {
+export function EventDetails({ event, featured = false }: { event: ListEvent; featured?: boolean }) {
   const where = [event.course, event.venue].filter(Boolean).join(' · ')
   const hasTags = event.federation || event.series || event.athletes?.length
   const hasLinks = event.price || event.ticketsLink || event.resultsLink
   if (!where && !event.host && !hasTags && !hasLinks) return null
 
   return (
-    <div class="event-details">
+    <div class={featured ? 'event-details event-details--featured' : 'event-details'}>
       {where && (
         <p class="event-detail">
           {event.course && <Icon name={event.course === 'OW' ? 'openWater' : 'pool'} />}

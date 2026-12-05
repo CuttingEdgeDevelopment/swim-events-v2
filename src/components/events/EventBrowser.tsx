@@ -1,7 +1,9 @@
 import '../../styles/event-list.scss'
 import '../../styles/event-browser.scss'
+import '../../styles/featured.scss'
 import { useEffect, useRef, useState } from 'preact/hooks'
-import { localToday, type CalendarDate } from '../../lib/countdown'
+import { isoDate, localToday, toLocalDate, type CalendarDate } from '../../lib/countdown'
+import { COUNTDOWN_TEXT } from '../../lib/countdown-text'
 import {
   filtersFromUrl,
   filtersToUrl,
@@ -12,6 +14,11 @@ import {
   type EventFilters,
 } from '../../lib/filters'
 import { fetchEvents } from '../../lib/supabase'
+import { initClickTracking } from '../../lib/analytics'
+import { initShare } from '../../scripts/share'
+import { Featured } from './Featured'
+import { Icon } from './Icon'
+import { ShareOrigin } from './ShareButton'
 import { FilterBar } from './FilterBar'
 import { PastList } from './PastList'
 import { Tabs } from './Tabs'
@@ -24,6 +31,7 @@ import {
   pastPageSize,
   revealView,
   seriesNames,
+  splitFeatured,
   yearChips,
   type Tab,
 } from './model'
@@ -38,6 +46,12 @@ type Props = {
 
 /** How long the event a shared link points to stays outlined; the fade in event-browser.scss matches. */
 const HIGHLIGHT_FOR_MS = 3000
+
+const BUTTON_LABEL = 'Update events'
+const LOADING_TEXT = 'Loading events…'
+const headerDate = new Intl.DateTimeFormat(COUNTDOWN_TEXT.date.locale, COUNTDOWN_TEXT.date.options)
+const weekday = new Intl.DateTimeFormat(COUNTDOWN_TEXT.weekday.locale, COUNTDOWN_TEXT.weekday.options)
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
 
 const wide = () => matchMedia('(min-width: 768px)').matches
 
@@ -64,6 +78,11 @@ export function EventBrowser(props: Props) {
   const [pastYear, setPastYear] = useState('')
   const [pastPages, setPastPages] = useState(1)
   const [expanded, setExpanded] = useState(false)
+  const [loading, setLoading] = useState(true)
+  // "10:00", once the latest events have loaded
+  const [updatedAt, setUpdatedAt] = useState('')
+  const [failed, setFailed] = useState(false)
+  const [origin, setOrigin] = useState('https://swim-events.com')
   const [revealId, setRevealId] = useState<number | null>(null)
   // Counts reveals, so opening the same shared link again restarts the outline
   const [revealCount, setRevealCount] = useState(0)
@@ -96,6 +115,38 @@ export function EventBrowser(props: Props) {
     return true
   }
 
+  const found = useRef(false)
+  const loadedOnce = useRef(false)
+  const loadingNow = useRef(false)
+
+  /** Loads the latest events. `fresh` skips the browser's cached copy, for the button. */
+  const load = (fresh = false) => {
+    if (loadingNow.current) return
+    loadingNow.current = true
+    setLoading(true)
+    fetchEvents({ fresh })
+      .then((loaded) => {
+        const list = loaded.map(toListEvent)
+        const now = localToday()
+        setEvents(list)
+        setToday(now)
+        setUpdatedAt(clock.format(new Date()))
+        setFailed(false)
+        // a shared link to an event that only the latest events have
+        if (!loadedOnce.current && !found.current) reveal(list, latest.current.filters, now)
+        loadedOnce.current = true
+      })
+      // The list that is on screen stays when the latest events can't be loaded
+      .catch((error: unknown) => {
+        console.error('Error fetching events:', error)
+        setFailed(true)
+      })
+      .finally(() => {
+        loadingNow.current = false
+        setLoading(false)
+      })
+  }
+
   useEffect(() => {
     const now = localToday()
     const fromUrl = filtersFromUrl(here())
@@ -105,16 +156,11 @@ export function EventBrowser(props: Props) {
     // drops unknown countries and resolves aliases in a shared link (?country=mco becomes MON)
     history.replaceState(history.state, '', filtersToUrl(here(), fromUrl))
     setReady(true)
-    const found = reveal(events, fromUrl, now)
-
-    fetchEvents()
-      .then((latest) => {
-        const list = latest.map(toListEvent)
-        setEvents(list)
-        if (!found) reveal(list, fromUrl, now)
-      })
-      // The list from the build stays when the latest events can't be loaded
-      .catch(() => undefined)
+    setOrigin(location.origin)
+    initShare()
+    initClickTracking()
+    found.current = reveal(events, fromUrl, now)
+    load()
     // a shared link opened while the page is already showing (pasted into the address bar, or a link on the page)
     const onHashChange = () => {
       const { events: list, filters: current, today: now } = latest.current
@@ -160,7 +206,9 @@ export function EventBrowser(props: Props) {
     history.replaceState(history.state, '', filtersToUrl(here(), next))
   }
 
-  const { shown, upcoming, past } = deriveLists(events, filters, today)
+  const lists = deriveLists(events, filters, today)
+  const { shown, past } = lists
+  const { kind: featuredKind, featured, upcoming } = splitFeatured(lists)
   const filtered = hasFilters(filters)
   const years = yearChips(past, pastYear)
   const pastList = years.selected === 'all' ? past : past.filter((event) => event.dateStart.startsWith(years.selected))
@@ -176,8 +224,49 @@ export function EventBrowser(props: Props) {
     history.replaceState(history.state, '', pastYearToUrl(here(), next))
   }
 
+  const date = toLocalDate(today)
+  const status = loading
+    ? { text: LOADING_TEXT, visible: false }
+    : updatedAt
+      ? { text: `Updated at ${updatedAt}`, visible: true }
+      : failed
+        ? { text: 'Couldn’t load the latest events. Use Update events to try again.', visible: true }
+        : { text: '', visible: false }
+
   return (
-    <>
+    <ShareOrigin.Provider value={origin}>
+      <div class="intro-block">
+        <p id="today" class="intro__date" hidden={!ready}>
+          Happy <span>{weekday.format(date)}</span> · <time dateTime={isoDate(today)}>{headerDate.format(date)}</time>
+        </p>
+        <h1 class="intro__title">Swim Events Calendar</h1>
+        <p class="intro__tagline">Find and share your next swimming event.</p>
+      </div>
+      <Featured kind={featuredKind} events={featured} today={today} />
+      <div class="events-toolbar">
+        <h2 id="events-heading" class="events-toolbar__heading">
+          All events
+        </h2>
+        <div class="events-toolbar__actions">
+          <p id="events-status" role="status" class={status.visible ? 'events-status' : 'events-status sr-only'}>
+            {status.visible && updatedAt && !loading && <span class="sr-only">Events </span>}
+            {status.text}
+          </p>
+          <button
+            id="refresh-events"
+            type="button"
+            class="refresh-button"
+            aria-disabled={loading}
+            onClick={() => load(true)}
+          >
+            <Icon name="refresh" size="1.1rem" />
+            <span>{loading ? LOADING_TEXT : BUTTON_LABEL}</span>
+          </button>
+        </div>
+      </div>
+      <p class="submit-hint">
+        Organising a competition that&apos;s missing? <a href="/submit">Submit it</a>
+      </p>
       <FilterBar
         filters={filters}
         onChange={changeFilters}
@@ -248,6 +337,6 @@ export function EventBrowser(props: Props) {
           ),
         }}
       />
-    </>
+    </ShareOrigin.Provider>
   )
 }

@@ -7,6 +7,7 @@
  */
 import type { GetStaticPaths } from 'astro'
 import DefaultLayout from '@layouts/DefaultLayout.astro'
+import ShareMenu from '@components/ShareMenu.astro'
 import { EventBrowser } from '@components/events/EventBrowser'
 import { toListEvent } from '@components/events/types'
 import { loadBuildEvents } from '../lib/events-source'
@@ -26,11 +27,10 @@ const { events, today } = await loadBuildEvents()
   <section class="all-events">
     <div class="container">
       <p class="preview-note">Preview of the rebuilt event list. Not part of the live site.</p>
-      <h1 class="intro__title">Swim Events Calendar</h1>
-      <h2 class="all-events__heading">All events</h2>
       <EventBrowser client:load events={events.map(toListEvent)} today={today} />
     </div>
   </section>
+  <ShareMenu />
 </DefaultLayout>
 
 <style lang="scss">
@@ -42,16 +42,5 @@ const { events, today } = await loadBuildEvents()
     margin-block-end: var(--space-s);
     color: var(--text-muted-color);
     font-size: var(--font-size--1);
-  }
-
-  .intro__title {
-    margin-block-end: var(--space-m);
-    font-size: var(--font-size-4);
-    line-height: 1.15;
-  }
-
-  .all-events__heading {
-    margin-block-end: var(--space-m);
-    font-size: var(--font-size-2);
   }
 </style>

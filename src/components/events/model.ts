@@ -45,6 +45,17 @@ export function deriveLists(events: ListEvent[], filters: EventFilters, today: C
 }
 
 /**
+ * The blue cards above the lists: every running event under "Happening now", else the nearest upcoming
+ * event under "Next up", else none. `upcoming` is what stays in the Upcoming list, so no event is shown twice.
+ */
+export function splitFeatured(lists: Pick<Lists, 'live' | 'upcoming'>) {
+  if (lists.live.length > 0) return { kind: 'live' as const, featured: lists.live, upcoming: lists.upcoming }
+  const [next, ...rest] = lists.upcoming
+  if (!next) return { kind: null, featured: [] as ListEvent[], upcoming: lists.upcoming }
+  return { kind: 'next' as const, featured: [next], upcoming: rest }
+}
+
+/**
  * The country chips for the open tab. They count events that match the other filters, so picking a
  * country never hides another. Selected countries stay, even with no events left, so they can be unticked.
  */
