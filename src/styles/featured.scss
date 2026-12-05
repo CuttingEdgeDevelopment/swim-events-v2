@@ -1,5 +1,4 @@
-// The blue cards above the event lists ("Happening now", "Next up"). Used by FeaturedEventTemplate.astro
-// on the home page and by the Preact event list on /next (src/components/events/Featured.tsx).
+// The blue cards above the event lists ("Happening now", "Next up"), from src/components/events/Featured.tsx.
 @use '../assets/scss/base/breakpoint' as *;
 
 .featured {

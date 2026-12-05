@@ -1,5 +1,5 @@
 /**
- * Where the build gets the events from: the home page (src/integrations/prerender-events.ts)
+ * Where the build gets the events from: the home page (src/pages/index.astro)
  * and the feeds (src/pages/events.json.ts, src/pages/events.ics.ts) all read them here, so they
  * can't disagree about how events are loaded.
  *

@@ -210,7 +210,9 @@ export function EventBrowser(props: Props) {
   const { shown, past } = lists
   const { kind: featuredKind, featured, upcoming } = splitFeatured(lists)
   const filtered = hasFilters(filters)
-  const years = yearChips(past, pastYear)
+  const chips = yearChips(past, pastYear)
+  // The built page lists every past event, whatever the year, so none is missing without JavaScript
+  const years = { ...chips, selected: ready ? chips.selected : 'all' }
   const pastList = years.selected === 'all' ? past : past.filter((event) => event.dateStart.startsWith(years.selected))
   const pageSize = pastPageSize(ready, ready && wide())
   const pastShown = pastList.slice(0, pastPages * pageSize)

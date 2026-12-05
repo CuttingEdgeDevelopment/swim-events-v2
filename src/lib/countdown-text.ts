@@ -1,7 +1,6 @@
 /**
- * The words around the countdowns, in one place. Used by src/scripts/events.ts and
- * src/scripts/embed.ts, and passed as data to the early inline script in src/pages/index.astro,
- * which fills the countdowns before the first paint. Change the wording here and all three follow.
+ * The words around the countdowns, in one place. Used by the event list on the home page
+ * (src/components/events/) and by src/scripts/embed.ts. Change the wording here and both follow.
  */
 export const COUNTDOWN_TEXT = {
   dayToGo: 'day to go',

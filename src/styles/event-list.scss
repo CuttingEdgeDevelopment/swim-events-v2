@@ -1,5 +1,5 @@
 // The event cards and rows: Upcoming and Past lists, tags, badges. Global, because the cards are
-// filled in by src/scripts/events.ts and rendered by the Preact components in src/components/events/.
+// rendered by the Preact components in src/components/events/ and, for the embed, filled in by src/scripts/embed.ts.
 @use '../assets/scss/base/breakpoint' as *;
 
 // Upcoming events by month, past events by year

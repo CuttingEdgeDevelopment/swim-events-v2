@@ -31,16 +31,18 @@ Astro, Tailwind CSS, [Accessible Astro Components](https://github.com/incluud/ac
 [Resend](https://resend.com/) (emails), [Simple Analytics](https://www.simpleanalytics.com/?referral=bafov)
 
 ### How it works
-The page is static. In the browser, `src/scripts/events.ts` loads all rows from the Supabase `events` table, then works out
-each countdown from the visitor's local date (`src/lib/countdown.ts`). "Update events" fetches them again.
+The page is static. The event list is a Preact island (`src/components/events/`) that Astro renders to HTML at build time from
+the events in the Supabase `events` table (`src/lib/events-source.ts`), so the list is real HTML without JavaScript. In the browser
+it loads the latest events, then works out each countdown from the visitor's local date (`src/lib/countdown.ts`). "Update
+events" fetches them again.
 
 Each event has a `city` and a `country`: the Olympic (IOC) code, e.g. `SUI`, checked against the `countries` table.
 Common mix-ups such as `MCO` for Monaco (`MON`) are corrected on save (`supabase/migrations/`). The same codes, names and flags are in `src/lib/countries.ts`; the round flags
 in `public/flags/` are copied from [circle-flags](https://github.com/HatScripts/circle-flags) with `npm run flags`.
 
 A shared link such as `/#event-123` opens the home page on that event: it clears filters that would hide it, switches to
-the right tab, year and page, then scrolls to the event and outlines it for a moment (`revealSharedEvent` in
-`src/scripts/events.ts`). Link previews on WhatsApp, iMessage and others use one image for the whole site,
+the right tab, year and page, then scrolls to the event and outlines it for a moment (`reveal` in
+`src/components/events/EventBrowser.tsx`). Link previews on WhatsApp, iMessage and others use one image for the whole site,
 `src/assets/img/social-preview.png` (1200×630), set in `theme.config.ts`.
 
 ### Event submissions

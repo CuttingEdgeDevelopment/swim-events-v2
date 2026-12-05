@@ -41,7 +41,6 @@
         "npm:eslint-plugin-jsx-a11y-x@0.2",
         "npm:eslint@^10.14.0",
         "npm:globals@^17.14.0",
-        "npm:happy-dom@^21.0.4",
         "npm:prettier-plugin-astro@^1.1.2",
         "npm:prettier-plugin-css-order@^2.2.0",
         "npm:prettier-plugin-tailwindcss@0.8",
