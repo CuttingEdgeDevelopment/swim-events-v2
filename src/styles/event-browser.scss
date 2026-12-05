@@ -34,6 +34,103 @@
   }
 }
 
+// The top of the page: today's date, the title, then the blue cards (src/pages/index.astro has the same)
+.intro-block {
+  padding-block-end: var(--space-m);
+}
+
+.intro__date {
+  color: var(--text-muted-color);
+}
+
+.intro__title {
+  margin-block-start: var(--space-3xs);
+  font-size: var(--font-size-4);
+  line-height: 1.15;
+}
+
+.intro__tagline {
+  margin-block-start: var(--space-2xs);
+  color: var(--text-muted-color);
+  font-size: var(--font-size-1);
+  line-height: 1.4;
+}
+
+.events-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-s);
+  margin-block-end: var(--space-m);
+}
+
+.events-toolbar__heading {
+  font-size: var(--font-size-2);
+}
+
+.events-toolbar__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-s);
+}
+
+.submit-hint {
+  margin-block-end: var(--space-s);
+  color: var(--text-muted-color);
+  font-size: var(--font-size--1);
+}
+
+.events-status {
+  color: var(--text-muted-color);
+}
+
+.refresh-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  cursor: pointer;
+  border: 2px solid var(--pool-color);
+  border-radius: 999px;
+  background-color: var(--surface-color);
+  padding-inline: var(--space-s);
+  min-block-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+  font-size: var(--font-size--1);
+
+  &:hover {
+    background-color: var(--badge-info-bg);
+  }
+
+  // aria-disabled rather than disabled, so keyboard focus stays on the button
+  &[aria-disabled='true'] {
+    cursor: not-allowed;
+    border-color: var(--disabled-border);
+    background-color: var(--disabled-bg);
+    color: var(--text-muted-color);
+
+    @media (forced-colors: active) {
+      border-color: GrayText;
+      color: GrayText;
+    }
+  }
+}
+
+// The only motion on the page: the refresh icon turns while events load
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .refresh-button[aria-disabled='true'] svg {
+    animation: refresh-spin 1.2s linear infinite;
+  }
+}
+
+@keyframes refresh-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
 // Under the past events, when the picked year has more than one page
 .show-more {
   cursor: pointer;

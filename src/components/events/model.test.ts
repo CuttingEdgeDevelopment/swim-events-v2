@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest'
 import events from '../../../tests/fixtures/events.json'
 import { parseCalendarDate } from '../../lib/countdown'
 import { NO_FILTERS, type EventFilters } from '../../lib/filters'
-import { countryChips, deriveLists, filterSummary, pastPageSize, revealView, seriesNames, yearChips } from './model'
+import {
+  countryChips,
+  deriveLists,
+  filterSummary,
+  pastPageSize,
+  revealView,
+  seriesNames,
+  splitFeatured,
+  yearChips,
+} from './model'
 import type { ListEvent } from './types'
 
 // The events function answers in start date order
@@ -28,6 +37,27 @@ describe('deriveLists', () => {
     const lists = deriveLists(all, withFilters({ countries: ['SUI'] }), today)
     expect(names(lists.past)).toEqual(['Autumn Meet', 'Summer Clinic'])
     expect(lists.shown).toHaveLength(5)
+  })
+})
+
+describe('splitFeatured', () => {
+  it('shows the nearest upcoming event as "Next up" and takes it out of the list', () => {
+    const { kind, featured, upcoming } = splitFeatured(deriveLists(all, NO_FILTERS, today))
+    expect(kind).toBe('next')
+    expect(names(featured)).toEqual(['Swiss Open'])
+    expect(names(upcoming)).toEqual(['World Cup Stop 1', 'Winter Training Camp', 'Paris Masters', 'Open Water Cup'])
+  })
+  it('shows every running event as "Happening now" and keeps the whole upcoming list', () => {
+    // The Swiss Open runs in the days around its start
+    const running = parseCalendarDate(all.find((event) => event.name === 'Swiss Open')!.dateStart.slice(0, 10))
+    const lists = deriveLists(all, NO_FILTERS, running)
+    const { kind, featured, upcoming } = splitFeatured(lists)
+    expect(kind).toBe('live')
+    expect(names(featured)).toEqual(names(lists.live))
+    expect(upcoming).toEqual(lists.upcoming)
+  })
+  it('has nothing to feature when no event is left', () => {
+    expect(splitFeatured({ live: [], upcoming: [] })).toEqual({ kind: null, featured: [], upcoming: [] })
   })
 })
 

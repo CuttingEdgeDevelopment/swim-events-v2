@@ -1,13 +1,15 @@
 import { eventTiming, type CalendarDate } from '../../lib/countdown'
 import { COUNTDOWN_TEXT, unitText } from '../../lib/countdown-text'
 import { listLocation, parseLocation } from '../../lib/locations'
+import { AddToCalendar } from './Calendar'
 import { Flag } from './Flag'
 import { EventDates } from './EventDates'
 import { EventDetails } from './EventDetails'
 import { EventName } from './EventName'
+import { ShareButton } from './ShareButton'
 import type { ListEvent } from './types'
 
-/** One card in the Upcoming list. Calendar and Share buttons follow in a later step. */
+/** One card in the Upcoming list. */
 export function EventCard({ event, today }: { event: ListEvent; today: CalendarDate }) {
   const timing = eventTiming(event.dateStart, event.dateEnd, today)
   const daysToGo = timing.kind === 'upcoming' ? timing.daysToGo : null
@@ -39,6 +41,10 @@ export function EventCard({ event, today }: { event: ListEvent; today: CalendarD
           <span class="event-card__number">{daysToGo}</span> <span class="event-card__unit">{unitText(daysToGo)}</span>
         </p>
       )}
+      <div class="event-actions event-card__calendar">
+        <AddToCalendar event={event} />
+        <ShareButton event={event} today={today} />
+      </div>
     </li>
   )
 }

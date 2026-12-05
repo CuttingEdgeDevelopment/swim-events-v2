@@ -6,6 +6,7 @@ import { EventDates } from './EventDates'
 import { EventName } from './EventName'
 import { Flag } from './Flag'
 import { startYear } from './model'
+import { ShareButton } from './ShareButton'
 import type { ListEvent } from './types'
 
 function PastRow({ event, today }: { event: ListEvent; today: CalendarDate }) {
@@ -29,6 +30,9 @@ function PastRow({ event, today }: { event: ListEvent; today: CalendarDate }) {
         </p>
       </div>
       <p class="past-row__finished">{timing.kind === 'past' ? finishedText(timing.daysAgo) : ''}</p>
+      <div class="event-actions past-row__actions">
+        <ShareButton event={event} today={today} />
+      </div>
     </li>
   )
 }
