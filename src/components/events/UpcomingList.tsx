@@ -9,7 +9,7 @@ const startMonth = (event: ListEvent) => monthYear.format(toLocalDate(parseCalen
 /** Events by month, each month under a heading ("November 2026"), in the order given. */
 export function UpcomingList({ events, today }: { events: ListEvent[]; today: CalendarDate }) {
   return (
-    <ul class="event-groups">
+    <ul id="upcoming-events" class="event-groups">
       {groupBy(events, startMonth).map((group) => (
         <li class="event-group" key={group.label}>
           <h3 class="event-group__heading">{group.label}</h3>

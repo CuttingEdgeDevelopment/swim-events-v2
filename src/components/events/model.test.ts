@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import events from '../../../tests/fixtures/events.json'
+import { parseCalendarDate } from '../../lib/countdown'
+import { NO_FILTERS, type EventFilters } from '../../lib/filters'
+import { countryChips, deriveLists, filterSummary, pastPageSize, revealView, seriesNames, yearChips } from './model'
+import type { ListEvent } from './types'
+
+// The events function answers in start date order
+const all = [...(events as ListEvent[])].sort((a, b) => a.dateStart.localeCompare(b.dateStart))
+const today = parseCalendarDate('2026-12-05')
+const withFilters = (changes: Partial<EventFilters>): EventFilters => ({ ...NO_FILTERS, ...changes })
+const names = (list: ListEvent[]) => list.map((event) => event.name)
+
+describe('deriveLists', () => {
+  it('splits events by where they stand today, past ones most recent first', () => {
+    const lists = deriveLists(all, NO_FILTERS, today)
+    expect(names(lists.upcoming)).toEqual([
+      'Swiss Open',
+      'World Cup Stop 1',
+      'Winter Training Camp',
+      'Paris Masters',
+      'Open Water Cup',
+    ])
+    expect(names(lists.past)).toEqual(['World Cup Stop 0', 'Autumn Meet', 'Summer Clinic'])
+    expect(lists.live).toEqual([])
+  })
+  it('applies the filters to every list', () => {
+    const lists = deriveLists(all, withFilters({ countries: ['SUI'] }), today)
+    expect(names(lists.past)).toEqual(['Autumn Meet', 'Summer Clinic'])
+    expect(lists.shown).toHaveLength(5)
+  })
+})
+
+describe('countryChips', () => {
+  it('counts the events of the open tab that match the other filters', () => {
+    expect(countryChips(all, NO_FILTERS, today, 'upcoming').map((c) => [c.code, c.count])).toEqual([
+      ['SUI', 3],
+      ['FRA', 1],
+      ['HUN', 1],
+    ])
+    expect(countryChips(all, NO_FILTERS, today, 'past').map((c) => c.code)).toEqual(['SUI', 'GER'])
+  })
+  it('keeps a selected country with no events so it can be unticked', () => {
+    const chips = countryChips(all, withFilters({ countries: ['AUS'] }), today, 'upcoming')
+    expect(chips.find((chip) => chip.code === 'AUS')).toMatchObject({ count: 0 })
+  })
+  it('does not hide other countries when one is picked', () => {
+    const codes = countryChips(all, withFilters({ countries: ['FRA'] }), today, 'upcoming').map((c) => c.code)
+    expect(codes).toEqual(['SUI', 'FRA', 'HUN'])
+  })
+})
+
+describe('seriesNames', () => {
+  it('lists series with running or upcoming events, and keeps a picked one', () => {
+    expect(seriesNames(all, NO_FILTERS, today)).toEqual(['World Cup 2026'])
+    expect(seriesNames(all, withFilters({ series: 'Gone' }), today)).toEqual(['World Cup 2026', 'Gone'])
+  })
+})
+
+describe('yearChips', () => {
+  const past = deriveLists(all, NO_FILTERS, today).past
+  it('opens on the newest year', () => {
+    expect(yearChips(past, '')).toMatchObject({ selected: '2026' })
+  })
+  it('keeps a picked year with no events', () => {
+    expect(yearChips(past, '2020').years.map((y) => y.year)).toEqual(['2026', '2025', '2020'])
+    expect(yearChips([], '').selected).toBe('all')
+  })
+})
+
+describe('filterSummary', () => {
+  it('is empty without filters', () => {
+    expect(filterSummary(8, 8, NO_FILTERS, today)).toBe('')
+  })
+  it('names the period, countries and series', () => {
+    expect(filterSummary(2, 8, withFilters({ period: '30d', countries: ['SUI'], series: 'X' }), today)).toBe(
+      'Showing 2 of 8 events · 5 Dec 2026 – 3 Jan 2027 · Switzerland · X',
+    )
+  })
+})
+
+describe('pastPageSize', () => {
+  it('lists everything until the browser takes over, then pages', () => {
+    expect(pastPageSize(false, true)).toBe(Infinity)
+    expect(pastPageSize(true, true)).toBe(20)
+    expect(pastPageSize(true, false)).toBe(10)
+  })
+})
+
+describe('revealView', () => {
+  it('opens the upcoming tab for an upcoming event', () => {
+    expect(revealView(all, 2, NO_FILTERS, today, 20)).toMatchObject({ tab: 'upcoming', clearFilters: false })
+  })
+  it('clears filters that hide the event', () => {
+    expect(revealView(all, 2, withFilters({ query: 'zzz' }), today, 20)).toMatchObject({ clearFilters: true })
+  })
+  it('finds the year and page of a past event', () => {
+    expect(revealView(all, 7, NO_FILTERS, today, 20)).toMatchObject({ tab: 'past', pastYear: '2025', pastPages: 1 })
+    // the newest year needs nothing in the URL
+    expect(revealView(all, 6, NO_FILTERS, today, 20)).toMatchObject({ tab: 'past', pastYear: '' })
+    expect(revealView(all, 6, NO_FILTERS, today, 1)).toMatchObject({ pastPages: 2 })
+  })
+  it('does nothing for an unknown event', () => {
+    expect(revealView(all, 999, NO_FILTERS, today, 20)).toBeNull()
+  })
+})

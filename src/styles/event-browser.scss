@@ -1,0 +1,373 @@
+// The filters, tabs, chips and Past list of the Preact event list on /next (src/components/events/).
+// Copied from the home page's scoped styles (src/pages/index.astro), which they replace at the swap.
+@use '../assets/scss/base/breakpoint' as *;
+
+// The event a shared link points to, outlined for a few seconds after the page scrolls to it.
+// A pseudo-element, because the reset removes outlines from anything with tabindex="-1".
+.is-shared-target {
+  position: relative;
+
+  &::after {
+    position: absolute;
+    inset: -6px;
+    border: 3px solid var(--pool-color);
+    border-radius: calc(var(--radius-h) + 6px);
+    pointer-events: none;
+    content: '';
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .is-shared-target::after {
+    animation: shared-target 3s ease-out forwards;
+  }
+}
+
+@keyframes shared-target {
+  0%,
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+// Under the past events, when the picked year has more than one page
+.show-more {
+  cursor: pointer;
+  margin-block-start: var(--space-m);
+  border: 2px solid var(--pool-color);
+  border-radius: 999px;
+  background-color: var(--surface-color);
+  padding-inline: var(--space-m);
+  inline-size: 100%;
+  min-block-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+
+  @include breakpoint(m) {
+    inline-size: auto;
+  }
+
+  &:hover {
+    background-color: var(--badge-info-bg);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.show-more__count {
+  font-weight: 400;
+}
+
+// Upcoming / Past as a pill-shaped switch without a box around the panel
+.event-tabs__list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4xs);
+  margin-block-end: var(--space-m);
+  border: 1px solid var(--border-strong-color);
+  border-radius: 999px;
+  background-color: var(--surface-color);
+  padding: var(--space-4xs);
+
+  @include breakpoint(m) {
+    display: inline-flex;
+  }
+}
+
+.event-tabs__tab.tab {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background-color: transparent;
+  padding: 0 var(--space-xs);
+  min-block-size: 44px;
+  color: var(--text-color);
+  font-size: var(--font-size-0);
+
+  @include breakpoint(m) {
+    padding-inline: var(--space-m);
+  }
+
+  &:hover {
+    box-shadow: none;
+    background-color: var(--badge-info-bg);
+    color: var(--text-color);
+  }
+
+  &[aria-selected='true'] {
+    box-shadow: none;
+    // the border keeps the selected tab visible in forced-colours mode
+    border-color: var(--pool-color);
+    background-color: var(--pool-color);
+    color: var(--on-pool-color);
+
+    @media (forced-colors: active) {
+      border-color: SelectedItem;
+      background-color: SelectedItem;
+      color: SelectedItemText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+.event-tabs__count {
+  font-weight: 400;
+}
+
+.event-tabs__panel.tab-panel {
+  border: none;
+  padding: 0;
+  min-block-size: 0;
+}
+
+// Search and time period above the tabs; they stack on small screens
+.event-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-s);
+}
+
+.event-filters__field {
+  display: flex;
+  flex-grow: 1;
+  flex-direction: column;
+  gap: var(--space-4xs);
+  min-inline-size: min(100%, 12rem);
+
+  @include breakpoint(m) {
+    flex-grow: 0;
+  }
+
+  label {
+    font-weight: 700;
+    font-size: var(--font-size--1);
+  }
+
+  input,
+  select {
+    border: 1px solid var(--border-strong-color);
+    border-radius: var(--radius-m);
+    background-color: var(--surface-color);
+    padding-inline: var(--space-xs);
+    min-block-size: 44px;
+    color: var(--text-color);
+    font: inherit;
+  }
+}
+
+.event-filters__field--date[hidden],
+.event-filters__field[data-field='series-filter'][hidden] {
+  display: none;
+}
+
+.event-filters__field--search {
+  @include breakpoint(m) {
+    flex-basis: 20rem;
+  }
+}
+
+// Flag chips for the countries with events in the open tab; the chips are in _swim.scss
+.country-filter {
+  flex-basis: 100%;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+
+  &[hidden] {
+    display: none;
+  }
+
+  legend {
+    margin-block-end: var(--space-4xs);
+    padding: 0;
+    font-weight: 700;
+    font-size: var(--font-size--1);
+  }
+}
+
+// Year chips at the top of the Past tab, so the list shows one year at a time
+.year-filter {
+  margin: 0 0 var(--space-m);
+  border: 0;
+  padding: 0;
+  min-inline-size: 0;
+
+  &[hidden] {
+    display: none;
+  }
+
+  legend {
+    margin-block-end: var(--space-4xs);
+    padding: 0;
+    font-weight: 700;
+    font-size: var(--font-size--1);
+  }
+}
+
+.year-filter__chips,
+.country-filter__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+// On small screens only the first chips show until "More countries"
+.country-filter:not(.is-expanded) .country-filter__chips li:nth-child(n + 9) {
+  display: none;
+
+  @include breakpoint(m) {
+    display: block;
+  }
+}
+
+.country-filter__more {
+  cursor: pointer;
+  margin-block-start: var(--space-3xs);
+  border: none;
+  background: none;
+  padding-inline: var(--space-2xs);
+  min-block-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--pool-hover-color);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+
+  @include breakpoint(m) {
+    display: none;
+  }
+}
+
+.event-filters__clear {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding-inline: var(--space-2xs);
+  min-block-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--pool-hover-color);
+  }
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.event-filters__summary {
+  margin-block: var(--space-xs) var(--space-m);
+  min-block-size: 1.5em;
+  color: var(--text-muted-color);
+}
+
+// Message in a panel when there is nothing to list (no events yet, or loading failed)
+.event-message {
+  align-self: stretch;
+  border: 1px dashed var(--disabled-border);
+  border-radius: var(--radius-h);
+  background-color: var(--surface-color);
+  padding: var(--space-l) var(--space-m);
+  color: var(--text-muted-color);
+
+  &[hidden] {
+    display: none;
+  }
+
+  strong {
+    color: var(--text-color);
+  }
+}
+
+// The base look of the tabs from accessible-astro-components (Tabs, TabsList, TabsPanel), as the home page
+// gets it. Last on purpose: at equal weight it wins over the event-tabs rules above, as it does there.
+[class]:where(.tabs-list) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin-block-end: 0.5rem;
+}
+
+@media (width >= 31.25rem) {
+  [class]:where(.tabs-list) {
+    margin-block-end: 0;
+  }
+}
+
+[class]:where(.tab-panel) {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 1rem;
+  border: 2px solid light-dark(#1a1a1a, #e6e6e6);
+  border-end-start-radius: 0.5rem;
+  border-end-end-radius: 0.5rem;
+  padding: 2rem;
+  min-block-size: 10rem;
+  color: inherit;
+}
+
+[class]:where(.tab-panel[aria-hidden='true']) {
+  display: none;
+}
+
+[class]:where(.tab) {
+  --transition-duration: 0.2s;
+  --transition-easing: cubic-bezier(0.165, 0.84, 0.44, 1);
+
+  flex-grow: 1;
+  cursor: pointer;
+  border: 2px solid light-dark(#1a1a1a, #e6e6e6);
+  border-radius: 0.5rem;
+  background-color: transparent;
+  padding-inline: 1rem;
+  padding-block: 1.5rem;
+  color: inherit;
+  font-weight: 700;
+  font-size: 1.125rem;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [class]:where(.tab) {
+    transition: all var(--transition-duration) var(--transition-easing);
+  }
+}
+
+[class]:where(.tab[aria-selected='true']),
+[class]:where(.tab:hover),
+[class]:where(.tab:focus-visible) {
+  box-shadow: 0 0 0 0.25rem light-dark(#1a1a1a33, #e6e6e633);
+  background-color: light-dark(#1a1a1a, #e6e6e6);
+  color: light-dark(#fff, #344256);
+}
+
+@media (width >= 31.25rem) {
+  [class]:where(.tab) {
+    border-block-end: 0;
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
