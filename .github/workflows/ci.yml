@@ -35,13 +35,16 @@ jobs:
       - name: Unused dependencies
         run: npm run test:deps
 
+      - name: Unit tests
+        run: npm test
+
       - name: Type check
         run: npx astro check
 
       - name: Build
         # The build loads the events once to write them into the home page
         # (src/integrations/prerender-events.ts). Dependabot runs get no repository variables, so they
-        # fall back to placeholders, and that step is skipped.
+        # fall back to placeholders, and that step uses the sample events in tests/fixtures/events.json.
         env:
           PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co' }}
           PUBLIC_SUPABASE_KEY: ${{ vars.PUBLIC_SUPABASE_KEY || 'placeholder' }}

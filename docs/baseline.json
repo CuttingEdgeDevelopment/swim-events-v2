@@ -1,0 +1,25 @@
+{
+  "sizes": {
+    "html": {
+      "raw": 70273,
+      "gzip": 15617
+    },
+    "js": {
+      "raw": 607272,
+      "gzip": 185959,
+      "files": 10
+    },
+    "css": {
+      "raw": 85527,
+      "gzip": 17601,
+      "files": 3
+    }
+  },
+  "localRequests": {
+    "desktop-light": 17,
+    "desktop-dark": 17,
+    "mobile-light": 17,
+    "mobile-dark": 17,
+    "filtered-30d": 17
+  }
+}

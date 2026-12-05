@@ -1,0 +1,10 @@
+[
+  { "id": 1, "name": "Swiss Open", "city": "Basel", "country": "SUI", "dateStart": "2026-12-12", "dateEnd": "2026-12-13", "link": "https://example.com/swiss-open", "course": "SCM", "venue": "St. Jakob Arena", "host": "Swiss Swimming", "startTime": "09:30", "type": "competition", "federation": { "abbreviation": "LEN", "name": "European Aquatics" }, "series": null },
+  { "id": 2, "name": "World Cup Stop 1", "city": "Budapest", "country": "HUN", "dateStart": "2026-12-18", "dateEnd": "2026-12-20", "link": "https://example.com/wc1", "course": "LCM", "type": "competition", "federation": { "abbreviation": "WA", "name": "World Aquatics" }, "series": { "name": "World Cup 2026", "website": "https://example.com/wc" } },
+  { "id": 3, "name": "Winter Training Camp", "city": "Zürich", "country": "SUI", "dateStart": "2027-01-04", "dateEnd": "2027-01-09", "link": null, "type": "camp", "series": null },
+  { "id": 4, "name": "Open Water Cup", "city": "Lugano", "country": "SUI", "dateStart": "2027-06-20", "dateEnd": "2027-06-20", "link": "https://example.com/ow", "course": "OW", "type": "competition", "series": null },
+  { "id": 5, "name": "Paris Masters", "city": "Paris", "country": "FRA", "dateStart": "2027-03-06", "dateEnd": "2027-03-07", "link": "https://example.com/paris", "course": "LCM", "type": "competition", "series": null },
+  { "id": 6, "name": "Autumn Meet", "city": "Bern", "country": "SUI", "dateStart": "2026-10-10", "dateEnd": "2026-10-11", "link": "https://example.com/autumn", "resultsLink": "https://example.com/autumn/results", "course": "SCM", "type": "competition", "series": null },
+  { "id": 7, "name": "Summer Clinic", "city": "Geneva", "country": "SUI", "dateStart": "2025-07-15", "dateEnd": "2025-07-16", "link": null, "type": "clinic", "series": null },
+  { "id": 8, "name": "World Cup Stop 0", "city": "Berlin", "country": "GER", "dateStart": "2026-11-20", "dateEnd": "2026-11-22", "link": "https://example.com/wc0", "course": "SCM", "type": "competition", "series": { "name": "World Cup 2026", "website": "https://example.com/wc" } }
+]
