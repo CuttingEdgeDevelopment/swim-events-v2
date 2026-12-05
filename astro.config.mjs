@@ -7,10 +7,11 @@ import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import prerenderEvents from './src/integrations/prerender-events'
 import cspInlineHashes from './src/integrations/csp-inline-hashes'
+import preact from '@astrojs/preact'
 
 // Pages kept out of search results: they carry a noindex tag (embed.astro, and the noindex prop of
 // DefaultLayout), and robots.txt must not block them, or search engines never see the tag
-const NOT_IN_SITEMAP = ['/embed', '/account', '/submit', '/404']
+const NOT_IN_SITEMAP = ['/next', '/embed', '/account', '/submit', '/404']
 
 // Supabase API (events, sign-in, submissions), from .env locally and the Netlify settings on deploy
 const { PUBLIC_SUPABASE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '')
@@ -86,6 +87,7 @@ export default defineConfig({
     // After compress(), so it hashes the inline scripts as they are finally written
     cspInlineHashes(),
     icon(),
+    preact(),
     sitemap({
       filter: (page) => !NOT_IN_SITEMAP.some((path) => new URL(page).pathname.startsWith(path)),
       // Only the home page changes (its events, rebuilt every night): give it the build date.
