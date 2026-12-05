@@ -3,6 +3,7 @@ import js from '@eslint/js'
 import astro from 'eslint-plugin-astro'
 import tseslint from '@typescript-eslint/eslint-plugin'
 import tsParser from '@typescript-eslint/parser'
+import jsxA11y from 'eslint-plugin-jsx-a11y-x'
 
 export default [
   // Ignore patterns
@@ -42,6 +43,17 @@ export default [
   ...astro.configs['flat/recommended'],
   ...astro.configs['flat/jsx-a11y-strict'],
 
+  // Preact components: the same strict accessibility rules as the Astro files
+  {
+    ...jsxA11y.configs.strict,
+    files: ['**/*.tsx'],
+    languageOptions: {
+      ...jsxA11y.configs.strict.languageOptions,
+      parser: tsParser,
+      parserOptions: { ecmaFeatures: { jsx: true } },
+    },
+  },
+
   // JavaScript files
   {
     files: ['**/*.js'],
@@ -60,7 +72,7 @@ export default [
 
   // TypeScript files
   {
-    files: ['**/*.ts'],
+    files: ['**/*.ts', '**/*.tsx'],
     plugins: {
       '@typescript-eslint': tseslint,
     },

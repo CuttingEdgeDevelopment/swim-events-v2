@@ -1,0 +1,50 @@
+---
+/**
+ * Staging page for the Preact event list (see src/components/events/): /next, next to the
+ * unchanged home page. It exists only outside production, so Netlify deploy previews, branch deploys,
+ * local builds and CI have it and the live site never does (Netlify sets CONTEXT=production there).
+ * It is marked noindex, kept out of the sitemap (astro.config.mjs) and linked from nowhere.
+ */
+import type { GetStaticPaths } from 'astro'
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import { EventBrowser } from '@components/events/EventBrowser'
+import { toListEvent } from '@components/events/types'
+import { loadBuildEvents } from '../lib/events-source'
+
+export const getStaticPaths = (() => {
+  return process.env.CONTEXT === 'production' ? [] : [{ params: { stage: 'next' } }]
+}) satisfies GetStaticPaths
+
+const { events, today } = await loadBuildEvents()
+---
+
+<DefaultLayout
+  title="Next event list (preview)"
+  description="A preview of the rebuilt event list. Not part of the live site."
+  noindex
+>
+  <section class="all-events">
+    <div class="container">
+      <p class="preview-note">Preview of the rebuilt event list. Not part of the live site.</p>
+      <h1 class="all-events__heading">Upcoming events</h1>
+      <EventBrowser client:load events={events.map(toListEvent)} today={today} />
+    </div>
+  </section>
+</DefaultLayout>
+
+<style lang="scss">
+  .all-events {
+    margin-block: var(--space-l) var(--space-2xl);
+  }
+
+  .preview-note {
+    margin-block-end: var(--space-s);
+    color: var(--text-muted-color);
+    font-size: var(--font-size--1);
+  }
+
+  .all-events__heading {
+    margin-block-end: var(--space-m);
+    font-size: var(--font-size-2);
+  }
+</style>
