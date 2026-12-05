@@ -65,6 +65,10 @@ export function EventBrowser(props: Props) {
   const [pastPages, setPastPages] = useState(1)
   const [expanded, setExpanded] = useState(false)
   const [revealId, setRevealId] = useState<number | null>(null)
+  // Counts reveals, so opening the same shared link again restarts the outline
+  const [revealCount, setRevealCount] = useState(0)
+  const latest = useRef({ events, filters, today })
+  latest.current = { events, filters, today }
   const focusPastRow = useRef<number | null>(null)
   const highlight = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -88,6 +92,7 @@ export function EventBrowser(props: Props) {
       history.replaceState(history.state, '', pastYearToUrl(here(), view.pastYear))
     }
     setRevealId(view.event.id)
+    setRevealCount((count) => count + 1)
     return true
   }
 
@@ -110,6 +115,13 @@ export function EventBrowser(props: Props) {
       })
       // The list from the build stays when the latest events can't be loaded
       .catch(() => undefined)
+    // a shared link opened while the page is already showing (pasted into the address bar, or a link on the page)
+    const onHashChange = () => {
+      const { events: list, filters: current, today: now } = latest.current
+      reveal(list, current, now)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
     // once, on mount
   }, [])
 
@@ -129,7 +141,7 @@ export function EventBrowser(props: Props) {
     target.classList.add('is-shared-target')
     clearTimeout(highlight.current)
     highlight.current = setTimeout(() => target.classList.remove('is-shared-target'), HIGHLIGHT_FOR_MS)
-  }, [revealId])
+  }, [revealCount])
 
   // After "Show more": focus the first new row, so keyboard users carry on there
   useEffect(() => {
