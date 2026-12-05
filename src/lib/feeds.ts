@@ -1,7 +1,7 @@
 /**
  * The events feeds, `/events.json` and `/events.ics`: every event that hasn't ended, for clubs,
- * apps, calendar subscriptions and AI tools. Written into the built site by
- * src/integrations/prerender-events.ts, from the same events as the home page.
+ * apps, calendar subscriptions and AI tools. Built by the pages src/pages/events.json.ts and events.ics.ts
+ * from the same events as the home page (src/lib/events-source.ts).
  */
 import { parseLocation } from './locations'
 import { SITE } from './structured-data'
