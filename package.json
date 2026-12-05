@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "flags": "node scripts/flags.mjs",
     "test:a11y": "node scripts/a11y-scan.mjs",
+    "test": "vitest run",
     "test:deps": "node scripts/check-unused-deps.mjs"
   },
   "keywords": [
@@ -54,7 +55,8 @@
     "prettier-plugin-tailwindcss": "^0.8.0",
     "sass": "^1.108.2",
     "svgo": "^4.0.1",
-    "tailwindcss": "^4.2.4"
+    "tailwindcss": "^4.2.4",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",

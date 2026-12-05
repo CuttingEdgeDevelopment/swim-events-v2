@@ -12,12 +12,14 @@
  *
  * If the events can't be loaded, the build fails and Netlify keeps the last good version live.
  * The only exception is a build with the placeholder URL from CI (Dependabot runs get no
- * repository variables), which skips this step with a warning.
+ * repository variables), which uses the sample events in tests/fixtures/events.json instead, so the
+ * CI build and the accessibility scan still see a real list.
  *
  * A scheduled GitHub Actions workflow (.github/workflows/rebuild.yml) rebuilds the site every
  * night, so new events and events that ended move to the right list.
  */
 import { readFile, writeFile } from 'node:fs/promises'
+import { daysBetween, isoDate, parseCalendarDate } from '../lib/countdown'
 import type { AstroIntegration } from 'astro'
 import { Window } from 'happy-dom'
 import { loadEnv } from 'vite'
@@ -41,6 +43,20 @@ function todayInZurich(now = new Date()) {
     .formatToParts(now)
     .reduce<Record<string, number>>((all, part) => ({ ...all, [part.type]: Number(part.value) }), {})
   return { year: parts.year, month: parts.month, day: parts.day }
+}
+
+/** The day the sample events were written for; their dates are moved by the days since, so they stay current. */
+const FIXTURE_DAY = '2026-12-05'
+
+async function loadFixtureEvents(today: { year: number; month: number; day: number }): Promise<SwimEvent[]> {
+  const events = JSON.parse(await readFile(new URL('../../tests/fixtures/events.json', import.meta.url), 'utf8')) as SwimEvent[]
+  const shift = daysBetween(parseCalendarDate(FIXTURE_DAY), today)
+  const move = (date: string) => {
+    const { year, month, day } = parseCalendarDate(date)
+    const moved = new Date(Date.UTC(year, month - 1, day + shift))
+    return isoDate({ year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() })
+  }
+  return events.map((event) => ({ ...event, dateStart: move(event.dateStart), dateEnd: move(event.dateEnd) }))
 }
 
 async function loadEvents(supabaseUrl: string): Promise<SwimEvent[]> {
@@ -93,12 +109,14 @@ export default function prerenderEventsIntegration(): AstroIntegration {
           ...loadEnv('production', process.cwd(), 'PUBLIC_'),
           ...process.env,
         }
-        if (!supabaseUrl || new URL(supabaseUrl).hostname === PLACEHOLDER_HOST) {
+        if (!supabaseUrl) {
           logger.warn('No Supabase URL: the home page is built without events (fine for CI, never for a deploy)')
           return
         }
 
-        const events = await loadEvents(supabaseUrl)
+        const usesFixture = new URL(supabaseUrl).hostname === PLACEHOLDER_HOST
+        if (usesFixture) logger.warn('Placeholder Supabase URL: using the sample events (fine for CI, never for a deploy)')
+        const events = usesFixture ? await loadFixtureEvents(todayInZurich()) : await loadEvents(supabaseUrl)
         const file = new URL('index.html', dir)
         const html = await readFile(file, 'utf8')
 
