@@ -9,11 +9,15 @@
  * Options (query string): limit=1..20 (default 5), country=SUI,ITA, theme=light|dark|auto (default auto),
  * heading=0 to hide the heading. The page reports its height to the parent page (postMessage), so the
  * snippet can size the iframe. Only the sites in netlify.toml (frame-ancestors) may frame it.
+ *
+ * The widget is a Preact island (src/components/embed/) that runs in the browser only (`client:only`): the page is
+ * static but the options are in the query string, so the build can't know what to draw. The markup in the
+ * `fallback` slot is what shows until the island starts, and matches what it draws before the events load.
  */
 import '../styles/tailwind.css'
 import '../assets/scss/index.scss'
 import themeConfig from '@theme-config'
-import EventCardTemplate from '@components/EventCardTemplate.astro'
+import { EmbedWidget } from '@components/embed/EmbedWidget'
 import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
 ---
 
@@ -50,41 +54,36 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
     </script>
   </head>
   <body class="embed">
-    <main class="embed__main">
-      <section id="live" class="embed__section" aria-labelledby="live-heading" hidden>
-        <h2 id="live-heading" class="embed__heading">
-          Happening now
+    <EmbedWidget client:only="preact">
+      <main slot="fallback" class="embed__main">
+        <section id="live" class="embed__section" aria-labelledby="live-heading" hidden>
+          <h2 id="live-heading" class="embed__heading">
+            Happening now
+          </h2>
+          <ul class="live-strip"></ul>
+        </section>
+        <section id="next" class="embed__section" aria-labelledby="next-heading" hidden>
+          <h2 id="next-heading" class="embed__heading">
+            Next up
+          </h2>
+          <div class="next-up live-strip"></div>
+        </section>
+        <h2 id="embed-heading" class="embed__heading">
+          Upcoming
         </h2>
-        <ul class="live-strip"></ul>
-      </section>
-      <section id="next" class="embed__section" aria-labelledby="next-heading" hidden>
-        <h2 id="next-heading" class="embed__heading">
-          Next up
-        </h2>
-        <div class="next-up live-strip"></div>
-      </section>
-      <h2 id="embed-heading" class="embed__heading">
-        Upcoming
-      </h2>
-      <p id="embed-status" class="embed__status" role="status">
-        Loading events…
-      </p>
-      <ul id="embed-events" class="event-list" aria-labelledby="embed-heading"></ul>
-      <p class="embed__more">
-        <a href="https://swim-events.com/" target="_blank" rel="noopener">
-          All events on the calendar<span class="sr-only"> (opens in new tab)</span>
-        </a>
-      </p>
-    </main>
-
-    <EventCardTemplate />
+        <p id="embed-status" class="embed__status" role="status">
+          Loading events…
+        </p>
+        <ul id="embed-events" class="event-list" aria-labelledby="embed-heading"></ul>
+        <p class="embed__more">
+          <a href="https://swim-events.com/" target="_blank" rel="noopener">
+            All events on the calendar<span class="sr-only"> (opens in new tab)</span>
+          </a>
+        </p>
+      </main>
+    </EmbedWidget>
 
     {import.meta.env.PROD && <script is:inline async src="https://scripts.simpleanalyticscdn.com/latest.js" />}
-
-    <script>
-      import { initEmbed } from '../scripts/embed'
-      initEmbed()
-    </script>
 
     <style lang="scss" is:global>
       @use '../assets/scss/base/breakpoint' as *;

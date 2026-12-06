@@ -1,6 +1,6 @@
 /**
  * The words around the countdowns, in one place. Used by the event list on the home page
- * (src/components/events/) and by src/scripts/embed.ts. Change the wording here and both follow.
+ * (src/components/events/) and the embed (src/components/embed/). Change the wording here and both follow.
  */
 export const COUNTDOWN_TEXT = {
   dayToGo: 'day to go',

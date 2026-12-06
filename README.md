@@ -41,8 +41,8 @@ site every night, so new events and events that ended move to the right list.
 
 In short: the build writes the list as HTML (no JavaScript needed to read it), the island loads in the browser and *takes over*
 the same markup (hydration), and from then on the browser keeps it current: today's date from the visitor's own clock, the
-latest events from Supabase, filters and shared links from the URL. The embed (`/embed`) is separate for now and still uses
-`src/lib/event-card.ts`.
+latest events from Supabase, filters and shared links from the URL. The embed (`/embed`, `src/components/embed/`) is a second, smaller
+island that runs in the browser only, because its options are in the query string and the build cannot know them.
 
 **Size limits.** `npm run test:size` (part of CI) fails when the JavaScript of the home page passes 150 KB gzip (today 123 KB,
 of which 101 KB is the calendar button) or its HTML passes 50 KB gzip on a build with 150 sample events (today 30 KB; the real
