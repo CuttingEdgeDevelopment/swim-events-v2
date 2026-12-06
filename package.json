@@ -14,7 +14,8 @@
     "flags": "node scripts/flags.mjs",
     "test:a11y": "node scripts/a11y-scan.mjs",
     "test": "vitest run",
-    "test:deps": "node scripts/check-unused-deps.mjs"
+    "test:deps": "node scripts/check-unused-deps.mjs",
+    "test:size": "node scripts/check-size.mjs"
   },
   "keywords": [
     "astro",

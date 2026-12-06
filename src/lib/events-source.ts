@@ -34,19 +34,30 @@ export function todayInZurich(now = new Date()): CalendarDate {
   return { year: parts.year, month: parts.month, day: parts.day }
 }
 
-/** The sample events with their dates moved so that `FIXTURE_DAY` becomes `today`. */
-export function fixtureEvents(today: CalendarDate): SwimEvent[] {
+/**
+ * The sample events with their dates moved so that `FIXTURE_DAY` becomes `today`. With a `count` above
+ * the number of samples they repeat, each round a fortnight further from today (alternating future and
+ * past) and with its own ids, which is how the size check (scripts/check-size.mjs) builds a big list.
+ */
+export function fixtureEvents(today: CalendarDate, count = fixture.length): SwimEvent[] {
   const shift = daysBetween(parseCalendarDate(FIXTURE_DAY), today)
-  const move = (date: string) => {
+  const move = (date: string, extraDays: number) => {
     const { year, month, day } = parseCalendarDate(date)
-    const moved = new Date(Date.UTC(year, month - 1, day + shift))
+    const moved = new Date(Date.UTC(year, month - 1, day + shift + extraDays))
     return isoDate({ year: moved.getUTCFullYear(), month: moved.getUTCMonth() + 1, day: moved.getUTCDate() })
   }
-  return (fixture as SwimEvent[]).map((event) => ({
-    ...event,
-    dateStart: move(event.dateStart),
-    dateEnd: move(event.dateEnd),
-  }))
+  const samples = fixture as SwimEvent[]
+  return Array.from({ length: Math.max(count, 1) }, (_, index) => {
+    const event = samples[index % samples.length]
+    const round = Math.floor(index / samples.length)
+    const extraDays = Math.ceil(round / 2) * 14 * (round % 2 ? 1 : -1)
+    return {
+      ...event,
+      id: event.id + round * samples.length * 100,
+      dateStart: move(event.dateStart, extraDays),
+      dateEnd: move(event.dateEnd, extraDays),
+    }
+  })
 }
 
 /** Loads the events through the `events` Edge Function. Throws when that fails or no events come back. */
@@ -79,8 +90,14 @@ export async function loadBuildEvents(
   today: CalendarDate = todayInZurich(),
 ): Promise<BuildEvents> {
   if (!supabaseUrl) return { events: [], source: 'none', today }
-  if (new URL(supabaseUrl).hostname === PLACEHOLDER_HOST) return { events: fixtureEvents(today), source: 'fixture', today }
+  if (new URL(supabaseUrl).hostname === PLACEHOLDER_HOST) return { events: fixtureEvents(today, sampleCount()), source: 'fixture', today }
   return { events: await fetchBuildEvents(supabaseUrl), source: 'supabase', today }
+}
+
+/** SAMPLE_EVENT_COUNT from the environment: how many sample events a placeholder build makes (default: the 8 in the file). */
+function sampleCount(): number | undefined {
+  const count = Number(process.env.SAMPLE_EVENT_COUNT)
+  return Number.isInteger(count) && count > 0 ? count : undefined
 }
 
 /** PUBLIC_SUPABASE_URL from the process environment or .env, empty when not set. */

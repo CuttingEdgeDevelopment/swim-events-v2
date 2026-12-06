@@ -21,5 +21,57 @@
     "mobile-light": 17,
     "mobile-dark": 17,
     "filtered-30d": 17
+  },
+  "afterPort": {
+    "note": "After the Preact port (phases 1 to 5), same measurement as 'sizes' (whole dist/, home page HTML), 8 sample events. homePage is what the home page itself loads, gzip level 9, from npm run test:size.",
+    "sizes": {
+      "html": {
+        "raw": 66446,
+        "gzip": 16211
+      },
+      "js": {
+        "raw": 638794,
+        "gzip": 198364,
+        "files": 14
+      },
+      "css": {
+        "raw": 83188,
+        "gzip": 17500,
+        "files": 3
+      }
+    },
+    "localRequests": {
+      "desktop-light": 20,
+      "desktop-dark": 20,
+      "mobile-light": 20,
+      "mobile-dark": 20,
+      "filtered-30d": 20
+    },
+    "homePage": {
+      "jsGzipKB": 123.0,
+      "cssGzipKB": 17.0,
+      "htmlGzipKB8Events": 15.8,
+      "htmlGzipKB150Events": 30.0
+    },
+    "limits": {
+      "jsGzipKB": 150,
+      "htmlGzipKB150Events": 50
+    },
+    "phone4xCpu": {
+      "8events": {
+        "domNodes": 501,
+        "firstContentfulPaintMs": 180,
+        "hydratedMs": 461,
+        "loadEventMs": 442,
+        "totalBlockingMs": 44
+      },
+      "150events": {
+        "domNodes": 3916,
+        "firstContentfulPaintMs": 160,
+        "hydratedMs": 918,
+        "loadEventMs": 2383,
+        "totalBlockingMs": 396
+      }
+    }
   }
 }
