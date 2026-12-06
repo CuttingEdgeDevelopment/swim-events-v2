@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import type { SwimEvent } from '../../lib/supabase'
-import { countdownParts, dateText, embedOptions, widgetEvents } from './model'
+import { countdownParts, dateText, embedOptions, startMoment, widgetEvents } from './model'
 
-const today = { year: 2026, month: 12, day: 5 }
+const today = new Date(2026, 11, 5, 12, 0)
+const on = (month: number, day: number, hour = 12, minute = 0) => new Date(2026, month - 1, day, hour, minute)
 const event = (id: number, dateStart: string, dateEnd = dateStart, country = 'SUI'): SwimEvent =>
   ({ id, name: `Event ${id}`, city: 'Basel', country, dateStart, dateEnd, link: null }) as unknown as SwimEvent
 const options = (limit = 5, countries: string[] = []) => ({ limit, countries, heading: true })
@@ -41,13 +42,13 @@ describe('widgetEvents', () => {
     expect(result.upcoming.map((e) => e.id)).toEqual([3, 4])
   })
   it('counts down to the next event when nothing is running', () => {
-    const result = widgetEvents(events, options(), { year: 2026, month: 12, day: 8 })
+    const result = widgetEvents(events, options(), on(12, 8))
     expect(result.live).toEqual([])
     expect(result.next?.id).toBe(3)
     expect(result.upcoming.map((e) => e.id)).toEqual([4])
   })
   it('limits the upcoming list, not the next up event', () => {
-    const result = widgetEvents(events, options(1), { year: 2026, month: 12, day: 8 })
+    const result = widgetEvents(events, options(1), on(12, 8))
     expect(result.next?.id).toBe(3)
     expect(result.upcoming.map((e) => e.id)).toEqual([4])
   })
@@ -58,6 +59,42 @@ describe('widgetEvents', () => {
   })
   it('shows nothing for no events', () => {
     expect(widgetEvents([], options(), today)).toEqual({ live: [], next: null, upcoming: [] })
+  })
+
+  describe('on the day an event starts', () => {
+    const starting = [{ ...event(1, '2026-12-10'), startTime: '09:30' }, event(2, '2026-12-12')]
+    it('keeps counting down until its start time', () => {
+      const result = widgetEvents(starting, options(), on(12, 10, 9, 29))
+      expect(result.live).toEqual([])
+      expect(result.next?.id).toBe(1)
+    })
+    it('moves it to happening now at its start time', () => {
+      const result = widgetEvents(starting, options(), on(12, 10, 9, 30))
+      expect(result.live.map((e) => e.id)).toEqual([1])
+      expect(result.next).toBeNull()
+      expect(result.upcoming.map((e) => e.id)).toEqual([2])
+    })
+    it('uses 09:00 when there is no start time', () => {
+      const plain = [event(1, '2026-12-10')]
+      expect(widgetEvents(plain, options(), on(12, 10, 8, 59)).next?.id).toBe(1)
+      expect(widgetEvents(plain, options(), on(12, 10, 9, 0)).live.map((e) => e.id)).toEqual([1])
+    })
+    it('lists a later start today under upcoming while another event runs', () => {
+      const both = [event(1, '2026-12-09', '2026-12-11'), { ...event(2, '2026-12-10'), startTime: '18:00' }]
+      const result = widgetEvents(both, options(), on(12, 10, 10, 0))
+      expect(result.live.map((e) => e.id)).toEqual([1])
+      expect(result.upcoming.map((e) => e.id)).toEqual([2])
+    })
+  })
+})
+
+describe('startMoment', () => {
+  it('is the first day at the start time', () => {
+    expect(startMoment({ dateStart: '2026-12-10', startTime: '09:30' })).toEqual(new Date(2026, 11, 10, 9, 30))
+  })
+  it('falls back to 09:00', () => {
+    expect(startMoment({ dateStart: '2026-12-10', startTime: null })).toEqual(new Date(2026, 11, 10, 9, 0))
+    expect(startMoment({ dateStart: '2026-12-10', startTime: 'soon' })).toEqual(new Date(2026, 11, 10, 9, 0))
   })
 })
 

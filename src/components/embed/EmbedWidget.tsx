@@ -1,6 +1,6 @@
 import '../../styles/event-list.scss'
 import { useEffect, useState } from 'preact/hooks'
-import { eventProgress, eventTiming, hasStarted, localToday, parseCalendarDate, toLocalDate } from '../../lib/countdown'
+import { eventProgress, eventTiming, localToday } from '../../lib/countdown'
 import { COUNTDOWN_TEXT, unitText } from '../../lib/countdown-text'
 import { initClickTracking } from '../../lib/analytics'
 import { listLocation, parseLocation } from '../../lib/locations'
@@ -9,7 +9,7 @@ import { EventDates } from '../events/EventDates'
 import { EventDetails } from '../events/EventDetails'
 import { EventName } from '../events/EventName'
 import { Flag } from '../events/Flag'
-import { countdownParts, dateText, embedOptions, widgetEvents } from './model'
+import { countdownParts, dateText, embedOptions, startMoment, widgetEvents } from './model'
 
 const LABELS = { days: ['day', 'days'], hours: ['hour', 'hours'], minutes: ['min', 'min'] } as const
 
@@ -36,10 +36,8 @@ function PlainName({ event }: { event: SwimEvent }) {
 
 /** One line of the "Happening now" stripe: name, place and which day it is. */
 function LiveItem({ event }: { event: SwimEvent }) {
-  const today = localToday()
-  const startsToday = eventTiming(event.dateStart, event.dateEnd, today).kind === 'today' && !hasStarted(event.startTime)
-  const { day, total } = eventProgress(event.dateStart, event.dateEnd, today)
-  const when = startsToday ? 'Starts today' : total > 1 ? `Day ${day} of ${total}` : ''
+  const { day, total } = eventProgress(event.dateStart, event.dateEnd, localToday())
+  const when = total > 1 ? `Day ${day} of ${total}` : ''
   return (
     <li class="live-strip__item">
       <span class="live-strip__name">
@@ -50,9 +48,9 @@ function LiveItem({ event }: { event: SwimEvent }) {
   )
 }
 
-/** The "Next up" box: a big countdown to the first day (the visitor's midnight), then name, place and dates. */
+/** The "Next up" box: a big countdown to the start (first day, start time), then name, place and dates. */
 function NextUp({ event, now }: { event: SwimEvent; now: Date }) {
-  const parts = countdownParts(toLocalDate(parseCalendarDate(event.dateStart)), now)
+  const parts = countdownParts(startMoment(event), now)
   return (
     <div class="next-up live-strip">
       <p class="next-up__countdown">
@@ -97,6 +95,7 @@ function Card({ event, today }: { event: SwimEvent; today: ReturnType<typeof loc
         </p>
         <EventDetails event={event} />
       </div>
+      {timing.kind === 'today' && <span class="badge badge--info event-card__badge">Starts today</span>}
       {daysToGo === 1 && <span class="badge badge--info event-card__badge">{COUNTDOWN_TEXT.tomorrow}</span>}
       {daysToGo !== null && (
         <p class="event-card__countdown">
@@ -149,9 +148,9 @@ export function EmbedWidget() {
 
   const today = localToday(now)
   const { live, next, upcoming } =
-    load.state === 'done' ? widgetEvents(load.events, options, today) : { live: [], next: null, upcoming: [] }
+    load.state === 'done' ? widgetEvents(load.events, options, now) : { live: [], next: null, upcoming: [] }
 
-  // While a "Next up" countdown shows, look again every few seconds. At zero the event becomes today's
+  // While a "Next up" countdown shows, look again every few seconds. At zero the event has started
   // and moves up to "Happening now" on its own, since all of this is worked out from the clock.
   const counting = next !== null
   useEffect(() => {
