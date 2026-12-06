@@ -1,3 +1,5 @@
+@use 'breakpoint' as *;
+
 // Swim Events "Lane lines" colours.
 //
 // The template derives its shades from the brand colours in theme.config.ts, so
@@ -193,8 +195,13 @@ body > footer::before {
   margin-inline-end: 0.4em;
   box-shadow: 0 0 0 1px var(--border-subtle-color);
   border-radius: 50%;
-  inline-size: 1.1em;
-  block-size: 1.1em;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+
+  @include breakpoint(m) {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+  }
 
   @media (forced-colors: active) {
     outline: 1px solid CanvasText;
@@ -258,6 +265,8 @@ body > footer::before {
 
   .flag {
     vertical-align: middle;
+    inline-size: 1rem;
+    block-size: 1rem;
   }
 }
 

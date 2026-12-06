@@ -3,12 +3,13 @@ import { useEffect, useState } from 'preact/hooks'
 import { eventProgress, eventTiming, localToday } from '../../lib/countdown'
 import { COUNTDOWN_TEXT, unitText } from '../../lib/countdown-text'
 import { initClickTracking } from '../../lib/analytics'
-import { listLocation, parseLocation } from '../../lib/locations'
+import { parseLocation } from '../../lib/locations'
 import { fetchEvents, type SwimEvent } from '../../lib/supabase'
 import { EventDates } from '../events/EventDates'
 import { EventDetails } from '../events/EventDetails'
 import { EventName } from '../events/EventName'
 import { Flag } from '../events/Flag'
+import { PlaceText } from '../events/Place'
 import { countdownParts, dateText, embedOptions, startMoment, widgetEvents } from './model'
 
 const LABELS = { days: ['day', 'days'], hours: ['hour', 'hours'], minutes: ['min', 'min'] } as const
@@ -43,7 +44,10 @@ function LiveItem({ event }: { event: SwimEvent }) {
       <span class="live-strip__name">
         <PlainName event={event} />
       </span>{' '}
-      <span class="live-strip__details">{[listLocation(event), when].filter(Boolean).join(' · ')}</span>
+      <span class="live-strip__details">
+        <PlaceText event={event} />
+        {when && ` · ${when}`}
+      </span>
     </li>
   )
 }
@@ -64,7 +68,10 @@ function NextUp({ event, now }: { event: SwimEvent; now: Date }) {
       <h3 class="next-up__name">
         <PlainName event={event} />
       </h3>
-      <p class="next-up__details">{`${listLocation(event)} · ${dateText(event)}`}</p>
+      <p class="next-up__details">
+        <PlaceText event={event} />
+        {` · ${dateText(event)}`}
+      </p>
     </div>
   )
 }
@@ -84,7 +91,7 @@ function Card({ event, today }: { event: SwimEvent; today: ReturnType<typeof loc
         <p class="event-card__meta">
           <span>
             {code && <Flag code={code} />}
-            {listLocation(event)}
+            <PlaceText event={event} />
           </span>{' '}
           <span class="event-card__sep" aria-hidden="true">
             {'· '}

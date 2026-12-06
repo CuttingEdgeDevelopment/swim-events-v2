@@ -114,7 +114,7 @@ describe('countdownParts', () => {
 
 describe('dateText', () => {
   it('writes one day and a range', () => {
-    expect(dateText({ dateStart: '2026-12-02', dateEnd: '2026-12-07' })).toBe('2–7 Dec 2026')
-    expect(dateText({ dateStart: '2026-12-02', dateEnd: '2026-12-02' })).toBe('2 Dec 2026')
+    expect(dateText({ dateStart: '2026-12-02', dateEnd: '2026-12-07' })).toBe('Wed 2 – Mon 7 Dec 2026')
+    expect(dateText({ dateStart: '2026-12-02', dateEnd: '2026-12-02' })).toBe('Wed 2 Dec 2026')
   })
 })

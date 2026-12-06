@@ -371,6 +371,23 @@
   }
 }
 
+.event-message__link {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  min-block-size: 24px;
+  color: var(--pool-color);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--pool-hover-color);
+  }
+}
+
 .event-filters__summary {
   margin-block: var(--space-xs) var(--space-m);
   min-block-size: 1.5em;

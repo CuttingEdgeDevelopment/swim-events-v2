@@ -1,10 +1,11 @@
 import { eventTiming, type CalendarDate } from '../../lib/countdown'
 import { finishedText } from '../../lib/countdown-text'
 import { groupBy } from '../../lib/filters'
-import { listLocation, parseLocation } from '../../lib/locations'
+import { parseLocation } from '../../lib/locations'
 import { EventDates } from './EventDates'
 import { EventName } from './EventName'
 import { Flag } from './Flag'
+import { PlaceText } from './Place'
 import { startYear } from './model'
 import { ShareButton } from './ShareButton'
 import type { ListEvent } from './types'
@@ -21,7 +22,7 @@ function PastRow({ event, today }: { event: ListEvent; today: CalendarDate }) {
         <p class="event-card__meta">
           <span>
             {code && <Flag code={code} />}
-            {listLocation(event)}
+            <PlaceText event={event} />
           </span>{' '}
           ·{' '}
           <span class="past-row__dates">

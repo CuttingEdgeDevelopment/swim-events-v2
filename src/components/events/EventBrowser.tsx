@@ -31,6 +31,7 @@ import {
   pastPageSize,
   revealView,
   seriesNames,
+  shownAbove,
   splitFeatured,
   yearChips,
   type Tab,
@@ -210,6 +211,7 @@ export function EventBrowser(props: Props) {
   const { shown, past } = lists
   const { kind: featuredKind, featured, upcoming } = splitFeatured(lists)
   const filtered = hasFilters(filters)
+  const above = shownAbove(filtered, upcoming.length, featuredKind, featured)
   const chips = yearChips(past, pastYear)
   // The built page lists every past event, whatever the year, so none is missing without JavaScript
   const years = { ...chips, selected: ready ? chips.selected : 'all' }
@@ -224,6 +226,14 @@ export function EventBrowser(props: Props) {
     setPastYear(next)
     setPastPages(1)
     history.replaceState(history.state, '', pastYearToUrl(here(), next))
+  }
+
+  // Takes the visitor up to the blue card their filters left the list empty for, and into reading order there
+  const showFeatured = () => {
+    const heading = document.getElementById('featured-heading')
+    const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.getElementById('featured')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' })
+    heading?.focus({ preventScroll: true })
   }
 
   const date = toLocalDate(today)
@@ -281,6 +291,10 @@ export function EventBrowser(props: Props) {
           filtered={filtered}
           summary={filterSummary(shown.length, events.length, filters, today)}
         />
+        {/* Reads the notice out when a filter leaves the list empty; the same sentence is on show in the list */}
+        <p class="sr-only" role="status">
+          {tab === 'upcoming' && above ? above.text : ''}
+        </p>
         <Tabs
           selected={tab}
           onSelect={setTab}
@@ -293,7 +307,19 @@ export function EventBrowser(props: Props) {
               <>
                 <UpcomingList events={upcoming} today={today} />
                 <Message>
-                  {upcoming.length > 0 ? null : filtered ? (
+                  {upcoming.length > 0 ? null : above ? (
+                    <>
+                      <p>
+                        <strong>Nothing else matches your filters.</strong>
+                      </p>
+                      <p>
+                        {above.text}{' '}
+                        <button type="button" class="event-message__link" onClick={showFeatured}>
+                          {above.action}
+                        </button>
+                      </p>
+                    </>
+                  ) : filtered ? (
                     <>
                       <p>
                         <strong>No upcoming events match your filters.</strong>

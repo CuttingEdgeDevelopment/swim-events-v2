@@ -9,6 +9,7 @@ import {
   pastPageSize,
   revealView,
   seriesNames,
+  shownAbove,
   splitFeatured,
   yearChips,
 } from './model'
@@ -132,5 +133,31 @@ describe('revealView', () => {
   })
   it('does nothing for an unknown event', () => {
     expect(revealView(all, 999, NO_FILTERS, today, 20)).toBeNull()
+  })
+})
+
+describe('shownAbove', () => {
+  const one = [{ name: 'Junior Swimming Championships 2027' }]
+  it('says the only upcoming match is the Next up card', () => {
+    expect(shownAbove(true, 0, 'next', one)).toEqual({
+      text: 'The only upcoming match is shown above as Next up: Junior Swimming Championships 2027.',
+      action: 'Show it',
+    })
+  })
+  it('says the only match is happening now', () => {
+    expect(shownAbove(true, 0, 'live', one)?.text).toBe(
+      'The only match is happening now and shown above: Junior Swimming Championships 2027.',
+    )
+  })
+  it('counts several running matches', () => {
+    expect(shownAbove(true, 0, 'live', [{ name: 'A' }, { name: 'B' }])).toEqual({
+      text: 'The 2 matches are happening now and shown above.',
+      action: 'Show them',
+    })
+  })
+  it('stays quiet without filters, with a list to show, or with nothing above', () => {
+    expect(shownAbove(false, 0, 'next', one)).toBeNull()
+    expect(shownAbove(true, 3, 'next', one)).toBeNull()
+    expect(shownAbove(true, 0, null, [])).toBeNull()
   })
 })
