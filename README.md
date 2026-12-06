@@ -26,21 +26,26 @@ lives in [CuttingEdgeDevelopment/swim-events](https://github.com/CuttingEdgeDeve
 - **About, Privacy and Terms** pages, light and dark mode, and accessible keyboard and screen reader support throughout.
 
 ### Technologies & Tools
-Astro, Tailwind CSS, [Accessible Astro Components](https://github.com/incluud/accessible-astro-components), Supabase
+Astro, [Preact](https://preactjs.com/) (the event list), Tailwind CSS, [Accessible Astro Components](https://github.com/incluud/accessible-astro-components), Supabase
 (database, sign-in and Edge Functions), [add-to-calendar-button](https://github.com/add2cal/add-to-calendar-button),
-[Resend](https://resend.com/) (emails), [Simple Analytics](https://www.simpleanalytics.com/?referral=bafov)
+[Resend](https://resend.com/) (emails), [Simple Analytics](https://www.simpleanalytics.com/?referral=bafov),
+[Vitest](https://vitest.dev/) (unit tests)
 
 ### How it works
-The page is static. In the browser, `src/scripts/events.ts` loads all rows from the Supabase `events` table, then works out
-each countdown from the visitor's local date (`src/lib/countdown.ts`). "Update events" fetches them again.
+The page is static. The event list is a Preact island (`src/components/events/`) that Astro renders to HTML at build time from
+the events in the Supabase `events` table (`src/lib/events-source.ts`), so the list is real HTML without JavaScript. In the browser
+it loads the latest events, then works out each countdown from the visitor's local date (`src/lib/countdown.ts`). "Update
+events" fetches them again. The same events are also published as feeds, `/events.json` and `/events.ics`, written at build
+time by `src/pages/events.json.ts` and `events.ics.ts`. A scheduled workflow (`.github/workflows/rebuild.yml`) rebuilds the
+site every night, so new events and events that ended move to the right list.
 
 Each event has a `city` and a `country`: the Olympic (IOC) code, e.g. `SUI`, checked against the `countries` table.
 Common mix-ups such as `MCO` for Monaco (`MON`) are corrected on save (`supabase/migrations/`). The same codes, names and flags are in `src/lib/countries.ts`; the round flags
 in `public/flags/` are copied from [circle-flags](https://github.com/HatScripts/circle-flags) with `npm run flags`.
 
 A shared link such as `/#event-123` opens the home page on that event: it clears filters that would hide it, switches to
-the right tab, year and page, then scrolls to the event and outlines it for a moment (`revealSharedEvent` in
-`src/scripts/events.ts`). Link previews on WhatsApp, iMessage and others use one image for the whole site,
+the right tab, year and page, then scrolls to the event and outlines it for a moment (`reveal` in
+`src/components/events/EventBrowser.tsx`). Link previews on WhatsApp, iMessage and others use one image for the whole site,
 `src/assets/img/social-preview.png` (1200×630), set in `theme.config.ts`.
 
 ### Event submissions
@@ -79,6 +84,7 @@ Requires Node 24.19 or newer.
 | `npm run build`   | Builds the production site to `./dist/`     |
 | `npm run preview` | Previews the build locally                  |
 | `npm run lint`    | Checks the code with ESLint                 |
+| `npm test`        | Runs the unit tests (Vitest)                |
 | `npm run flags`   | Copies the country flags to `public/flags/` |
 | `npm run test:a11y` | Scans the built pages with axe (run `npm run build` first) |
 | `npm run test:deps` | Fails on a dependency nothing references   |
@@ -98,8 +104,8 @@ once events load again. It needs the same `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPA
   pull requests on the 1st and 15th of each month. Minor and patch updates come grouped (Astro, Tailwind, dev tools, everything else); each
   major update comes on its own, so read its upgrade guide before merging. New releases wait a few days (two weeks for
   majors) before they are proposed. Nothing merges automatically.
-- **Checks**: `.github/workflows/ci.yml` installs exactly what `package-lock.json` lists, runs the linter (`npm run lint`), checks for unused dependencies (`npm run test:deps`), `astro check`, builds
-  the site and scans every built page for WCAG A/AA violations with axe (`npm run test:a11y`, light and dark mode) on every pull request and push to `main`. Merge an update only when it is green, and look at the Netlify
+- **Checks**: `.github/workflows/ci.yml` installs exactly what `package-lock.json` lists, runs the linter (`npm run lint`), checks for unused dependencies (`npm run test:deps`), runs the unit tests (`npm test`), `astro check`, builds
+  the site (with the sample events in `tests/fixtures/events.json` when no Supabase variables are set) and scans every built page for WCAG A/AA violations with axe (`npm run test:a11y`, light and dark mode) on every pull request and push to `main`. Merge an update only when it is green, and look at the Netlify
   deploy preview for anything visual.
 - **Accessible Astro Starter**: it is a template we copied, not a package, so Dependabot cannot update it.
   `.accessible-astro-starter-version` records the release we started from, and `.github/workflows/starter-check.yml`

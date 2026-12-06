@@ -1,8 +1,7 @@
 /**
  * The parts every event card shares, wherever it is shown: the name (linked to the event's
- * website), the place with its flag, and the dates. Used by the home page (src/scripts/events.ts,
- * in the browser and at build time) and by the embed widget (src/scripts/embed.ts), so a new
- * event field only needs adding here.
+ * website), the place with its flag, and the dates. Used by the embed widget (src/scripts/embed.ts).
+ * The home page has its own in Preact (src/components/events/); this goes when the embed is ported.
  */
 import { dateRangeSeparator, formatDateRange } from './countdown'
 import { flagUrl, parseLocation } from './locations'

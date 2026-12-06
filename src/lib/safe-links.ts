@@ -1,4 +1,4 @@
-// No astro: imports here: the build integration (integrations/prerender-events.ts) uses it too
+// No astro: imports here: the build (src/lib/events-source.ts) uses it too
 import type { SwimEvent } from './supabase'
 
 /**

@@ -5,13 +5,12 @@ import compress from 'astro-compress'
 import icon from 'astro-icon'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
-import prerenderEvents from './src/integrations/prerender-events'
 import cspInlineHashes from './src/integrations/csp-inline-hashes'
 import preact from '@astrojs/preact'
 
 // Pages kept out of search results: they carry a noindex tag (embed.astro, and the noindex prop of
 // DefaultLayout), and robots.txt must not block them, or search engines never see the tag
-const NOT_IN_SITEMAP = ['/next', '/embed', '/account', '/submit', '/404']
+const NOT_IN_SITEMAP = ['/embed', '/account', '/submit', '/404']
 
 // Supabase API (events, sign-in, submissions), from .env locally and the Netlify settings on deploy
 const { PUBLIC_SUPABASE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '')
@@ -81,7 +80,6 @@ export default defineConfig({
   site: 'https://swim-events.com',
   integrations: [
     // Before compress(), which minifies what it writes
-    prerenderEvents(),
     // Inline scripts stay as Astro wrote them: minifying them would break their CSP hashes
     compress(),
     // After compress(), so it hashes the inline scripts as they are finally written

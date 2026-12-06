@@ -1,7 +1,7 @@
 /**
  * Structured data (schema.org JSON-LD) that tells search engines and AI tools what the site is
  * and which events it lists. The site part is on every page (src/layouts/DefaultLayout.astro);
- * the events are written into the home page at build time (src/integrations/prerender-events.ts).
+ * the events are added to the home page head (src/pages/index.astro).
  * Event pages can reuse `eventData` later.
  */
 import { COUNTRIES } from './countries'

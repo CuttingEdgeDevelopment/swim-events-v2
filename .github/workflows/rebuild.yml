@@ -1,5 +1,5 @@
 # Every night, ask Netlify to rebuild the live site. The build writes the events into the home page
-# (src/integrations/prerender-events.ts), so a rebuild picks up new events and moves the ones that
+# (src/pages/index.astro), so a rebuild picks up new events and moves the ones that
 # ended to Past. Visitors always get the latest events from their browser anyway; this keeps the
 # built page, which search engines read, up to date.
 #

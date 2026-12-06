@@ -1,5 +1,4 @@
-// The filters, tabs, chips and Past list of the Preact event list on /next (src/components/events/).
-// Copied from the home page's scoped styles (src/pages/index.astro), which they replace at the swap.
+// The filters, tabs, chips and Past list of the Preact event list on the home page (src/components/events/).
 @use '../assets/scss/base/breakpoint' as *;
 
 // The event a shared link points to, outlined for a few seconds after the page scrolls to it.
@@ -34,7 +33,7 @@
   }
 }
 
-// The top of the page: today's date, the title, then the blue cards (src/pages/index.astro has the same)
+// The top of the page: today's date, the title, then the blue cards
 .intro-block {
   padding-block-end: var(--space-m);
 }
