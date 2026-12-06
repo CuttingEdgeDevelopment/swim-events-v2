@@ -23,25 +23,6 @@ function announce(text: string): void {
   setTimeout(() => (status.textContent = text), 50)
 }
 
-/**
- * A Share button for `data`. `name` follows "Share" for screen readers only, so every
- * button on the page has its own name ("Share Geneva Swim Meet").
- */
-export function shareButton(data: ShareData, name: string): DocumentFragment | null {
-  const template = document.getElementById('share-button-template') as HTMLTemplateElement | null
-  if (!template) return null
-
-  const fragment = template.content.cloneNode(true) as DocumentFragment
-  const button = fragment.querySelector<HTMLButtonElement>('.share-button')!
-  button.dataset.shareTitle = data.title
-  button.dataset.shareText = data.text
-  button.dataset.shareUrl = data.url
-  field(fragment, 'share-name').textContent = ` ${name}`
-  // Only the menu opens and closes; the share sheet is the browser's own
-  if (!canNativeShare()) button.setAttribute('aria-expanded', 'false')
-  return fragment
-}
-
 function dataOf(button: HTMLElement): ShareData {
   return {
     title: button.dataset.shareTitle ?? document.title,

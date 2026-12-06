@@ -39,6 +39,16 @@ events" fetches them again. The same events are also published as feeds, `/event
 time by `src/pages/events.json.ts` and `events.ics.ts`. A scheduled workflow (`.github/workflows/rebuild.yml`) rebuilds the
 site every night, so new events and events that ended move to the right list.
 
+In short: the build writes the list as HTML (no JavaScript needed to read it), the island loads in the browser and *takes over*
+the same markup (hydration), and from then on the browser keeps it current: today's date from the visitor's own clock, the
+latest events from Supabase, filters and shared links from the URL. The embed (`/embed`) is separate for now and still uses
+`src/lib/event-card.ts`.
+
+**Size limits.** `npm run test:size` (part of CI) fails when the JavaScript of the home page passes 150 KB gzip (today 123 KB,
+of which 101 KB is the calendar button) or its HTML passes 50 KB gzip on a build with 150 sample events (today 30 KB; the real
+list is far shorter). Past that the list should get a "load more" or paging instead of a bigger limit. Numbers per phase are in
+`docs/baseline.json`.
+
 Each event has a `city` and a `country`: the Olympic (IOC) code, e.g. `SUI`, checked against the `countries` table.
 Common mix-ups such as `MCO` for Monaco (`MON`) are corrected on save (`supabase/migrations/`). The same codes, names and flags are in `src/lib/countries.ts`; the round flags
 in `public/flags/` are copied from [circle-flags](https://github.com/HatScripts/circle-flags) with `npm run flags`.
@@ -88,6 +98,7 @@ Requires Node 24.19 or newer.
 | `npm run flags`   | Copies the country flags to `public/flags/` |
 | `npm run test:a11y` | Scans the built pages with axe (run `npm run build` first) |
 | `npm run test:deps` | Fails on a dependency nothing references   |
+| `npm run test:size` | Fails when the home page JavaScript or HTML gets too big (run `npm run build` first) |
 
 ### Deployment
 Netlify builds the site using `netlify.toml`. Set `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPABASE_KEY` in the site's environment
@@ -105,7 +116,7 @@ once events load again. It needs the same `PUBLIC_SUPABASE_URL` and `PUBLIC_SUPA
   major update comes on its own, so read its upgrade guide before merging. New releases wait a few days (two weeks for
   majors) before they are proposed. Nothing merges automatically.
 - **Checks**: `.github/workflows/ci.yml` installs exactly what `package-lock.json` lists, runs the linter (`npm run lint`), checks for unused dependencies (`npm run test:deps`), runs the unit tests (`npm test`), `astro check`, builds
-  the site (with the sample events in `tests/fixtures/events.json` when no Supabase variables are set) and scans every built page for WCAG A/AA violations with axe (`npm run test:a11y`, light and dark mode) on every pull request and push to `main`. Merge an update only when it is green, and look at the Netlify
+  the site (with the sample events in `tests/fixtures/events.json` when no Supabase variables are set) and scans every built page for WCAG A/AA violations with axe (`npm run test:a11y`, light and dark mode) and checks the size limits of the home page (`npm run test:size`) on every pull request and push to `main`. Merge an update only when it is green, and look at the Netlify
   deploy preview for anything visual.
 - **Accessible Astro Starter**: it is a template we copied, not a package, so Dependabot cannot update it.
   `.accessible-astro-starter-version` records the release we started from, and `.github/workflows/starter-check.yml`

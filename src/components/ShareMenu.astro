@@ -10,20 +10,6 @@ import { Icon } from 'astro-icon/components'
  */
 ---
 
-<template id="share-button-template">
-  <div class="share">
-    <button type="button" class="share-button">
-      <span class="share-button__icon" data-field="share-icon"
-        ><Icon aria-hidden="true" name="lucide:share-2" size="1.1em" /></span
-      >
-      <span class="share-button__icon" data-field="copied-icon" hidden
-        ><Icon aria-hidden="true" name="lucide:check" size="1.1em" /></span
-      >
-      <span data-field="share-label">Share</span><span class="sr-only" data-field="share-name"></span>
-    </button>
-  </div>
-</template>
-
 <template id="share-menu-template">
   <ul class="share-menu">
     <li>

@@ -20,6 +20,12 @@ describe('fixtureEvents', () => {
   it('moves them with the build date', () => {
     expect(fixtureEvents({ year: 2027, month: 1, day: 5 })[0]).toMatchObject({ dateStart: '2027-01-12' })
   })
+  it('repeats the samples for a bigger list, each with its own id and dates', () => {
+    const events = fixtureEvents(today, 150)
+    expect(events).toHaveLength(150)
+    expect(new Set(events.map((event) => event.id)).size).toBe(150)
+    expect(events[8].dateStart).not.toBe(events[0].dateStart)
+  })
 })
 
 describe('loadBuildEvents', () => {
