@@ -25,6 +25,7 @@ import { Tabs } from './Tabs'
 import { UpcomingList } from './UpcomingList'
 import { YearChips } from './YearChips'
 import {
+  activeFilters,
   countryChips,
   deriveLists,
   filterSummary,
@@ -299,6 +300,9 @@ export function EventBrowser(props: Props) {
           onExpand={() => setExpanded(true)}
           filtered={filtered}
           summary={filterSummary(shown.length, events.length, filters, today)}
+          active={activeFilters(filters, today)}
+          shownCount={shown.length}
+          totalCount={events.length}
         />
         {/* Reads the notice out when a filter leaves the list empty; the same sentence is on show in the list */}
         <p class="sr-only" role="status">

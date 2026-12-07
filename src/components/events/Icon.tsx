@@ -17,6 +17,14 @@ const ICONS = {
     </>
   ),
   check: <path d="M20 6L9 17l-5-5" />,
+  sliders: (
+    <>
+      <path d="M4 6h10m4 0h2M4 12h4m4 0h8M4 18h10m4 0h2" />
+      <circle cx="16" cy="6" r="2" />
+      <circle cx="10" cy="12" r="2" />
+      <circle cx="16" cy="18" r="2" />
+    </>
+  ),
 }
 
 /** An icon beside text, sized to it (1.1em, like the Astro templates). */

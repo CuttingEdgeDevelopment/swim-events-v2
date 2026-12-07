@@ -3,6 +3,7 @@ import events from '../../../tests/fixtures/events.json'
 import { parseCalendarDate } from '../../lib/countdown'
 import { NO_FILTERS, type EventFilters } from '../../lib/filters'
 import {
+  activeFilters,
   countryChips,
   deriveLists,
   filterSummary,
@@ -107,6 +108,34 @@ describe('filterSummary', () => {
     expect(filterSummary(2, 8, withFilters({ period: '30d', countries: ['SUI'], series: 'X' }), today)).toBe(
       'Showing 2 of 8 events · 5 Dec 2026 – 3 Jan 2027 · Switzerland · X',
     )
+  })
+})
+
+describe('activeFilters', () => {
+  it('is empty without filters', () => {
+    expect(activeFilters(NO_FILTERS, today)).toEqual([])
+  })
+  it('lists each filter that is on, a country per entry', () => {
+    const list = activeFilters(
+      withFilters({ query: ' basel ', period: '3m', countries: ['SUI', 'FRA'], series: 'X' }),
+      today,
+    )
+    expect(list.map((item) => item.label)).toEqual(['Search: basel', 'Next 3 months', 'Switzerland', 'France', 'X'])
+    expect(list[2]?.countryCode).toBe('SUI')
+  })
+  it('words a custom period as its range', () => {
+    const [chip] = activeFilters(withFilters({ period: 'custom', from: '2026-12-10', to: '2026-12-20' }), today)
+    expect(chip?.label).toBe('10–20 Dec 2026')
+    expect(activeFilters(withFilters({ period: 'custom', from: '2026-12-10' }), today)[0]?.label).toBe(
+      'From 10 Dec 2026',
+    )
+    expect(activeFilters(withFilters({ period: 'custom' }), today)).toEqual([])
+  })
+  it('takes one filter off and leaves the others', () => {
+    const filters = withFilters({ period: '30d', from: '', countries: ['SUI', 'FRA'], series: 'X' })
+    const [period, sui] = activeFilters(filters, today)
+    expect(period?.remove(filters)).toMatchObject({ period: '', countries: ['SUI', 'FRA'], series: 'X' })
+    expect(sui?.remove(filters)).toMatchObject({ period: '30d', countries: ['FRA'] })
   })
 })
 
