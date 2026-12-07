@@ -138,9 +138,10 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
         padding-block: var(--space-s);
       }
 
+      /* One line at any width: the numbers shrink with the frame instead of wrapping */
       .next-up__countdown {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: var(--space-s);
         margin: 0;
       }
@@ -154,7 +155,7 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
       .next-up__number {
         color: var(--pool-color);
         font-weight: 700;
-        font-size: var(--font-size-6);
+        font-size: min(var(--font-size-6), 6.5vw);
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
       }
