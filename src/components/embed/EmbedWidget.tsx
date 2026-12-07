@@ -55,6 +55,7 @@ function LiveItem({ event }: { event: SwimEvent }) {
 
 /** The "Next up" box: a big countdown to the start (first day, start time), then name, place and dates. */
 function NextUp({ event, now }: { event: SwimEvent; now: Date }) {
+  const code = parseLocation(event)?.code
   const parts = countdownParts(startMoment(event), now)
   return (
     <div class="next-up live-strip">
@@ -72,6 +73,7 @@ function NextUp({ event, now }: { event: SwimEvent; now: Date }) {
         <PlainName event={event} />
       </h3>
       <p class="next-up__details">
+        {code && <Flag code={code} />}
         <PlaceText event={event} />
         {` · ${dateText(event)}`}
       </p>
