@@ -42,11 +42,10 @@ export class EventsError extends Error {
 }
 
 /**
- * All events, ordered by start date. The browser may reuse a response for two minutes;
- * `fresh` skips that, for "Update events".
+ * All events, ordered by start date. The browser may reuse a response for two minutes.
  */
-export async function fetchEvents({ fresh = false }: { fresh?: boolean } = {}): Promise<SwimEvent[]> {
-  const response = await fetch(EVENTS_URL, { cache: fresh ? 'no-cache' : 'default' })
+export async function fetchEvents(): Promise<SwimEvent[]> {
+  const response = await fetch(EVENTS_URL)
   if (!response.ok) throw new EventsError(response.status)
   return safeLinks((await response.json()) as SwimEvent[])
 }
