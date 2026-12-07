@@ -11,7 +11,7 @@ import { EventDetails } from '../events/EventDetails'
 import { EventName } from '../events/EventName'
 import { Flag } from '../events/Flag'
 import { PlaceText } from '../events/Place'
-import { countdownParts, dateText, embedOptions, startMoment, widgetEvents } from './model'
+import { countdownParts, embedOptions, startMoment, widgetEvents } from './model'
 
 const LABELS = { days: ['day', 'days'], hours: ['hour', 'hours'], minutes: ['min', 'min'] } as const
 
@@ -72,10 +72,18 @@ function NextUp({ event, now }: { event: SwimEvent; now: Date }) {
       <h3 class="next-up__name">
         <PlainName event={event} />
       </h3>
+      {/* Place and dates as on the cards: two lines on a phone, one line from tablet up */}
       <p class="next-up__details">
-        {code && <Flag code={code} />}
-        <PlaceText event={event} />
-        {` · ${dateText(event)}`}
+        <span>
+          {code && <Flag code={code} />}
+          <PlaceText event={event} />
+        </span>{' '}
+        <span class="event-card__sep" aria-hidden="true">
+          {'· '}
+        </span>
+        <span class="event-card__dates">
+          <EventDates event={event} />
+        </span>
       </p>
     </div>
   )

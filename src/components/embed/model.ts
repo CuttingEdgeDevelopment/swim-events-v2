@@ -1,12 +1,4 @@
-import {
-  DEFAULT_START_TIME,
-  dateRangeSeparator,
-  eventTiming,
-  formatDateRange,
-  hasStarted,
-  localToday,
-  parseCalendarDate,
-} from '../../lib/countdown'
+import { DEFAULT_START_TIME, eventTiming, hasStarted, localToday, parseCalendarDate } from '../../lib/countdown'
 import { countryCode } from '../../lib/countries'
 import { parseLocation } from '../../lib/locations'
 import type { SwimEvent } from '../../lib/supabase'
@@ -48,7 +40,8 @@ export function widgetEvents(
     .filter((event) => !countries.length || countries.includes(parseLocation(event)?.code ?? ''))
     .sort((a, b) => a.dateStart.localeCompare(b.dateStart))
   const kind = (event: SwimEvent) => eventTiming(event.dateStart, event.dateEnd, today).kind
-  const started = (event: SwimEvent) => kind(event) === 'ongoing' || (kind(event) === 'today' && hasStarted(event.startTime, now))
+  const started = (event: SwimEvent) =>
+    kind(event) === 'ongoing' || (kind(event) === 'today' && hasStarted(event.startTime, now))
   const live = shown.filter(started)
   const later = shown.filter((event) => !started(event) && (kind(event) === 'upcoming' || kind(event) === 'today'))
   const next = live.length ? null : (later[0] ?? null)
@@ -74,10 +67,4 @@ export function countdownParts(target: Date, now: Date = new Date()): CountdownP
     hours: Math.floor((totalMinutes % 1440) / 60),
     minutes: totalMinutes % 60,
   }
-}
-
-/** "Sat 24 – Sun 25 Oct 2026" as plain text. */
-export function dateText(event: Pick<SwimEvent, 'dateStart' | 'dateEnd'>): string {
-  const range = formatDateRange(event.dateStart, event.dateEnd, { weekdays: true })
-  return range.start ? `${range.start}${dateRangeSeparator(range)}${range.end}` : range.end
 }
