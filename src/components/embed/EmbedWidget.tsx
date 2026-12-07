@@ -4,13 +4,14 @@ import { eventProgress, eventTiming, localToday } from '../../lib/countdown'
 import { COUNTDOWN_TEXT, unitText } from '../../lib/countdown-text'
 import { initClickTracking } from '../../lib/analytics'
 import { parseLocation } from '../../lib/locations'
+import { autoRefresh } from '../../lib/auto-refresh'
 import { fetchEvents, type SwimEvent } from '../../lib/supabase'
 import { EventDates } from '../events/EventDates'
 import { EventDetails } from '../events/EventDetails'
 import { EventName } from '../events/EventName'
 import { Flag } from '../events/Flag'
 import { PlaceText } from '../events/Place'
-import { countdownParts, dateText, embedOptions, startMoment, widgetEvents } from './model'
+import { countdownParts, embedOptions, startMoment, widgetEvents } from './model'
 
 const LABELS = { days: ['day', 'days'], hours: ['hour', 'hours'], minutes: ['min', 'min'] } as const
 
@@ -54,13 +55,16 @@ function LiveItem({ event }: { event: SwimEvent }) {
 
 /** The "Next up" box: a big countdown to the start (first day, start time), then name, place and dates. */
 function NextUp({ event, now }: { event: SwimEvent; now: Date }) {
+  const code = parseLocation(event)?.code
   const parts = countdownParts(startMoment(event), now)
   return (
     <div class="next-up live-strip">
       <p class="next-up__countdown">
         {(['days', 'hours', 'minutes'] as const).map((key) => (
           <span class="next-up__part" key={key}>
-            <span class="next-up__number">{key === 'days' ? String(parts[key]) : String(parts[key]).padStart(2, '0')}</span>
+            <span class="next-up__number">
+              {key === 'days' ? String(parts[key]) : String(parts[key]).padStart(2, '0')}
+            </span>
             <span class="next-up__unit">{LABELS[key][parts[key] === 1 ? 0 : 1]}</span>
           </span>
         ))}
@@ -68,9 +72,18 @@ function NextUp({ event, now }: { event: SwimEvent; now: Date }) {
       <h3 class="next-up__name">
         <PlainName event={event} />
       </h3>
+      {/* Place and dates as on the cards: two lines on a phone, one line from tablet up */}
       <p class="next-up__details">
-        <PlaceText event={event} />
-        {` · ${dateText(event)}`}
+        <span>
+          {code && <Flag code={code} />}
+          <PlaceText event={event} />
+        </span>{' '}
+        <span class="event-card__sep" aria-hidden="true">
+          {'· '}
+        </span>
+        <span class="event-card__dates">
+          <EventDates event={event} />
+        </span>
       </p>
     </div>
   )
@@ -143,14 +156,23 @@ export function EmbedWidget() {
   useEffect(() => {
     initClickTracking()
     const stopReporting = reportHeight()
-    fetchEvents().then(
-      (events) => setLoad({ state: 'done', events }),
-      (error) => {
+    // Loads now and again every two hours (see auto-refresh.ts). When a later load fails, the list on screen stays.
+    const stopRefreshing = autoRefresh(async () => {
+      try {
+        const events = await fetchEvents()
+        setNow(new Date())
+        setLoad({ state: 'done', events })
+        return true
+      } catch (error) {
         console.error('Loading events failed:', error)
-        setLoad({ state: 'failed' })
-      },
-    )
-    return stopReporting
+        setLoad((current) => (current.state === 'done' ? current : { state: 'failed' }))
+        return false
+      }
+    })
+    return () => {
+      stopRefreshing()
+      stopReporting()
+    }
   }, [])
 
   const today = localToday(now)

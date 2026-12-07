@@ -122,10 +122,15 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
         font-weight: 600;
       }
 
-      .live-strip__details,
-      .next-up__details {
+      .live-strip__details {
         color: var(--text-muted-color);
         font-size: var(--font-size-0);
+      }
+
+      /* the same size as the cards' place and dates, and the flag as far under the name */
+      .next-up__details {
+        margin-block-start: 0.125rem;
+        color: var(--text-muted-color);
       }
 
       .next-up {
@@ -133,9 +138,10 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
         padding-block: var(--space-s);
       }
 
+      /* One line at any width: the numbers shrink with the frame instead of wrapping */
       .next-up__countdown {
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         gap: var(--space-s);
         margin: 0;
       }
@@ -149,7 +155,7 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
       .next-up__number {
         color: var(--pool-color);
         font-weight: 700;
-        font-size: var(--font-size-6);
+        font-size: min(var(--font-size-6), 6.5vw);
         line-height: 1.1;
         font-variant-numeric: tabular-nums;
       }
@@ -161,6 +167,7 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
       .next-up__name {
         margin-block-start: var(--space-2xs);
         font-size: var(--font-size-1);
+        line-height: 1.3;
       }
 
       .embed__heading {

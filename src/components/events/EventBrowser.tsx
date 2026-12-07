@@ -13,11 +13,11 @@ import {
   pastYearToUrl,
   type EventFilters,
 } from '../../lib/filters'
+import { autoRefresh } from '../../lib/auto-refresh'
 import { fetchEvents } from '../../lib/supabase'
 import { initClickTracking } from '../../lib/analytics'
 import { initShare } from '../../scripts/share'
 import { Featured } from './Featured'
-import { Icon } from './Icon'
 import { ShareOrigin } from './ShareButton'
 import { FilterBar } from './FilterBar'
 import { PastList } from './PastList'
@@ -48,7 +48,6 @@ type Props = {
 /** How long the event a shared link points to stays outlined; the fade in event-browser.scss matches. */
 const HIGHLIGHT_FOR_MS = 3000
 
-const BUTTON_LABEL = 'Update events'
 const LOADING_TEXT = 'Loading events…'
 const headerDate = new Intl.DateTimeFormat(COUNTDOWN_TEXT.date.locale, COUNTDOWN_TEXT.date.options)
 const weekday = new Intl.DateTimeFormat(COUNTDOWN_TEXT.weekday.locale, COUNTDOWN_TEXT.weekday.options)
@@ -82,6 +81,8 @@ export function EventBrowser(props: Props) {
   const [loading, setLoading] = useState(true)
   // "10:00", once the latest events have loaded
   const [updatedAt, setUpdatedAt] = useState('')
+  // the time of the first load, which is the one announced to screen readers
+  const [firstUpdatedAt, setFirstUpdatedAt] = useState('')
   const [failed, setFailed] = useState(false)
   const [origin, setOrigin] = useState('https://swim-events.com')
   const [revealId, setRevealId] = useState<number | null>(null)
@@ -120,32 +121,36 @@ export function EventBrowser(props: Props) {
   const loadedOnce = useRef(false)
   const loadingNow = useRef(false)
 
-  /** Loads the latest events. `fresh` skips the browser's cached copy, for the button. */
-  const load = (fresh = false) => {
-    if (loadingNow.current) return
+  /**
+   * Loads the latest events and says whether that worked. Only the first load shows "Loading events…":
+   * later ones (see `autoRefresh`) change the list quietly.
+   */
+  const load = async (): Promise<boolean> => {
+    if (loadingNow.current) return false
     loadingNow.current = true
-    setLoading(true)
-    fetchEvents({ fresh })
-      .then((loaded) => {
-        const list = loaded.map(toListEvent)
-        const now = localToday()
-        setEvents(list)
-        setToday(now)
-        setUpdatedAt(clock.format(new Date()))
-        setFailed(false)
-        // a shared link to an event that only the latest events have
-        if (!loadedOnce.current && !found.current) reveal(list, latest.current.filters, now)
-        loadedOnce.current = true
-      })
+    if (!loadedOnce.current) setLoading(true)
+    try {
+      const loaded = (await fetchEvents()).map(toListEvent)
+      const now = localToday()
+      setEvents(loaded)
+      setToday(now)
+      const time = clock.format(new Date())
+      setUpdatedAt(time)
+      if (!loadedOnce.current) setFirstUpdatedAt(time)
+      setFailed(false)
+      // a shared link to an event that only the latest events have
+      if (!loadedOnce.current && !found.current) reveal(loaded, latest.current.filters, now)
+      loadedOnce.current = true
+      return true
+    } catch (error) {
       // The list that is on screen stays when the latest events can't be loaded
-      .catch((error: unknown) => {
-        console.error('Error fetching events:', error)
-        setFailed(true)
-      })
-      .finally(() => {
-        loadingNow.current = false
-        setLoading(false)
-      })
+      console.error('Error fetching events:', error)
+      setFailed(true)
+      return false
+    } finally {
+      loadingNow.current = false
+      setLoading(false)
+    }
   }
 
   useEffect(() => {
@@ -161,14 +166,17 @@ export function EventBrowser(props: Props) {
     initShare()
     initClickTracking()
     found.current = reveal(events, fromUrl, now)
-    load()
+    const stopRefreshing = autoRefresh(load)
     // a shared link opened while the page is already showing (pasted into the address bar, or a link on the page)
     const onHashChange = () => {
       const { events: list, filters: current, today: now } = latest.current
       reveal(list, current, now)
     }
     window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    return () => {
+      stopRefreshing()
+      window.removeEventListener('hashchange', onHashChange)
+    }
     // once, on mount
   }, [])
 
@@ -237,13 +245,24 @@ export function EventBrowser(props: Props) {
   }
 
   const date = toLocalDate(today)
-  const status = loading
-    ? { text: LOADING_TEXT, visible: false }
-    : updatedAt
-      ? { text: `Updated at ${updatedAt}`, visible: true }
-      : failed
-        ? { text: 'Couldn’t load the latest events. Use Update events to try again.', visible: true }
-        : { text: '', visible: false }
+  // The line next to the heading. It is not a live region: a quiet refresh must not be announced
+  const updateLine = loading
+    ? ''
+    : failed
+      ? updatedAt
+        ? `Couldn’t refresh. Showing the list from ${updatedAt}.`
+        : 'Couldn’t load the latest events. Trying again later.'
+      : updatedAt
+        ? `Updated at ${updatedAt}`
+        : ''
+  // What screen readers are told: loading, the first update and failures, not every refresh
+  const announcement = loading
+    ? LOADING_TEXT
+    : failed
+      ? updateLine
+      : firstUpdatedAt
+        ? `Events updated at ${firstUpdatedAt}`
+        : ''
 
   return (
     <ShareOrigin.Provider value={origin}>
@@ -261,22 +280,12 @@ export function EventBrowser(props: Props) {
           <h2 id="events-heading" class="events-toolbar__heading">
             All events
           </h2>
-          <div class="events-toolbar__actions">
-            <p id="events-status" role="status" class={status.visible ? 'events-status' : 'events-status sr-only'}>
-              {status.visible && updatedAt && !loading && <span class="sr-only">Events </span>}
-              {status.text}
-            </p>
-            <button
-              id="refresh-events"
-              type="button"
-              class="refresh-button"
-              aria-disabled={loading}
-              onClick={() => load(true)}
-            >
-              <Icon name="refresh" size="1.1rem" />
-              <span>{loading ? LOADING_TEXT : BUTTON_LABEL}</span>
-            </button>
-          </div>
+          <p id="events-status" class="events-status">
+            {updateLine}
+          </p>
+          <p class="sr-only" role="status">
+            {announcement}
+          </p>
         </div>
         <p class="submit-hint">
           Organising a competition that&apos;s missing? <a href="/submit">Submit it</a>

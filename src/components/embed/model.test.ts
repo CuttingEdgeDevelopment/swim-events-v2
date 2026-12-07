@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { SwimEvent } from '../../lib/supabase'
-import { countdownParts, dateText, embedOptions, startMoment, widgetEvents } from './model'
+import { countdownParts, embedOptions, startMoment, widgetEvents } from './model'
 
 const today = new Date(2026, 11, 5, 12, 0)
 const on = (month: number, day: number, hour = 12, minute = 0) => new Date(2026, month - 1, day, hour, minute)
@@ -109,12 +109,5 @@ describe('countdownParts', () => {
   it('never goes below zero', () => {
     expect(countdownParts(new Date(2026, 11, 5, 9, 0, 0), now)).toEqual({ days: 0, hours: 0, minutes: 0 })
     expect(countdownParts(now, now)).toEqual({ days: 0, hours: 0, minutes: 0 })
-  })
-})
-
-describe('dateText', () => {
-  it('writes one day and a range', () => {
-    expect(dateText({ dateStart: '2026-12-02', dateEnd: '2026-12-07' })).toBe('Wed 2 – Mon 7 Dec 2026')
-    expect(dateText({ dateStart: '2026-12-02', dateEnd: '2026-12-02' })).toBe('Wed 2 Dec 2026')
   })
 })
