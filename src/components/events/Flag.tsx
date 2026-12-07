@@ -11,8 +11,8 @@ export function Flag({ code }: { code: string }) {
       class="flag"
       src={src}
       alt=""
-      width="18"
-      height="18"
+      width="20"
+      height="20"
       decoding="async"
       loading="lazy"
       onError={() => setBroken(true)}

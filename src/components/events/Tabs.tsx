@@ -45,7 +45,13 @@ export function Tabs<Id extends string>({ tabs, selected, onSelect, panels }: Pr
             onClick={() => onSelect(tab.id)}
             onKeyDown={onKeyDown}
           >
-            {tab.label} <span class="event-tabs__count">({tab.count})</span>
+            {tab.label}
+            {tab.count > 0 && (
+              <>
+                {' '}
+                <span class="event-tabs__count">({tab.count})</span>
+              </>
+            )}
           </button>
         ))}
       </div>

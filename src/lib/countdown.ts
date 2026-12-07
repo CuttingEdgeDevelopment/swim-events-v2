@@ -59,21 +59,31 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 
 export type DateRangeText = { start: string | null; end: string }
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
+/** "Sat" for a calendar date: worked out from the date alone, so no time zone can move it. */
+export function weekdayName({ year, month, day }: CalendarDate): string {
+  return WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()]
+}
+
 /**
  * A compact, day-month-year date range: "19 Oct 2026", "2–7 Dec 2026",
  * "28 Nov – 3 Dec 2026" or "30 Dec 2026 – 2 Jan 2027". `start` is null for
  * one-day events; otherwise the range reads `${start}–${end}` (or with spaces
  * around the dash when the start carries a month, see `dateRangeSeparator`).
+ * With `weekdays` each end of the range names its weekday: "Sat 24 – Sun 25 Oct 2026".
  */
-export function formatDateRange(dateStart: string, dateEnd: string): DateRangeText {
+export function formatDateRange(dateStart: string, dateEnd: string, { weekdays = false } = {}): DateRangeText {
   const start = parseCalendarDate(dateStart)
   const end = parseCalendarDate(dateEnd)
-  const endText = `${end.day} ${MONTHS[end.month - 1]} ${end.year}`
+  const named = (date: CalendarDate, text: string) => (weekdays ? `${weekdayName(date)} ${text}` : text)
+  const endText = named(end, `${end.day} ${MONTHS[end.month - 1]} ${end.year}`)
 
   if (daysBetween(start, end) <= 0) return { start: null, end: endText }
-  if (start.year !== end.year) return { start: `${start.day} ${MONTHS[start.month - 1]} ${start.year}`, end: endText }
-  if (start.month !== end.month) return { start: `${start.day} ${MONTHS[start.month - 1]}`, end: endText }
-  return { start: String(start.day), end: endText }
+  if (start.year !== end.year)
+    return { start: named(start, `${start.day} ${MONTHS[start.month - 1]} ${start.year}`), end: endText }
+  if (start.month !== end.month) return { start: named(start, `${start.day} ${MONTHS[start.month - 1]}`), end: endText }
+  return { start: named(start, String(start.day)), end: endText }
 }
 
 /** "–" between plain day numbers ("2–7 Dec"), " – " when the start has a month. */

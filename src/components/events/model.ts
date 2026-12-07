@@ -56,6 +56,25 @@ export function splitFeatured(lists: Pick<Lists, 'live' | 'upcoming'>) {
 }
 
 /**
+ * What to tell someone whose filters left the Upcoming list empty because their match is already in the blue
+ * card above ("Next up" or "Happening now"), or null when that isn't the case.
+ */
+export function shownAbove(
+  filtered: boolean,
+  upcomingCount: number,
+  kind: 'live' | 'next' | null,
+  featured: Pick<ListEvent, 'name'>[],
+): { text: string; action: string } | null {
+  if (!filtered || upcomingCount > 0 || kind === null || featured.length === 0) return null
+  const [first] = featured
+  if (kind === 'next') return { text: `The only upcoming match is shown above as Next up: ${first.name}.`, action: 'Show it' }
+  if (featured.length === 1) {
+    return { text: `The only match is happening now and shown above: ${first.name}.`, action: 'Show it' }
+  }
+  return { text: `The ${featured.length} matches are happening now and shown above.`, action: 'Show them' }
+}
+
+/**
  * The country chips for the open tab. They count events that match the other filters, so picking a
  * country never hides another. Selected countries stay, even with no events left, so they can be unticked.
  */

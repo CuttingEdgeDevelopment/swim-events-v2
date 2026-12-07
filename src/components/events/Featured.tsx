@@ -1,11 +1,12 @@
 import { eventProgress, eventTiming, hasStarted, type CalendarDate } from '../../lib/countdown'
 import { progressText, unitText } from '../../lib/countdown-text'
-import { parseLocation, shortLocation } from '../../lib/locations'
+import { parseLocation } from '../../lib/locations'
 import { AddToCalendar } from './Calendar'
 import { EventDates } from './EventDates'
 import { EventDetails } from './EventDetails'
 import { EventName } from './EventName'
 import { Flag } from './Flag'
+import { PlaceText } from './Place'
 import { Icon } from './Icon'
 import { ShareButton } from './ShareButton'
 import type { ListEvent } from './types'
@@ -15,7 +16,7 @@ function Place({ event }: { event: ListEvent }) {
   return (
     <p class="featured-card__meta">
       {code && <Flag code={code} />}
-      {shortLocation(event)}
+      <PlaceText event={event} />
     </p>
   )
 }
@@ -114,7 +115,7 @@ export function Featured({
 }) {
   return (
     <section id="featured" class="featured" aria-labelledby="featured-heading" hidden={kind === null}>
-      <h2 id="featured-heading" class="featured__heading">
+      <h2 id="featured-heading" class="featured__heading" tabIndex={-1}>
         {kind === 'next' ? 'Next up' : 'Happening now'}
       </h2>
       <ul id="featured-events" class={kind === 'next' ? 'featured__list is-next' : 'featured__list'}>

@@ -1,11 +1,12 @@
 import { eventTiming, type CalendarDate } from '../../lib/countdown'
 import { COUNTDOWN_TEXT, unitText } from '../../lib/countdown-text'
-import { listLocation, parseLocation } from '../../lib/locations'
+import { parseLocation } from '../../lib/locations'
 import { AddToCalendar } from './Calendar'
 import { Flag } from './Flag'
 import { EventDates } from './EventDates'
 import { EventDetails } from './EventDetails'
 import { EventName } from './EventName'
+import { PlaceText } from './Place'
 import { ShareButton } from './ShareButton'
 import type { ListEvent } from './types'
 
@@ -24,7 +25,7 @@ export function EventCard({ event, today }: { event: ListEvent; today: CalendarD
         <p class="event-card__meta">
           <span>
             {code && <Flag code={code} />}
-            {listLocation(event)}
+            <PlaceText event={event} />
           </span>{' '}
           <span class="event-card__sep" aria-hidden="true">
             {'· '}

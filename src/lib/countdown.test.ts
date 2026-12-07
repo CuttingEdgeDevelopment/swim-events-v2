@@ -5,6 +5,7 @@ import {
   eventProgress,
   eventTiming,
   formatDateRange,
+  weekdayName,
   hasStarted,
   isoDate,
   localToday,
@@ -72,6 +73,40 @@ describe('formatDateRange', () => {
   })
   it('different years', () => {
     expect(formatDateRange('2026-12-30', '2027-01-02')).toEqual({ start: '30 Dec 2026', end: '2 Jan 2027' })
+  })
+})
+
+describe('weekdayName', () => {
+  it('names the weekday of a calendar date', () => {
+    expect(weekdayName(day('2026-10-24'))).toBe('Sat')
+    expect(weekdayName(day('2026-10-25'))).toBe('Sun')
+    expect(weekdayName(day('2026-12-07'))).toBe('Mon')
+    expect(weekdayName(day('2028-02-29'))).toBe('Tue')
+  })
+})
+
+describe('formatDateRange with weekdays', () => {
+  const weekdays = { weekdays: true }
+  it('one-day events', () => {
+    expect(formatDateRange('2026-10-24', '2026-10-24', weekdays)).toEqual({ start: null, end: 'Sat 24 Oct 2026' })
+  })
+  it('same month', () => {
+    expect(formatDateRange('2026-10-24', '2026-10-25', weekdays)).toEqual({ start: 'Sat 24', end: 'Sun 25 Oct 2026' })
+  })
+  it('different months, same year', () => {
+    expect(formatDateRange('2026-10-31', '2026-11-13', weekdays)).toEqual({ start: 'Sat 31 Oct', end: 'Fri 13 Nov 2026' })
+  })
+  it('different years', () => {
+    expect(formatDateRange('2026-12-30', '2027-01-02', weekdays)).toEqual({
+      start: 'Wed 30 Dec 2026',
+      end: 'Sat 2 Jan 2027',
+    })
+  })
+  it('always puts spaces around the dash, since the start has a weekday', () => {
+    expect(dateRangeSeparator(formatDateRange('2026-10-24', '2026-10-25', weekdays))).toBe(' – ')
+  })
+  it('leaves the plain form unchanged', () => {
+    expect(formatDateRange('2026-10-24', '2026-10-25')).toEqual({ start: '24', end: '25 Oct 2026' })
   })
 })
 

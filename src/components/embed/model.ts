@@ -76,8 +76,8 @@ export function countdownParts(target: Date, now: Date = new Date()): CountdownP
   }
 }
 
-/** "2–7 Dec 2026" as plain text. */
+/** "Sat 24 – Sun 25 Oct 2026" as plain text. */
 export function dateText(event: Pick<SwimEvent, 'dateStart' | 'dateEnd'>): string {
-  const range = formatDateRange(event.dateStart, event.dateEnd)
+  const range = formatDateRange(event.dateStart, event.dateEnd, { weekdays: true })
   return range.start ? `${range.start}${dateRangeSeparator(range)}${range.end}` : range.end
 }
