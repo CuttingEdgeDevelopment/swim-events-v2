@@ -67,7 +67,8 @@ export function shownAbove(
 ): { text: string; action: string } | null {
   if (!filtered || upcomingCount > 0 || kind === null || featured.length === 0) return null
   const [first] = featured
-  if (kind === 'next') return { text: `The only upcoming match is shown above as Next up: ${first.name}.`, action: 'Show it' }
+  if (kind === 'next')
+    return { text: `The only upcoming match is shown above as Next up: ${first.name}.`, action: 'Show it' }
   if (featured.length === 1) {
     return { text: `The only match is happening now and shown above: ${first.name}.`, action: 'Show it' }
   }
@@ -128,6 +129,54 @@ export function filterSummary(shownCount: number, total: number, filters: EventF
           : ''
   const countries = filters.countries.map((code) => COUNTRIES[code]?.name ?? code).join(', ')
   return `Showing ${shownCount} of ${total} events${period}${countries ? ` · ${countries}` : ''}${filters.series ? ` · ${filters.series}` : ''}`
+}
+
+/** The wording of the time periods: in the "When" select and on the filter chips. */
+export const PERIOD_LABELS = { '7d': 'Next 7 days', '30d': 'Next 30 days', '3m': 'Next 3 months' } as const
+
+/** One filter that is on, as a chip that takes it off again. */
+export type ActiveFilter = {
+  key: string
+  label: string
+  /** Set on a country, so the chip can show its flag. */
+  countryCode?: string
+  /** The filters without this one. */
+  remove: (filters: EventFilters) => EventFilters
+}
+
+/**
+ * The filters that are on, one entry each (a country per entry), for the chips on small screens.
+ * "Choose dates" is worded as the range it covers.
+ */
+export function activeFilters(filters: EventFilters, today: CalendarDate): ActiveFilter[] {
+  const active: ActiveFilter[] = []
+  if (filters.query.trim()) {
+    active.push({ key: 'query', label: `Search: ${filters.query.trim()}`, remove: (f) => ({ ...f, query: '' }) })
+  }
+  if (filters.period && filters.period !== 'custom') {
+    active.push({
+      key: 'period',
+      label: PERIOD_LABELS[filters.period],
+      remove: (f) => ({ ...f, period: '', from: '', to: '' }),
+    })
+  } else if (filters.period === 'custom') {
+    const { from, to } = periodRange(filters, today)
+    const label =
+      from && to ? rangeText(from, to) : from ? `From ${rangeText(from, from)}` : to ? `Until ${rangeText(to, to)}` : ''
+    if (label) active.push({ key: 'period', label, remove: (f) => ({ ...f, period: '', from: '', to: '' }) })
+  }
+  for (const code of filters.countries) {
+    active.push({
+      key: `country-${code}`,
+      label: COUNTRIES[code]?.name ?? code,
+      countryCode: code,
+      remove: (f) => ({ ...f, countries: f.countries.filter((item) => item !== code) }),
+    })
+  }
+  if (filters.series) {
+    active.push({ key: 'series', label: filters.series, remove: (f) => ({ ...f, series: '' }) })
+  }
+  return active
 }
 
 /** Past events per page: fewer on small screens, where each takes more room. All of them before the browser knows. */

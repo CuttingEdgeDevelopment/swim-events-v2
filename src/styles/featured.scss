@@ -165,3 +165,29 @@
   color: var(--featured-muted);
   font-size: var(--font-size-1);
 }
+
+// Phones: a compact card, so the first event is in view without scrolling. The details line (course, venue, host,
+// tags) is left out here; it is on desktop and in the event's own link.
+@include breakpoint(m, 'max') {
+  .featured {
+    margin-block-end: var(--space-m);
+  }
+
+  .featured__heading {
+    margin-block-end: var(--space-2xs);
+    font-size: var(--font-size-1);
+  }
+
+  .featured-card {
+    gap: var(--space-2xs);
+    padding: var(--space-xs) var(--space-s);
+
+    .event-details {
+      display: none;
+    }
+  }
+
+  .featured-card .featured-card__number {
+    font-size: var(--font-size-5);
+  }
+}
