@@ -14,18 +14,17 @@ type Props = {
   expanded: boolean
   onExpand: () => void
   filtered: boolean
-  summary: string
-  /** The filters that are on, for the chips on small screens. */
+  /** The filters that are on, as chips under the search. */
   active: ActiveFilter[]
-  /** Events the filters leave, and all events, for the count on small screens. */
+  /** Events the filters leave, and all events, for the count. */
   shownCount: number
   totalCount: number
 }
 
 /**
- * Search, time period, series and country chips above the tabs. From tablet up they sit in a row. On a phone only
- * the search stays on the page: the rest moves into a bottom sheet behind the "Filters" button, and the filters
- * that are on show as chips that take them off again (see event-browser.scss).
+ * Search and a "Filters" button above the tabs, the same on every screen size. Time period, series and country sit
+ * in a panel behind the button (a bottom sheet on a phone, a centred card from tablet up), and the filters that are
+ * on show as chips that take them off again (see event-browser.scss).
  */
 export function FilterBar({
   filters,
@@ -35,43 +34,28 @@ export function FilterBar({
   expanded,
   onExpand,
   filtered,
-  summary,
   active,
   shownCount,
   totalCount,
 }: Props) {
-  const query = useRef<HTMLInputElement>(null)
   const sheet = useRef<HTMLDialogElement>(null)
   const opener = useRef<HTMLButtonElement>(null)
   const done = useRef<HTMLButtonElement>(null)
   const chips = useRef<HTMLUListElement>(null)
-  // The sheet is a modal dialog on a phone. From tablet up the same fields are plain markup in the row
-  const [wide, setWide] = useState(false)
   const [sheetOpen, setSheetOpen] = useState(false)
   const set = (changes: Partial<EventFilters>) => onChange({ ...filters, ...changes })
   const custom = filters.period === 'custom'
   const hiddenSelected = countries.slice(VISIBLE_CHIPS).some(({ code }) => filters.countries.includes(code))
   const showAll = expanded || hiddenSelected
-  // The search is not in the sheet, so it is not counted on the button
+  // The search is not in the panel, so it is not counted on the button
   const inSheet = active.filter((item) => item.key !== 'query').length
 
   useEffect(() => {
-    const media = matchMedia('(min-width: 768px)')
-    const update = () => {
-      setWide(media.matches)
-      if (media.matches) setSheetOpen(false)
-    }
-    update()
-    media.addEventListener('change', update)
-    return () => media.removeEventListener('change', update)
-  }, [])
-
-  useEffect(() => {
     const dialog = sheet.current
-    if (!dialog || wide) return
+    if (!dialog) return
     if (sheetOpen && !dialog.open) dialog.showModal()
     else if (!sheetOpen && dialog.open) dialog.close()
-  }, [sheetOpen, wide])
+  }, [sheetOpen])
 
   const removeFilter = (index: number) => {
     const item = active[index]
@@ -83,8 +67,6 @@ export function FilterBar({
       ;(buttons[index] ?? buttons[index - 1] ?? opener.current)?.focus()
     })
   }
-
-  const Sheet = (wide ? 'div' : 'dialog') as 'dialog'
 
   const toggleCountry = (code: string, checked: boolean) =>
     set({ countries: checked ? [...filters.countries, code] : filters.countries.filter((item) => item !== code) })
@@ -101,11 +83,10 @@ export function FilterBar({
         <div class="event-filters__field event-filters__field--search">
           <label htmlFor="filter-query">Search</label>
           <input
-            ref={query}
             id="filter-query"
             name="q"
             type="search"
-            placeholder="Event or city"
+            placeholder="Search events…"
             autoComplete="off"
             value={filters.query}
             onInput={(e) => set({ query: e.currentTarget.value })}
@@ -129,13 +110,15 @@ export function FilterBar({
             </>
           )}
         </button>
-        <Sheet
+        {/* a click on the dimmed backdrop closes it; Escape and the button do the same for the keyboard */}
+        {/* eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-noninteractive-element-interactions */}
+        <dialog
           ref={sheet}
           class="filters-sheet"
-          aria-labelledby={wide ? undefined : 'filters-sheet-title'}
+          aria-labelledby="filters-sheet-title"
           onClose={() => setSheetOpen(false)}
           onClick={(e: MouseEvent) => {
-            // a tap on the dimmed page behind the sheet
+            // a click on the dimmed page behind the panel
             if (e.target === e.currentTarget) setSheetOpen(false)
           }}
         >
@@ -248,8 +231,8 @@ export function FilterBar({
               hidden={!filtered}
               onClick={() => {
                 onChange({ query: '', period: '', from: '', to: '', countries: [], series: '' })
-                // in the sheet, focus stays there; the search field is behind it
-                ;(wide ? query.current : done.current)?.focus()
+                // focus stays in the panel; the search field is behind it
+                done.current?.focus()
               }}
             >
               Clear filters
@@ -257,17 +240,14 @@ export function FilterBar({
             <button ref={done} type="button" class="filters-sheet__done" onClick={() => setSheetOpen(false)}>
               {shownCount === 0 ? 'No events match' : `Show ${shownCount} ${shownCount === 1 ? 'event' : 'events'}`}
             </button>
-            {/* The list changes behind the sheet as filters are picked; this says by how much */}
+            {/* The list changes behind the panel as filters are picked; this says by how much */}
             <p role="status" class="filters-sheet__status sr-only">
               {filtered ? `${shownCount} of ${totalCount} events` : ''}
             </p>
           </div>
-        </Sheet>
+        </dialog>
       </form>
-      <p id="filter-summary" role="status" class="event-filters__summary">
-        {summary}
-      </p>
-      {/* Small screens: the filters that are on as chips, and what they leave */}
+      {/* The filters that are on as chips, and what they leave */}
       <div class="filters-active" hidden={active.length === 0}>
         <ul ref={chips} class="filters-active__chips" aria-label="Filters that are on">
           {active.map((item, index) => (

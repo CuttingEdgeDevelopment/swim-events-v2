@@ -29,7 +29,6 @@ import {
   activeFilters,
   countryChips,
   deriveLists,
-  filterSummary,
   pastPageSize,
   revealView,
   seriesNames,
@@ -300,7 +299,6 @@ export function EventBrowser(props: Props) {
           expanded={expanded}
           onExpand={() => setExpanded(true)}
           filtered={filtered}
-          summary={filterSummary(shown.length, events.length, filters, today)}
           active={activeFilters(filters, today)}
           shownCount={shown.length}
           totalCount={events.length}

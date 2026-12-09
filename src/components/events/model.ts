@@ -7,7 +7,6 @@ import {
   eventCountries,
   eventSeries,
   eventYears,
-  hasFilters,
   matchesFilters,
   NO_FILTERS,
   periodRange,
@@ -113,22 +112,6 @@ export function yearChips(past: ListEvent[], pastYear: string) {
     years.sort((a, b) => b.year.localeCompare(a.year))
   }
   return { years, selected: pastYear || years[0]?.year || 'all' }
-}
-
-/** "Showing 6 of 95 events · 20 Oct – 19 Jan 2027 · Switzerland", empty while no filter is set. */
-export function filterSummary(shownCount: number, total: number, filters: EventFilters, today: CalendarDate): string {
-  if (!hasFilters(filters)) return ''
-  const { from, to } = periodRange(filters, today)
-  const period =
-    from && to
-      ? ` · ${rangeText(from, to)}`
-      : from
-        ? ` · from ${rangeText(from, from)}`
-        : to
-          ? ` · until ${rangeText(to, to)}`
-          : ''
-  const countries = filters.countries.map((code) => COUNTRIES[code]?.name ?? code).join(', ')
-  return `Showing ${shownCount} of ${total} events${period}${countries ? ` · ${countries}` : ''}${filters.series ? ` · ${filters.series}` : ''}`
 }
 
 /** The wording of the time periods: in the "When" select and on the filter chips. */

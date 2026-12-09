@@ -6,7 +6,6 @@ import {
   activeFilters,
   countryChips,
   deriveLists,
-  filterSummary,
   pastPageSize,
   revealView,
   seriesNames,
@@ -97,17 +96,6 @@ describe('yearChips', () => {
   it('keeps a picked year with no events', () => {
     expect(yearChips(past, '2020').years.map((y) => y.year)).toEqual(['2026', '2025', '2020'])
     expect(yearChips([], '').selected).toBe('all')
-  })
-})
-
-describe('filterSummary', () => {
-  it('is empty without filters', () => {
-    expect(filterSummary(8, 8, NO_FILTERS, today)).toBe('')
-  })
-  it('names the period, countries and series', () => {
-    expect(filterSummary(2, 8, withFilters({ period: '30d', countries: ['SUI'], series: 'X' }), today)).toBe(
-      'Showing 2 of 8 events · 5 Dec 2026 – 3 Jan 2027 · Switzerland · X',
-    )
   })
 })
 
