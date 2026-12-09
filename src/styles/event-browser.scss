@@ -189,6 +189,21 @@
   @include breakpoint(m, 'max') {
     margin-block-end: var(--space-s);
   }
+
+  // Phones: the search field and Filters button stay pinned under the header while the list scrolls
+  @include breakpoint(m, 'max') {
+    position: sticky;
+    z-index: 30;
+    inset-block-start: var(--pinned-header-height, 0);
+    background-color: var(--page-color);
+    padding-block: var(--space-2xs);
+  }
+}
+
+@include breakpoint(m, 'max') {
+  html[data-header-compact] .event-filters {
+    box-shadow: 0 1px 0 var(--border-subtle-color);
+  }
 }
 
 .event-filters__field {
@@ -277,6 +292,24 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+// Phones: the years sit in one row that scrolls sideways, instead of wrapping onto several lines
+@include breakpoint(m, 'max') {
+  .year-filter__chips {
+    flex-wrap: nowrap;
+    // room for the focus ring, which the scroll container would otherwise clip
+    margin: -4px calc(var(--space-m) * -1);
+    padding: 4px var(--space-m);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+
+    li {
+      flex: none;
+      scroll-snap-align: start;
+    }
+  }
 }
 
 // On small screens only the first chips show until "More countries"

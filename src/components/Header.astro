@@ -8,6 +8,36 @@ import { SkipLink } from 'accessible-astro-components'
   <Navigation />
 </header>
 
+<script>
+  // Phones: the header stays pinned. Scrolled down the page it shrinks to the logo and name (the menu is back at
+  // the top), and --pinned-header-height tells the search row under it where to stick.
+  const header = document.querySelector<HTMLElement>('body > header')
+  const phone = window.matchMedia('(max-width: 767.98px)')
+  const root = document.documentElement
+  const COMPACT_AFTER = 140
+  const FULL_BEFORE = 60
+
+  const update = () => {
+    if (!header) return
+    if (!phone.matches) root.removeAttribute('data-header-compact')
+    else if (window.scrollY > COMPACT_AFTER) root.setAttribute('data-header-compact', '')
+    else if (window.scrollY < FULL_BEFORE) root.removeAttribute('data-header-compact')
+    root.style.setProperty('--pinned-header-height', phone.matches ? `${header.offsetHeight}px` : '0px')
+  }
+
+  let frame = 0
+  window.addEventListener(
+    'scroll',
+    () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+    },
+    { passive: true },
+  )
+  phone.addEventListener('change', update)
+  update()
+</script>
+
 <style lang="scss" is:global>
   @use '../assets/scss/base/breakpoint' as *;
 
@@ -15,6 +45,24 @@ import { SkipLink } from 'accessible-astro-components'
   html[data-signed-in] [data-auth='signed-out'],
   html:not([data-signed-in]) [data-auth='signed-in'] {
     display: none;
+  }
+
+  // Phones: pinned, and compact (logo and name only) once the page is scrolled
+  @include breakpoint(m, 'max') {
+    body > header {
+      position: sticky;
+      z-index: 40;
+      inset-block-start: 0;
+    }
+
+    html[data-header-compact] #main-navigation {
+      padding-block: var(--space-3xs);
+
+      .wrapper,
+      .mobile-menu {
+        display: none;
+      }
+    }
   }
 
   header {

@@ -1,0 +1,233 @@
+// The event card of the Upcoming list and the blue "Happening now" and "Next up" cards, from
+// src/components/events/EventCard.tsx. The embed has its own small card (event-list.scss).
+@use '../assets/scss/base/breakpoint' as *;
+
+// From tablet up the upcoming cards sit side by side
+#upcoming-events .event-list {
+  @include breakpoint(m) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
+    align-items: start;
+    gap: var(--space-s);
+  }
+}
+
+.ev-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+  border: 1px solid var(--border-subtle-color);
+  border-radius: var(--radius-h);
+  background-color: var(--surface-color);
+  padding: var(--space-s) var(--space-m);
+  min-inline-size: 0;
+  // a shared link scrolls to its card; on a phone the pinned header and search row must not cover it
+  scroll-margin-block-start: calc(var(--pinned-header-height, 0px) + 4.5rem);
+}
+
+// countdown on the left, the pill on the right
+.ev-card__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+  min-block-size: 2rem;
+}
+
+.ev-card__countdown {
+  color: var(--text-muted-color);
+  line-height: 1.1;
+}
+
+.ev-card__number {
+  color: var(--pool-color);
+  font-weight: 700;
+  font-size: var(--font-size-5);
+  font-variant-numeric: tabular-nums;
+}
+
+// "2 / 5 days" on a running event: information, so smaller than the countdown
+.ev-card__progress {
+  color: var(--text-muted-color);
+  line-height: 1.1;
+}
+
+.ev-card__progress-number {
+  color: var(--text-color);
+  font-weight: 700;
+  font-size: var(--font-size-1);
+}
+
+.ev-card__name {
+  font-size: var(--font-size-2);
+  line-height: 1.25;
+}
+
+.ev-card__place {
+  color: var(--text-muted-color);
+}
+
+// the dates stay on one line and shrink a little on narrow screens
+.ev-card__dates {
+  color: var(--text-muted-color);
+  font-size: min(var(--font-size-0), 4vw);
+  white-space: nowrap;
+}
+
+.ev-card__details {
+  margin-block-start: var(--space-3xs);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+// "More details" on the left, Add to calendar and Share on the right; the 44px targets already leave space
+.ev-card__bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-xs);
+  margin-block: auto calc(var(--space-2xs) * -1);
+  padding-block-start: var(--space-3xs);
+}
+
+.ev-card__more {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--radius-s);
+  background: transparent;
+  padding: 0 2px;
+  min-block-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+  font-size: var(--font-size-0);
+  font-family: var(--font-body);
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--pool-hover-color);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--outline-color);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+
+  svg {
+    transition: transform 0.15s;
+  }
+
+  &[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+}
+
+.ev-card__actions {
+  column-gap: var(--space-s);
+  flex-wrap: nowrap;
+  margin-inline-start: auto;
+}
+
+// Phones: the two actions are icons only. The text stays for screen readers.
+@include breakpoint(m, 'max') {
+  .ev-card__actions {
+    column-gap: var(--space-2xs);
+    // the 44px targets leave space around the icons; line the last one up with the pill above
+    margin-inline-end: calc(var(--space-2xs) * -1);
+
+    .share-button {
+      justify-content: center;
+      min-inline-size: 44px;
+    }
+
+    .share-button [data-field='share-label'] {
+      position: absolute;
+      clip-path: inset(50%);
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    add-to-calendar-button::part(atcb-button) {
+      justify-content: center;
+      min-inline-size: 44px;
+    }
+
+    add-to-calendar-button::part(atcb-button-chevron) {
+      display: none;
+    }
+  }
+}
+
+// The blue cards: white text and controls, like the featured cards before
+.ev-card--featured {
+  border-color: var(--featured-border);
+  background-color: var(--featured-bg);
+  color: var(--featured-text);
+
+  .ev-card__countdown,
+  .ev-card__progress,
+  .ev-card__place,
+  .ev-card__dates {
+    color: var(--featured-muted);
+  }
+
+  .ev-card__number,
+  .ev-card__progress-number {
+    color: var(--featured-text);
+  }
+
+  a.event-link {
+    color: var(--featured-text);
+    text-decoration-color: var(--featured-text);
+
+    &:focus-visible {
+      background-color: #ffffff;
+      color: #0b4f94;
+    }
+  }
+
+  .ev-card__more,
+  .ev-card__more:hover,
+  .share-button,
+  .share-button:hover {
+    color: var(--featured-text);
+  }
+
+  add-to-calendar-button {
+    --btn-text: var(--featured-text);
+    --btn-hover-text: var(--featured-text);
+  }
+}
+
+// the details sit on the blue card: muted text, white outlines and links
+.event-details--featured {
+  .event-detail {
+    color: var(--featured-muted);
+  }
+
+  .event-tag {
+    border-color: var(--featured-muted);
+  }
+
+  .event-tag--body,
+  .event-tag--series {
+    border-color: #ffffff;
+    background-color: #ffffff;
+    color: #0b4f94;
+  }
+
+  a {
+    color: var(--featured-text);
+    text-decoration-color: var(--featured-text);
+  }
+}

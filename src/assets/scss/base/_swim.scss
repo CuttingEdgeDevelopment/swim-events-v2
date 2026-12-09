@@ -142,12 +142,6 @@ body > .add-to-calendar::part(atcb-list-item):focus-visible {
   box-shadow: 0 0 0 2px var(--focus-halo);
 }
 
-// White on the blue featured cards
-.featured-card add-to-calendar-button {
-  --btn-text: var(--featured-text);
-  --btn-hover-text: var(--featured-text);
-}
-
 // Lane-rope stripes, the only decoration: 6px above the header, 4px above the footer.
 // Pseudo-elements are never read out, and the stripes go in forced-colours mode.
 @mixin lane-rope($size) {
@@ -209,7 +203,7 @@ body > footer::before {
   }
 }
 
-.featured-card .flag {
+.ev-card--featured .flag {
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6);
 }
 

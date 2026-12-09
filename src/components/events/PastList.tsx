@@ -24,8 +24,10 @@ function PastRow({ event, today }: { event: ListEvent; today: CalendarDate }) {
             {code && <Flag code={code} />}
             <PlaceText event={event} />
           </span>{' '}
-          ·{' '}
-          <span class="past-row__dates">
+          <span class="event-card__sep" aria-hidden="true">
+            {'· '}
+          </span>
+          <span class="event-card__dates past-row__dates">
             <EventDates event={event} />
           </span>
         </p>

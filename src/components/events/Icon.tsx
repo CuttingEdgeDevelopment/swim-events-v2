@@ -17,6 +17,7 @@ const ICONS = {
     </>
   ),
   check: <path d="M20 6L9 17l-5-5" />,
+  chevron: <path d="m6 9l6 6l6-6" />,
   sliders: (
     <>
       <path d="M4 6h10m4 0h2M4 12h4m4 0h8M4 18h10m4 0h2" />

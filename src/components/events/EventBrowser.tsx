@@ -1,6 +1,7 @@
 import '../../styles/event-list.scss'
 import '../../styles/event-browser.scss'
 import '../../styles/featured.scss'
+import '../../styles/card.scss'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { isoDate, localToday, toLocalDate, type CalendarDate } from '../../lib/countdown'
 import { COUNTDOWN_TEXT } from '../../lib/countdown-text'
