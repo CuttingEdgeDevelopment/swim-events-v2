@@ -296,21 +296,29 @@ html[data-header-compact] .event-filters {
   list-style: none;
 }
 
-// Phones: the years sit in one row that scrolls sideways, instead of wrapping onto several lines
-@include breakpoint(m, 'max') {
-  .year-filter__chips {
-    flex-wrap: nowrap;
-    // room for the focus ring, which the scroll container would otherwise clip
-    margin: -4px calc(var(--space-m) * -1);
-    padding: 4px var(--space-m);
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    scrollbar-width: none;
+// The newest years as chips with a dropdown for the older ones and "All years" next to them
+.year-filter__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3xs);
+}
 
-    li {
-      flex: none;
-      scroll-snap-align: start;
-    }
+.year-filter__more {
+  border: 2px solid var(--border-strong-color);
+  border-radius: 999px;
+  background-color: var(--surface-color);
+  padding-inline: var(--space-s);
+  min-block-size: 44px;
+  color: var(--text-color);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--font-size--1);
+
+  &.is-selected {
+    border-color: var(--pool-color);
+    background-color: var(--badge-info-bg);
+    color: var(--pool-color);
   }
 }
 

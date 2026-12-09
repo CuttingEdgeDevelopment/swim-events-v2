@@ -236,11 +236,6 @@
   white-space: nowrap;
 }
 
-// the button's 44px target is taller than the text around it
-.past-row__actions {
-  margin-block: calc(var(--space-2xs) * -1);
-}
-
 .past-row__finished {
   color: var(--text-muted-color);
 
