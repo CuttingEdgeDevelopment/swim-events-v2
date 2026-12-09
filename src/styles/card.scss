@@ -46,16 +46,18 @@
   font-variant-numeric: tabular-nums;
 }
 
-// "2 / 5 days" on a running event: information, so smaller than the countdown
+// "2 / 5 days" on a running event: the day in the countdown's size, "/ 5 days" smaller beside it
 .ev-card__progress {
   color: var(--text-muted-color);
+  font-size: var(--font-size-1);
   line-height: 1.1;
 }
 
 .ev-card__progress-number {
   color: var(--text-color);
   font-weight: 700;
-  font-size: var(--font-size-1);
+  font-size: var(--font-size-5);
+  font-variant-numeric: tabular-nums;
 }
 
 .ev-card__name {
