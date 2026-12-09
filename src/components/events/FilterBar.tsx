@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
-import type { EventFilters, Period } from '../../lib/filters'
+import { addSearchTerm, type EventFilters, type Period } from '../../lib/filters'
 import { Flag } from './Flag'
 import { Icon } from './Icon'
 import { PERIOD_LABELS, VISIBLE_CHIPS, type ActiveFilter } from './model'
@@ -48,7 +48,7 @@ export function FilterBar({
   const hiddenSelected = countries.slice(VISIBLE_CHIPS).some(({ code }) => filters.countries.includes(code))
   const showAll = expanded || hiddenSelected
   // The search is not in the panel, so it is not counted on the button
-  const inSheet = active.filter((item) => item.key !== 'query').length
+  const inSheet = active.filter((item) => !item.key.startsWith('term-')).length
 
   useEffect(() => {
     const dialog = sheet.current
@@ -78,7 +78,11 @@ export function FilterBar({
         class="event-filters"
         role="search"
         aria-label="Filter events"
-        onSubmit={(e) => e.preventDefault()}
+        onSubmit={(e) => {
+          e.preventDefault()
+          // Enter turns the typed text into a chip (a country ticks its chip)
+          onChange(addSearchTerm(filters, filters.query))
+        }}
       >
         <div class="event-filters__field event-filters__field--search">
           <label htmlFor="filter-query">Search</label>
@@ -230,7 +234,7 @@ export function FilterBar({
               class="event-filters__clear"
               hidden={!filtered}
               onClick={() => {
-                onChange({ query: '', period: '', from: '', to: '', countries: [], series: '' })
+                onChange({ query: '', terms: [], period: '', from: '', to: '', countries: [], series: '' })
                 // focus stays in the panel; the search field is behind it
                 done.current?.focus()
               }}

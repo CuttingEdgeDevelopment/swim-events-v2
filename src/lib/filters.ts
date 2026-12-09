@@ -1,5 +1,5 @@
 import { isoDate, parseCalendarDate, type CalendarDate } from './countdown'
-import { countryCode } from './countries'
+import { COUNTRIES, countryCode } from './countries'
 import { parseLocation } from './locations'
 import type { SwimEvent } from './supabase'
 
@@ -16,7 +16,10 @@ export type Period = (typeof PERIODS)[number]
  * event matches when it's in any of them.
  */
 export type EventFilters = {
+  /** What is typed in the search field right now; Enter turns it into a term. */
   query: string
+  /** The search terms that were added with Enter, shown as chips. An event matches when it fits any of them. */
+  terms: string[]
   period: Period
   from: string
   to: string
@@ -25,10 +28,18 @@ export type EventFilters = {
   series: string
 }
 
-export const NO_FILTERS: EventFilters = { query: '', period: '', from: '', to: '', countries: [], series: '' }
+export const NO_FILTERS: EventFilters = {
+  query: '',
+  terms: [],
+  period: '',
+  from: '',
+  to: '',
+  countries: [],
+  series: '',
+}
 
-export function hasFilters({ query, period, countries, series }: EventFilters): boolean {
-  return query.trim() !== '' || period !== '' || countries.length > 0 || series !== ''
+export function hasFilters({ query, terms, period, countries, series }: EventFilters): boolean {
+  return query.trim() !== '' || terms.length > 0 || period !== '' || countries.length > 0 || series !== ''
 }
 
 /** Lower case without accents, so "zurich" finds "Zürich" and "munchen" finds "München". */
@@ -39,15 +50,47 @@ function normalize(text: string): string {
     .toLowerCase()
 }
 
-/** Every word of the search has to appear in the name, city or country. */
-function matchesQuery(event: SwimEvent, query: string): boolean {
-  const words = normalize(query).split(/\s+/).filter(Boolean)
-  if (words.length === 0) return true
+/** Every word of one search term has to appear in the name, city or country. */
+function matchesTerm(haystack: string, term: string): boolean {
+  return normalize(term)
+    .split(/\s+/)
+    .filter(Boolean)
+    .every((word) => haystack.includes(word))
+}
+
+/** The terms and what is being typed; an event matches when it fits any of them, and all if there are none. */
+function matchesQuery(event: SwimEvent, { query, terms }: EventFilters): boolean {
+  const all = [...terms, query].filter((term) => term.trim() !== '')
+  if (all.length === 0) return true
 
   const parsed = parseLocation(event)
   const place = parsed ? [parsed.city, parsed.code, parsed.country] : [event.city ?? event.location ?? '']
   const haystack = normalize([event.name, ...place].join(' '))
-  return words.every((word) => haystack.includes(word))
+  return all.some((term) => matchesTerm(haystack, term))
+}
+
+/** The IOC code when the text is exactly a country code or name ("fra", "France"), else null. */
+function countryFromText(text: string): string | null {
+  const code = countryCode(text)
+  if (code) return code
+  const wanted = normalize(text.trim())
+  return Object.entries(COUNTRIES).find(([, { name }]) => normalize(name) === wanted)?.[0] ?? null
+}
+
+/**
+ * Turns the text in the search field into a filter: a country becomes a country filter (its chip is ticked),
+ * anything else a search term. The field is emptied. A term or country that is on already is not added twice.
+ */
+export function addSearchTerm(filters: EventFilters, text: string): EventFilters {
+  const term = text.trim().replace(/\s+/g, ' ')
+  if (!term) return { ...filters, query: '' }
+  const code = countryFromText(term)
+  if (code) {
+    const countries = filters.countries.includes(code) ? filters.countries : [...filters.countries, code]
+    return { ...filters, query: '', countries }
+  }
+  const known = filters.terms.some((item) => normalize(item) === normalize(term))
+  return { ...filters, query: '', terms: known ? filters.terms : [...filters.terms, term] }
 }
 
 function addDays({ year, month, day }: CalendarDate, days: number): CalendarDate {
@@ -98,7 +141,7 @@ function matchesSeries(event: SwimEvent, series: string): boolean {
 
 export function matchesFilters(event: SwimEvent, filters: EventFilters, today: CalendarDate): boolean {
   return (
-    matchesQuery(event, filters.query) &&
+    matchesQuery(event, filters) &&
     matchesRange(event, periodRange(filters, today)) &&
     matchesCountry(event, filters.countries) &&
     matchesSeries(event, filters.series)
@@ -142,24 +185,33 @@ function toCountries(value: string | null): string[] {
   return [...new Set(codes.filter((code): code is string => code !== null))]
 }
 
-/** Filters from the page URL (`?q=basel&when=30d&country=SUI`), so a filtered list can be shared. */
+/** Filters from the page URL (`?q=basel&q=uster&when=30d&country=SUI`), so a filtered list can be shared. */
 export function filtersFromUrl(url: URL): EventFilters {
   const params = url.searchParams
+  const searched = params
+    .getAll('q')
+    .slice(0, 10)
+    .reduce((filters, text) => addSearchTerm(filters, text.slice(0, 80)), {
+      ...NO_FILTERS,
+      countries: toCountries(params.get('country')),
+    })
   return {
-    query: params.get('q') ?? '',
+    query: '',
+    terms: searched.terms,
     period: toPeriod(params.get('when')),
     from: params.get('from') ?? '',
     to: params.get('to') ?? '',
-    countries: toCountries(params.get('country')),
+    countries: searched.countries,
     series: (params.get('series') ?? '').trim().slice(0, 120),
   }
 }
 
-export function filtersToUrl(url: URL, { query, period, from, to, countries, series }: EventFilters): URL {
+export function filtersToUrl(url: URL, { query, terms, period, from, to, countries, series }: EventFilters): URL {
   const next = new URL(url)
   const set = (name: string, value: string) =>
     value ? next.searchParams.set(name, value) : next.searchParams.delete(name)
-  set('q', query.trim())
+  next.searchParams.delete('q')
+  for (const term of [...terms, query.trim()]) if (term) next.searchParams.append('q', term)
   set('when', period)
   set('from', period === 'custom' ? from : '')
   set('to', period === 'custom' ? to : '')

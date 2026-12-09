@@ -133,8 +133,12 @@ export type ActiveFilter = {
  */
 export function activeFilters(filters: EventFilters, today: CalendarDate): ActiveFilter[] {
   const active: ActiveFilter[] = []
-  if (filters.query.trim()) {
-    active.push({ key: 'query', label: `Search: ${filters.query.trim()}`, remove: (f) => ({ ...f, query: '' }) })
+  for (const term of filters.terms) {
+    active.push({
+      key: `term-${term}`,
+      label: term,
+      remove: (f) => ({ ...f, terms: f.terms.filter((item) => item !== term) }),
+    })
   }
   if (filters.period && filters.period !== 'custom') {
     active.push({

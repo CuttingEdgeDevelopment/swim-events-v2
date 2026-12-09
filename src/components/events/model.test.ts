@@ -105,10 +105,10 @@ describe('activeFilters', () => {
   })
   it('lists each filter that is on, a country per entry', () => {
     const list = activeFilters(
-      withFilters({ query: ' basel ', period: '3m', countries: ['SUI', 'FRA'], series: 'X' }),
+      withFilters({ terms: ['basel'], period: '3m', countries: ['SUI', 'FRA'], series: 'X' }),
       today,
     )
-    expect(list.map((item) => item.label)).toEqual(['Search: basel', 'Next 3 months', 'Switzerland', 'France', 'X'])
+    expect(list.map((item) => item.label)).toEqual(['basel', 'Next 3 months', 'Switzerland', 'France', 'X'])
     expect(list[2]?.countryCode).toBe('SUI')
   })
   it('words a custom period as its range', () => {
