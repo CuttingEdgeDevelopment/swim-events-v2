@@ -178,17 +178,22 @@
   min-block-size: 0;
 }
 
-// Search and time period above the tabs; they stack on small screens
+// Search and the Filters button above the tabs. They stay pinned under the header while the list scrolls,
+// on every screen size.
 .event-filters {
   display: flex;
-  flex-wrap: wrap;
+  position: sticky;
   align-items: end;
   gap: var(--space-s);
+  z-index: 30;
+  margin-block-end: var(--space-s);
+  inset-block-start: var(--pinned-header-height, 0);
+  background-color: var(--page-color);
+  padding-block: var(--space-2xs);
+}
 
-  // the line under the filters (the summary) is not there on a phone
-  @include breakpoint(m, 'max') {
-    margin-block-end: var(--space-s);
-  }
+html[data-header-compact] .event-filters {
+  box-shadow: 0 1px 0 var(--border-subtle-color);
 }
 
 .event-filters__field {
@@ -197,10 +202,6 @@
   flex-direction: column;
   gap: var(--space-4xs);
   min-inline-size: min(100%, 12rem);
-
-  @include breakpoint(m) {
-    flex-grow: 0;
-  }
 
   label {
     font-weight: 700;
@@ -225,8 +226,24 @@
 }
 
 .event-filters__field--search {
+  flex: 1 1 0;
+  min-inline-size: 0;
+
   @include breakpoint(m) {
-    flex-basis: 20rem;
+    flex: 0 1 36rem;
+  }
+
+  // the placeholder names the field; the label stays for screen readers
+  label {
+    position: absolute;
+    clip-path: inset(50%);
+    margin: -1px;
+    border: 0;
+    padding: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
   }
 }
 
@@ -277,6 +294,32 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+// The newest years as chips with a dropdown for the older ones and "All years" next to them
+.year-filter__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3xs);
+}
+
+.year-filter__more {
+  border: 2px solid var(--border-strong-color);
+  border-radius: 999px;
+  background-color: var(--surface-color);
+  padding-inline: var(--space-s);
+  min-block-size: 44px;
+  color: var(--text-color);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--font-size--1);
+
+  &.is-selected {
+    border-color: var(--pool-color);
+    background-color: var(--badge-info-bg);
+    color: var(--pool-color);
+  }
 }
 
 // On small screens only the first chips show until "More countries"
@@ -350,18 +393,7 @@
   }
 }
 
-.event-filters__summary {
-  margin-block: var(--space-xs) var(--space-m);
-  min-block-size: 1.5em;
-  color: var(--text-muted-color);
-
-  @include breakpoint(m, 'max') {
-    display: none;
-  }
-}
-
-// Phones: the search stays on the page and the other filters sit in a bottom sheet ("Filters" button).
-// From tablet up the sheet's wrappers vanish (display: contents) and the fields are one row as before.
+// The other filters sit in a panel behind the "Filters" button: a bottom sheet on a phone, a centred card from tablet up.
 .filters-open {
   display: inline-flex;
   flex: none;
@@ -380,10 +412,6 @@
   &:hover {
     background-color: var(--badge-info-bg);
   }
-
-  @include breakpoint(m) {
-    display: none;
-  }
 }
 
 .filters-open__count {
@@ -397,61 +425,27 @@
   font-size: 0.8rem;
 }
 
-// the search field and the button share a row on a phone
-@include breakpoint(m, 'max') {
-  .event-filters__field--search {
-    flex: 1 1 0;
-    min-inline-size: 0;
+// The panel: a modal dialog, a bottom sheet on a phone and a centred card from tablet up
+.filters-sheet {
+  position: fixed;
+  margin: 0;
+  border: 0;
+  background-color: var(--surface-color);
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--text-color);
 
-    // the placeholder names the field on a phone; the label stays for screen readers
-    label {
-      position: absolute;
-      clip-path: inset(50%);
-      margin: -1px;
-      border: 0;
-      padding: 0;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      white-space: nowrap;
-    }
+  &::backdrop {
+    background-color: rgb(5 15 30 / 55%);
   }
-}
 
-.filters-sheet,
-.filters-sheet__body {
-  @include breakpoint(m) {
-    display: contents;
-  }
-}
-
-.filters-sheet__title,
-.filters-sheet__done,
-.filters-sheet__status {
-  @include breakpoint(m) {
-    display: none;
-  }
-}
-
-@include breakpoint(m, 'max') {
-  .filters-sheet {
-    position: fixed;
-    margin: 0;
+  @include breakpoint(m, 'max') {
     inset: auto 0 0;
-    border: 0;
     border-radius: 1.25rem 1.25rem 0 0;
-    background-color: var(--surface-color);
-    padding: 0;
     inline-size: 100%;
     max-inline-size: none;
     max-block-size: 85dvh;
-    overflow: auto;
-    overscroll-behavior: contain;
-    color: var(--text-color);
-
-    &::backdrop {
-      background-color: rgb(5 15 30 / 55%);
-    }
 
     // a grab bar, as a hint that the sheet comes up from the bottom
     &::before {
@@ -465,66 +459,86 @@
     }
   }
 
-  .filters-sheet__body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: var(--space-s);
-    padding: var(--space-s) var(--space-m) var(--space-m);
+  @include breakpoint(m) {
+    margin: auto;
+    inset: 0;
+    box-shadow: 0 1.5rem 3rem rgb(5 15 30 / 35%);
+    border-radius: var(--radius-h);
+    inline-size: min(34rem, calc(100% - 2rem));
+    max-block-size: min(40rem, 90dvh);
+  }
+}
 
-    > * {
-      grid-column: 1 / -1;
-    }
+.filters-sheet__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-s);
+  padding: var(--space-s) var(--space-m) var(--space-m);
 
-    .filters-sheet__title {
-      grid-area: 1 / 1;
-      margin: 0;
-      font-size: var(--font-size-2);
-    }
+  @include breakpoint(m) {
+    padding-block-start: var(--space-m);
+  }
 
-    .event-filters__clear {
-      grid-area: 1 / 2;
-    }
+  > * {
+    grid-column: 1 / -1;
+  }
 
-    .event-filters__field {
-      min-inline-size: 0;
+  .filters-sheet__title {
+    grid-area: 1 / 1;
+    margin: 0;
+    font-size: var(--font-size-2);
+  }
+
+  .event-filters__clear {
+    grid-area: 1 / 2;
+  }
+
+  .event-filters__field {
+    min-inline-size: 0;
+  }
+}
+
+.filters-sheet__done {
+  cursor: pointer;
+  border: 0;
+  border-radius: 999px;
+  background-color: var(--pool-color);
+  min-block-size: 48px;
+  color: var(--on-pool-color);
+  font-weight: 700;
+  font-size: var(--font-size-0);
+}
+
+// the panel appears with a short move; none when the visitor asked for less
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.reduce-motion) .filters-sheet[open] {
+    transition:
+      translate 0.25s ease-out,
+      opacity 0.2s ease-out,
+      display 0.25s allow-discrete,
+      overlay 0.25s allow-discrete;
+
+    @starting-style {
+      translate: 0 2rem;
+      opacity: 0;
     }
   }
 
-  .filters-sheet__done {
-    cursor: pointer;
-    border: 0;
-    border-radius: 999px;
-    background-color: var(--pool-color);
-    min-block-size: 48px;
-    color: var(--on-pool-color);
-    font-weight: 700;
-    font-size: var(--font-size-0);
-  }
-
-  // the sheet comes up from the bottom; no motion when the visitor asked for less
-  @media (prefers-reduced-motion: no-preference) {
+  @include breakpoint(m, 'max') {
     html:not(.reduce-motion) .filters-sheet[open] {
-      transition:
-        translate 0.25s ease-out,
-        display 0.25s allow-discrete,
-        overlay 0.25s allow-discrete;
-
       @starting-style {
         translate: 0 100%;
+        opacity: 1;
       }
     }
   }
 }
 
-// The filters that are on, as chips that take them off, and the count they leave (phones only)
+// The filters that are on, as chips that take them off, and the count they leave
 .filters-active {
   margin-block-end: var(--space-xs);
 
   &[hidden] {
-    display: none;
-  }
-
-  @include breakpoint(m) {
     display: none;
   }
 }

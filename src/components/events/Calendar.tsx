@@ -20,8 +20,16 @@ export function AddToCalendar({ event }: { event: ListEvent }) {
   const element = useRef<HTMLElement>(null)
 
   useEffect(() => {
-    element.current?.setAttribute('light-mode', lightMode())
+    const button = element.current
+    button?.setAttribute('light-mode', lightMode())
     calendarScript ??= import('add-to-calendar-button')
+
+    // Phones show only the calendar icon, tablets and up the icon and "Add to calendar"
+    const phone = window.matchMedia('(max-width: 767.98px)')
+    const sync = () => button?.toggleAttribute('hide-text-label-button', phone.matches)
+    sync()
+    phone.addEventListener('change', sync)
+    return () => phone.removeEventListener('change', sync)
   }, [])
 
   return (

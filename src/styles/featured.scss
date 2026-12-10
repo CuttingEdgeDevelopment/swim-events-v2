@@ -1,4 +1,4 @@
-// The blue cards above the event lists ("Happening now", "Next up"), from src/components/events/Featured.tsx.
+// The section above the event lists ("Happening now", "Next up"), from src/components/events/Featured.tsx; the blue cards are styled in card.scss.
 @use '../assets/scss/base/breakpoint' as *;
 
 .featured {
@@ -22,152 +22,12 @@
   list-style: none;
 
   @include breakpoint(m) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  &.is-next {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
+    align-items: start;
   }
 }
 
-.featured-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-s);
-  border: 1px solid var(--featured-border);
-  border-radius: var(--radius-h);
-  background-color: var(--featured-bg);
-  padding: var(--space-m);
-  color: var(--featured-text);
-
-  a.event-link {
-    color: var(--featured-text);
-    text-decoration-color: var(--featured-text);
-
-    &:focus-visible {
-      background-color: #ffffff;
-      color: #0b4f94;
-    }
-  }
-}
-
-.featured-card__top {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-s);
-
-  .badge {
-    font-size: var(--font-size-0);
-  }
-}
-
-.featured-card__progress {
-  color: var(--featured-muted);
-  font-size: var(--font-size-1);
-  line-height: 1;
-
-  &[hidden] {
-    display: none;
-  }
-}
-
-.featured-card__number {
-  color: var(--featured-text);
-  font-weight: 700;
-  font-size: var(--font-size-6);
-  font-variant-numeric: tabular-nums;
-}
-
-.featured-card__name {
-  font-size: var(--font-size-2);
-  line-height: 1.2;
-}
-
-.featured-card__meta {
-  color: var(--featured-muted);
-}
-
-// the details sit on the blue card: muted text, white outlines and links
-.event-details--featured {
-  .event-detail {
-    color: var(--featured-muted);
-  }
-
-  .event-tag {
-    border-color: var(--featured-muted);
-  }
-
-  .event-tag--body,
-  .event-tag--series {
-    border-color: #ffffff;
-    background-color: #ffffff;
-    color: #0b4f94;
-  }
-
-  a {
-    color: var(--featured-text);
-    text-decoration-color: var(--featured-text);
-  }
-}
-
-// pushed to the bottom so buttons line up when two cards share a row
-.featured-card__calendar {
-  margin-block-start: auto;
-}
-
-.featured-card--next {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-
-  // the button under the name and dates, the countdown on the right
-  @include breakpoint(m) {
-    grid-template-rows: auto auto;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    gap: var(--space-s) var(--space-l);
-    padding: var(--space-l) var(--space-xl);
-
-    .featured-card__countdown {
-      grid-row: 1 / span 2;
-      grid-column: 2;
-    }
-  }
-
-  .featured-card__name {
-    font-size: var(--font-size-3);
-  }
-
-  .featured-card__meta {
-    font-size: var(--font-size-1);
-  }
-}
-
-.featured-card__countdown {
-  line-height: 1;
-
-  @include breakpoint(m) {
-    text-align: end;
-  }
-
-  .featured-card__number {
-    font-size: var(--font-size-7);
-
-    @include breakpoint(m) {
-      display: block;
-      font-size: var(--font-size-8);
-    }
-  }
-}
-
-.featured-card__unit {
-  color: var(--featured-muted);
-  font-size: var(--font-size-1);
-}
-
-// Phones: a compact card, so the first event is in view without scrolling. The details line (course, venue, host,
-// tags) is left out here; it is on desktop and in the event's own link.
+// Phones: a tighter section, so the first event is in view without scrolling
 @include breakpoint(m, 'max') {
   .featured {
     margin-block-end: var(--space-m);
@@ -178,16 +38,7 @@
     font-size: var(--font-size-1);
   }
 
-  .featured-card {
-    gap: var(--space-2xs);
-    padding: var(--space-xs) var(--space-s);
-
-    .event-details {
-      display: none;
-    }
-  }
-
-  .featured-card .featured-card__number {
-    font-size: var(--font-size-5);
+  .featured__list {
+    gap: var(--space-xs);
   }
 }

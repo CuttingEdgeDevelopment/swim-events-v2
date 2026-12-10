@@ -7,7 +7,6 @@ import { EventName } from './EventName'
 import { Flag } from './Flag'
 import { PlaceText } from './Place'
 import { startYear } from './model'
-import { ShareButton } from './ShareButton'
 import type { ListEvent } from './types'
 
 function PastRow({ event, today }: { event: ListEvent; today: CalendarDate }) {
@@ -24,16 +23,15 @@ function PastRow({ event, today }: { event: ListEvent; today: CalendarDate }) {
             {code && <Flag code={code} />}
             <PlaceText event={event} />
           </span>{' '}
-          ·{' '}
-          <span class="past-row__dates">
+          <span class="event-card__sep" aria-hidden="true">
+            {'· '}
+          </span>
+          <span class="event-card__dates past-row__dates">
             <EventDates event={event} />
           </span>
         </p>
       </div>
       <p class="past-row__finished">{timing.kind === 'past' ? finishedText(timing.daysAgo) : ''}</p>
-      <div class="event-actions past-row__actions">
-        <ShareButton event={event} today={today} />
-      </div>
     </li>
   )
 }

@@ -159,14 +159,11 @@ const siteJsonLd = jsonLd(siteData((themeConfig.socials ?? []).map((social) => s
     <style lang="scss" is:global>
       @use 'scss/base/mixins' as *;
 
-      // sticky footer on low content pages
-      html,
-      body {
-        height: 100%;
-      }
-
+      // sticky footer on low content pages (min-height, not height, so the pinned header and search row can stay
+      // pinned for the whole page)
       body {
         display: flex;
+        min-block-size: 100dvh;
         flex-direction: column;
         overflow-x: clip;
 

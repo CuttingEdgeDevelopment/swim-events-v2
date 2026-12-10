@@ -3,6 +3,7 @@ import events from '../../tests/fixtures/events.json'
 import { parseCalendarDate } from './countdown'
 import {
   NO_FILTERS,
+  addSearchTerm,
   eventCountries,
   eventSeries,
   eventYears,
@@ -78,9 +79,7 @@ describe('matchesFilters', () => {
   it('filters by period, counting events that are already running', () => {
     expect(names(withFilters({ period: '7d' }))).toEqual([])
     expect(names(withFilters({ period: '30d' }))).toEqual(['Swiss Open', 'World Cup Stop 1'])
-    expect(names(withFilters({ period: 'custom', from: '2026-11-21', to: '2026-11-21' }))).toEqual([
-      'World Cup Stop 0',
-    ])
+    expect(names(withFilters({ period: 'custom', from: '2026-11-21', to: '2026-11-21' }))).toEqual(['World Cup Stop 0'])
   })
   it('filters by country, any of several', () => {
     expect(names(withFilters({ countries: ['FRA', 'GER'] })).sort()).toEqual(['Paris Masters', 'World Cup Stop 0'])
@@ -111,11 +110,62 @@ describe('eventSeries / eventCountries / eventYears', () => {
   })
 })
 
+describe('addSearchTerm', () => {
+  it('adds a term and empties the field', () => {
+    expect(addSearchTerm(withFilters({ query: ' Uster ' }), ' Uster ')).toMatchObject({ query: '', terms: ['Uster'] })
+  })
+  it('does not add the same term twice, ignoring case and accents', () => {
+    const once = addSearchTerm(NO_FILTERS, 'Zürich')
+    expect(addSearchTerm(once, 'zurich').terms).toEqual(['Zürich'])
+  })
+  it('ticks a country by code or name, in any case', () => {
+    expect(addSearchTerm(NO_FILTERS, 'fra').countries).toEqual(['FRA'])
+    expect(addSearchTerm(NO_FILTERS, 'FRANCE').countries).toEqual(['FRA'])
+    expect(addSearchTerm(withFilters({ countries: ['FRA'] }), 'France').countries).toEqual(['FRA'])
+  })
+  it('keeps a part of a name as a term', () => {
+    expect(addSearchTerm(NO_FILTERS, 'Fran')).toMatchObject({ terms: ['Fran'], countries: [] })
+  })
+  it('ignores blank text', () => {
+    expect(addSearchTerm(NO_FILTERS, '   ')).toEqual(NO_FILTERS)
+  })
+})
+
+describe('terms in the search', () => {
+  it('matches an event that fits any term', () => {
+    expect(names(withFilters({ terms: ['zurich', 'budapest'] }))).toEqual(
+      ['World Cup Stop 1', 'Winter Training Camp'].sort(
+        (a, b) =>
+          names(withFilters({ terms: ['zurich', 'budapest'] })).indexOf(a) -
+          names(withFilters({ terms: ['zurich', 'budapest'] })).indexOf(b),
+      ),
+    )
+  })
+})
+
 describe('filters in the URL', () => {
   const base = new URL('https://swim-events.com/')
   it('round-trips', () => {
-    const filters = withFilters({ query: 'basel', period: 'custom', from: '2026-12-01', to: '2026-12-31', countries: ['SUI', 'FRA'], series: 'World Cup 2026' })
+    const filters = withFilters({
+      terms: ['basel', 'uster'],
+      period: 'custom',
+      from: '2026-12-01',
+      to: '2026-12-31',
+      countries: ['SUI', 'FRA'],
+      series: 'World Cup 2026',
+    })
     expect(filtersFromUrl(filtersToUrl(base, filters))).toEqual(filters)
+  })
+  it('writes each term as its own q and takes an old ?q= as one term', () => {
+    const url = filtersToUrl(base, withFilters({ terms: ['Uster', 'Basel'], query: 'zu' }))
+    expect(url.search).toBe('?q=Uster&q=Basel&q=zu')
+    expect(filtersFromUrl(new URL('https://swim-events.com/?q=Uster')).terms).toEqual(['Uster'])
+  })
+  it('turns a country in q into a country filter', () => {
+    expect(filtersFromUrl(new URL('https://swim-events.com/?q=france&q=Uster'))).toMatchObject({
+      terms: ['Uster'],
+      countries: ['FRA'],
+    })
   })
   it('drops from and to unless the period is custom', () => {
     const url = filtersToUrl(base, withFilters({ period: '7d', from: '2026-12-01', to: '2026-12-31' }))

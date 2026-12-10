@@ -54,12 +54,6 @@
   }
 }
 
-// the button's 44px target already leaves space above it
-.event-card__calendar {
-  grid-area: calendar;
-  margin-block-start: calc(var(--space-2xs) * -1);
-}
-
 .event-card__info {
   grid-area: info;
   min-inline-size: 0;
@@ -240,11 +234,6 @@
 // keep "24–26 Jul 2026" together when the line wraps
 .past-row__dates {
   white-space: nowrap;
-}
-
-// the button's 44px target is taller than the text around it
-.past-row__actions {
-  margin-block: calc(var(--space-2xs) * -1);
 }
 
 .past-row__finished {

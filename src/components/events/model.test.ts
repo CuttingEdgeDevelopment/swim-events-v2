@@ -6,7 +6,6 @@ import {
   activeFilters,
   countryChips,
   deriveLists,
-  filterSummary,
   pastPageSize,
   revealView,
   seriesNames,
@@ -100,27 +99,16 @@ describe('yearChips', () => {
   })
 })
 
-describe('filterSummary', () => {
-  it('is empty without filters', () => {
-    expect(filterSummary(8, 8, NO_FILTERS, today)).toBe('')
-  })
-  it('names the period, countries and series', () => {
-    expect(filterSummary(2, 8, withFilters({ period: '30d', countries: ['SUI'], series: 'X' }), today)).toBe(
-      'Showing 2 of 8 events · 5 Dec 2026 – 3 Jan 2027 · Switzerland · X',
-    )
-  })
-})
-
 describe('activeFilters', () => {
   it('is empty without filters', () => {
     expect(activeFilters(NO_FILTERS, today)).toEqual([])
   })
   it('lists each filter that is on, a country per entry', () => {
     const list = activeFilters(
-      withFilters({ query: ' basel ', period: '3m', countries: ['SUI', 'FRA'], series: 'X' }),
+      withFilters({ terms: ['basel'], period: '3m', countries: ['SUI', 'FRA'], series: 'X' }),
       today,
     )
-    expect(list.map((item) => item.label)).toEqual(['Search: basel', 'Next 3 months', 'Switzerland', 'France', 'X'])
+    expect(list.map((item) => item.label)).toEqual(['basel', 'Next 3 months', 'Switzerland', 'France', 'X'])
     expect(list[2]?.countryCode).toBe('SUI')
   })
   it('words a custom period as its range', () => {

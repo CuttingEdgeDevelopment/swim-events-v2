@@ -7,7 +7,6 @@ import {
   eventCountries,
   eventSeries,
   eventYears,
-  hasFilters,
   matchesFilters,
   NO_FILTERS,
   periodRange,
@@ -115,22 +114,6 @@ export function yearChips(past: ListEvent[], pastYear: string) {
   return { years, selected: pastYear || years[0]?.year || 'all' }
 }
 
-/** "Showing 6 of 95 events · 20 Oct – 19 Jan 2027 · Switzerland", empty while no filter is set. */
-export function filterSummary(shownCount: number, total: number, filters: EventFilters, today: CalendarDate): string {
-  if (!hasFilters(filters)) return ''
-  const { from, to } = periodRange(filters, today)
-  const period =
-    from && to
-      ? ` · ${rangeText(from, to)}`
-      : from
-        ? ` · from ${rangeText(from, from)}`
-        : to
-          ? ` · until ${rangeText(to, to)}`
-          : ''
-  const countries = filters.countries.map((code) => COUNTRIES[code]?.name ?? code).join(', ')
-  return `Showing ${shownCount} of ${total} events${period}${countries ? ` · ${countries}` : ''}${filters.series ? ` · ${filters.series}` : ''}`
-}
-
 /** The wording of the time periods: in the "When" select and on the filter chips. */
 export const PERIOD_LABELS = { '7d': 'Next 7 days', '30d': 'Next 30 days', '3m': 'Next 3 months' } as const
 
@@ -150,8 +133,12 @@ export type ActiveFilter = {
  */
 export function activeFilters(filters: EventFilters, today: CalendarDate): ActiveFilter[] {
   const active: ActiveFilter[] = []
-  if (filters.query.trim()) {
-    active.push({ key: 'query', label: `Search: ${filters.query.trim()}`, remove: (f) => ({ ...f, query: '' }) })
+  for (const term of filters.terms) {
+    active.push({
+      key: `term-${term}`,
+      label: term,
+      remove: (f) => ({ ...f, terms: f.terms.filter((item) => item !== term) }),
+    })
   }
   if (filters.period && filters.period !== 'custom') {
     active.push({
