@@ -13,6 +13,10 @@
   list-style: none;
 }
 
+.event-group__count {
+  font-weight: 400;
+}
+
 .event-group__heading {
   margin-block-end: var(--space-2xs);
   color: var(--text-muted-color);

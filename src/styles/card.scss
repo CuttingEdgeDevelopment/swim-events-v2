@@ -2,13 +2,128 @@
 // src/components/events/EventCard.tsx. The embed has its own small card (event-list.scss).
 @use '../assets/scss/base/breakpoint' as *;
 
-// From tablet up the upcoming cards sit side by side
-#upcoming-events .event-list {
+// Rows of cards: the months of the Upcoming list and the blue "Happening now" / "Next up" cards. Every card
+// has the same width, so a month with one card leaves room beside it. The row scrolls sideways, with a peek of
+// the next card on a phone and arrows from tablet up; "Show all" opens it as a grid.
+.card-row__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-s);
+  margin-block-end: var(--space-2xs);
+  min-block-size: 44px;
+
+  > h2,
+  > h3 {
+    margin: 0;
+  }
+}
+
+.card-row__arrows {
+  display: none;
+  gap: var(--space-2xs);
+
   @include breakpoint(m) {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
-    align-items: start;
-    gap: var(--space-s);
+    display: flex;
+  }
+
+  button {
+    cursor: pointer;
+    border: 1px solid var(--border-strong-color);
+    border-radius: 50%;
+    background-color: var(--surface-color);
+    inline-size: 44px;
+    block-size: 44px;
+    color: var(--text-color);
+    font-size: 1.4rem;
+    line-height: 1;
+
+    &:hover:not(:disabled) {
+      background-color: var(--badge-info-bg);
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+  }
+}
+
+.card-row__less {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding-inline: var(--space-2xs);
+  min-block-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+
+  &:hover {
+    color: var(--pool-hover-color);
+  }
+}
+
+.card-row__list {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: var(--space-s);
+  // room for the focus ring and the outline of a shared card, which the scroll container would clip
+  margin: -4px calc(var(--space-2xs) * -1);
+  padding: 4px var(--space-2xs);
+  inline-size: auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  > li {
+    flex: 0 0 min(82%, 28rem);
+    min-inline-size: 0;
+    scroll-margin-inline: var(--space-2xs);
+  }
+}
+
+.card-row__end {
+  display: grid;
+  flex: 0 0 min(60%, 14rem);
+  place-items: center;
+  align-self: stretch;
+  border: 2px dashed var(--border-strong-color);
+  border-radius: var(--radius-h);
+  background-color: var(--surface-color);
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: var(--space-s);
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 44px;
+    color: var(--pool-color);
+    font-weight: 700;
+    font-size: var(--font-size-0);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+
+    &:hover {
+      color: var(--pool-hover-color);
+    }
+  }
+}
+
+// opened with "Show all": the cards as a grid
+.card-row.is-open .card-row__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 28rem), 1fr));
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+
+  > li {
+    flex: none;
   }
 }
 

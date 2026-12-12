@@ -44,14 +44,21 @@ export function deriveLists(events: ListEvent[], filters: EventFilters, today: C
 }
 
 /**
- * The blue cards above the lists: every running event under "Happening now", else the nearest upcoming
- * event under "Next up", else none. `upcoming` is what stays in the Upcoming list, so no event is shown twice.
+ * The blue cards above the lists: every running event under "Happening now", else the upcoming events that
+ * start on the nearest day under "Next up", else none. `upcoming` is what stays in the Upcoming list, so no event is shown twice.
  */
 export function splitFeatured(lists: Pick<Lists, 'live' | 'upcoming'>) {
   if (lists.live.length > 0) return { kind: 'live' as const, featured: lists.live, upcoming: lists.upcoming }
-  const [next, ...rest] = lists.upcoming
+  const [next] = lists.upcoming
   if (!next) return { kind: null, featured: [] as ListEvent[], upcoming: lists.upcoming }
-  return { kind: 'next' as const, featured: [next], upcoming: rest }
+  // every event that starts on the same day as the nearest one, not the days after it
+  const day = next.dateStart.slice(0, 10)
+  const sameDay = (event: ListEvent) => event.dateStart.slice(0, 10) === day
+  return {
+    kind: 'next' as const,
+    featured: lists.upcoming.filter(sameDay),
+    upcoming: lists.upcoming.filter((event) => !sameDay(event)),
+  }
 }
 
 /**
@@ -66,8 +73,11 @@ export function shownAbove(
 ): { text: string; action: string } | null {
   if (!filtered || upcomingCount > 0 || kind === null || featured.length === 0) return null
   const [first] = featured
-  if (kind === 'next')
-    return { text: `The only upcoming match is shown above as Next up: ${first.name}.`, action: 'Show it' }
+  if (kind === 'next') {
+    return featured.length === 1
+      ? { text: `The only upcoming match is shown above as Next up: ${first.name}.`, action: 'Show it' }
+      : { text: `The ${featured.length} upcoming matches are shown above as Next up.`, action: 'Show them' }
+  }
   if (featured.length === 1) {
     return { text: `The only match is happening now and shown above: ${first.name}.`, action: 'Show it' }
   }
