@@ -89,6 +89,15 @@
   }
 }
 
+// while a card is open it grows alone: the others keep the height the row had (--row-height, set in CardRow.tsx)
+.card-row__list:has(.ev-card--open) {
+  align-items: flex-start;
+
+  > li {
+    min-block-size: var(--row-height);
+  }
+}
+
 .card-row__end {
   display: grid;
   flex: 0 0 min(60%, 14rem);

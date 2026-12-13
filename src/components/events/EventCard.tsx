@@ -73,7 +73,12 @@ export function EventCard({ event, today, mode = 'list' }: { event: ListEvent; t
   const expandable = hasDetails(event)
   const Heading = mode === 'list' ? 'h4' : 'h3'
   const detailsId = `event-details-${event.id}`
-  const classes = ['ev-card', mode !== 'list' && 'ev-card--featured', mode === 'live' && 'ev-card--live']
+  const classes = [
+    'ev-card',
+    mode !== 'list' && 'ev-card--featured',
+    mode === 'live' && 'ev-card--live',
+    open && 'ev-card--open',
+  ]
 
   return (
     <li

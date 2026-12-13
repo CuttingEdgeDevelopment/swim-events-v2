@@ -37,6 +37,11 @@ export function CardRow({ heading, label, endText, open, onOpen, onClose, listCl
     const element = list.current
     if (!element || open) return
     const measure = () => {
+      // the height of the row while all cards are closed; a card that opens grows alone and the others keep it
+      if (!element.querySelector('.ev-card--open')) {
+        const heights = Array.from(element.children, (child) => child.getBoundingClientRect().height)
+        element.style.setProperty('--row-height', `${Math.max(0, ...heights)}px`)
+      }
       setOverflow(element.scrollWidth > element.clientWidth + 1)
       setAtStart(element.scrollLeft <= 1)
       setAtEnd(element.scrollLeft + element.clientWidth >= element.scrollWidth - 1)
