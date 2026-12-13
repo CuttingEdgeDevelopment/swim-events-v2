@@ -68,7 +68,8 @@
 .card-row__list {
   display: flex;
   flex-direction: row;
-  align-items: flex-start;
+  // every card is as tall as the tallest one of its row; the buttons stay at the bottom of each card
+  align-items: stretch;
   gap: var(--space-s);
   // room for the focus ring and the outline of a shared card, which the scroll container would clip
   margin: -4px calc(var(--space-2xs) * -1);
