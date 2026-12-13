@@ -96,6 +96,10 @@
   > li {
     min-block-size: var(--row-height);
   }
+
+  > .card-row__end {
+    align-self: flex-start;
+  }
 }
 
 .card-row__end {
