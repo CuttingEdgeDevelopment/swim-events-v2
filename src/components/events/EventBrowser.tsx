@@ -19,6 +19,7 @@ import { fetchEvents } from '../../lib/supabase'
 import { initClickTracking } from '../../lib/analytics'
 import { initShare } from '../../scripts/share'
 import { Featured } from './Featured'
+import { FeaturedStripe } from './FeaturedStripe'
 import { ShareOrigin } from './ShareButton'
 import { FilterBar } from './FilterBar'
 import { PastList } from './PastList'
@@ -293,6 +294,7 @@ export function EventBrowser(props: Props) {
         <p class="submit-hint">
           Organising a competition that&apos;s missing? <a href="/submit">Submit it</a>
         </p>
+        <FeaturedStripe kind={featuredKind} events={featured} />
         <FilterBar
           filters={filters}
           onChange={changeFilters}

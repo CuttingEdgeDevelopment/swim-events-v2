@@ -187,7 +187,8 @@
   gap: var(--space-s);
   z-index: 30;
   margin-block-end: var(--space-s);
-  inset-block-start: var(--pinned-header-height, 0);
+  // under the header, and under the stripe of running and next events while that shows
+  inset-block-start: calc(var(--pinned-header-height, 0px) + var(--pinned-stripe-height, 0px));
   background-color: var(--page-color);
   padding-block: var(--space-2xs);
 }
