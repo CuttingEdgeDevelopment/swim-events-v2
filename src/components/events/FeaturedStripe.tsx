@@ -28,7 +28,10 @@ export function FeaturedStripe({ kind, events }: Props) {
     const update = () => {
       frame = 0
       const element = anchor.current
-      if (!element || !active) return setShown(false)
+      if (!element || !active) {
+        setShown(false)
+        return
+      }
       const pinned = element.getBoundingClientRect().top <= (header?.offsetHeight ?? 0) + 1
       setShown(pinned)
     }
@@ -49,7 +52,10 @@ export function FeaturedStripe({ kind, events }: Props) {
   // tells the search row how far down to pin
   useEffect(() => {
     const root = document.documentElement
-    if (!shown || !bar.current) return root.style.removeProperty('--pinned-stripe-height')
+    if (!shown || !bar.current) {
+      root.style.removeProperty('--pinned-stripe-height')
+      return
+    }
     const element = bar.current
     const measure = () => root.style.setProperty('--pinned-stripe-height', `${element.offsetHeight}px`)
     measure()
