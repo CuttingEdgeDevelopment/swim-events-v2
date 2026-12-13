@@ -159,11 +159,6 @@ const siteJsonLd = jsonLd(siteData((themeConfig.socials ?? []).map((social) => s
     <style lang="scss" is:global>
       @use 'scss/base/mixins' as *;
 
-      // iOS Safari lets the page pan sideways when something sticks out of the body, so clip on the root too
-      html {
-        overflow-x: clip;
-      }
-
       // sticky footer on low content pages (min-height, not height, so the pinned header and search row can stay
       // pinned for the whole page)
       body {
