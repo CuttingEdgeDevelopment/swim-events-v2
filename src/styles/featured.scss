@@ -10,21 +10,11 @@
 }
 
 .featured__heading {
-  margin-block-end: var(--space-s);
   font-size: var(--font-size-2);
 }
 
-.featured__list {
-  display: grid;
-  gap: var(--space-m);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  @include breakpoint(m) {
-    grid-template-columns: repeat(auto-fill, minmax(28rem, 1fr));
-    align-items: start;
-  }
+.featured__count {
+  font-weight: 400;
 }
 
 // Phones: a tighter section, so the first event is in view without scrolling
@@ -34,11 +24,6 @@
   }
 
   .featured__heading {
-    margin-block-end: var(--space-2xs);
     font-size: var(--font-size-1);
-  }
-
-  .featured__list {
-    gap: var(--space-xs);
   }
 }

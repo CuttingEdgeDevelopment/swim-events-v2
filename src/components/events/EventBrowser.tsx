@@ -220,6 +220,8 @@ export function EventBrowser(props: Props) {
   const { shown, past } = lists
   const { kind: featuredKind, featured, upcoming } = splitFeatured(lists)
   const filtered = hasFilters(filters)
+  // opened rows close again when the filters change
+  const filterKey = JSON.stringify(filters)
   const above = shownAbove(filtered, upcoming.length, featuredKind, featured)
   const chips = yearChips(past, pastYear)
   // The built page lists every past event, whatever the year, so none is missing without JavaScript
@@ -274,7 +276,7 @@ export function EventBrowser(props: Props) {
         <h1 class="intro__title">Swim Events Calendar</h1>
         <p class="intro__tagline">Find and share your next swimming event.</p>
       </div>
-      <Featured kind={featuredKind} events={featured} today={today} />
+      <Featured kind={featuredKind} events={featured} today={today} resetKey={filterKey} />
       {/* Named for screen readers, as the home page names it */}
       <section aria-labelledby="events-heading">
         <div class="events-toolbar">
@@ -317,7 +319,7 @@ export function EventBrowser(props: Props) {
           panels={{
             upcoming: (
               <>
-                <UpcomingList events={upcoming} today={today} />
+                <UpcomingList events={upcoming} today={today} resetKey={filterKey} />
                 <Message>
                   {upcoming.length > 0 ? null : above ? (
                     <>

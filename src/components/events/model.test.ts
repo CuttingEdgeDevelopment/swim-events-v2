@@ -48,6 +48,12 @@ describe('splitFeatured', () => {
     expect(names(featured)).toEqual(['Swiss Open'])
     expect(names(upcoming)).toEqual(['World Cup Stop 1', 'Winter Training Camp', 'Paris Masters', 'Open Water Cup'])
   })
+  it('shows every event that starts on the nearest day under "Next up", and not the days after', () => {
+    const twin: ListEvent = { ...all.find((event) => event.name === 'Swiss Open')!, id: 999, name: 'Same Day Cup' }
+    const { featured, upcoming } = splitFeatured(deriveLists([...all, twin], NO_FILTERS, today))
+    expect(names(featured).sort()).toEqual(['Same Day Cup', 'Swiss Open'])
+    expect(names(upcoming)).toEqual(['World Cup Stop 1', 'Winter Training Camp', 'Paris Masters', 'Open Water Cup'])
+  })
   it('shows every running event as "Happening now" and keeps the whole upcoming list', () => {
     // The Swiss Open runs in the days around its start
     const running = parseCalendarDate(all.find((event) => event.name === 'Swiss Open')!.dateStart.slice(0, 10))
@@ -159,6 +165,12 @@ describe('shownAbove', () => {
     expect(shownAbove(true, 0, 'next', one)).toEqual({
       text: 'The only upcoming match is shown above as Next up: Junior Swimming Championships 2027.',
       action: 'Show it',
+    })
+  })
+  it('counts several Next up matches', () => {
+    expect(shownAbove(true, 0, 'next', [{ name: 'A' }, { name: 'B' }])).toEqual({
+      text: 'The 2 upcoming matches are shown above as Next up.',
+      action: 'Show them',
     })
   })
   it('says the only match is happening now', () => {
