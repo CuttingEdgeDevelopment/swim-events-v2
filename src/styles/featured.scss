@@ -27,3 +27,98 @@
     font-size: var(--font-size-1);
   }
 }
+
+// The stripe under the pinned header (FeaturedStripe.tsx): a 0-high box that sticks under the header, with the bar
+// hanging from it, so showing it moves nothing. The search row pins under the bar (event-browser.scss).
+.featured-stripe {
+  position: sticky;
+  z-index: 35;
+  inset-block-start: var(--pinned-header-height, 0px);
+  block-size: 0;
+}
+
+.featured-stripe__bar {
+  display: flex;
+  position: absolute;
+  align-items: center;
+  gap: var(--space-xs);
+  inset-block-start: 0;
+  inset-inline: 0;
+  // full width like the header and the search row: the shadow carries the colour to the screen's edges
+  box-shadow: 0 0 0 100vmax var(--featured-bg);
+  background-color: var(--featured-bg);
+  padding: var(--space-3xs) 0;
+  color: var(--featured-text);
+  clip-path: inset(0 -100vmax);
+}
+
+.featured-stripe__label {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5em;
+  margin: 0;
+  font-weight: 700;
+  font-size: var(--font-size-0);
+  white-space: nowrap;
+}
+
+.featured-stripe__dot {
+  border: 2px solid #ff9b73;
+  border-radius: 50%;
+  background-color: #ff9b73;
+  inline-size: 0.6em;
+  block-size: 0.6em;
+
+  .is-next & {
+    background-color: transparent;
+  }
+}
+
+.featured-stripe__list {
+  display: flex;
+  position: relative;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin: 0;
+  // a swipe along the names stays in the stripe and doesn't pan the page
+  overscroll-behavior-x: contain;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0;
+  min-inline-size: 0;
+  list-style: none;
+
+  > li {
+    flex: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.featured-stripe__name {
+  cursor: pointer;
+  border: 1px solid var(--featured-muted);
+  border-radius: 999px;
+  background: transparent;
+  padding: 0 var(--space-xs);
+  max-inline-size: 16rem;
+  min-block-size: 36px;
+  overflow: hidden;
+  color: var(--featured-text);
+  font-weight: 700;
+  font-size: var(--font-size-0);
+  font-family: var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &:hover {
+    background-color: rgb(255 255 255 / 15%);
+  }
+
+  &:focus-visible {
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+  }
+}

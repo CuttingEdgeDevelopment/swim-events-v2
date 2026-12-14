@@ -186,14 +186,28 @@
   align-items: end;
   gap: var(--space-s);
   z-index: 30;
-  margin-block-end: var(--space-s);
-  inset-block-start: var(--pinned-header-height, 0);
-  background-color: var(--page-color);
-  padding-block: var(--space-2xs);
+  // a little more room under the row, which the page's gap below gives back
+  margin-block-end: calc(var(--space-s) - var(--space-3xs));
+  // under the header, and under the stripe of running and next events while that shows
+  inset-block-start: calc(var(--pinned-header-height, 0px) + var(--pinned-stripe-height, 0px));
+  padding-block: var(--space-2xs) var(--space-xs);
+
+  // The band behind the row runs the full width of the screen, like the header. Pinned, a soft shadow under it
+  // shows the list sliding below instead of being cut off.
+  &::before {
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(50% - 50vw);
+    background-color: var(--page-color);
+    content: '';
+  }
 }
 
-html[data-header-compact] .event-filters {
-  box-shadow: 0 1px 0 var(--border-subtle-color);
+html[data-search-pinned] .event-filters::before {
+  box-shadow:
+    0 1px 0 light-dark(var(--border-subtle-color), rgb(124 196 255 / 45%)),
+    0 8px 14px -8px light-dark(rgb(0 0 0 / 22%), rgb(124 196 255 / 30%));
 }
 
 .event-filters__field {
