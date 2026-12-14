@@ -28,12 +28,11 @@ export function FeaturedStripe({ kind, events }: Props) {
     const update = () => {
       frame = 0
       const element = anchor.current
-      if (!element || !active) {
-        setShown(false)
-        return
-      }
+      if (!element) return
       const pinned = element.getBoundingClientRect().top <= (header?.offsetHeight ?? 0) + 1
-      setShown(pinned)
+      // the header's shadow gives way to the search row's while the row is pinned under it
+      root.toggleAttribute('data-search-pinned', pinned)
+      setShown(pinned && active)
     }
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update)
@@ -46,6 +45,7 @@ export function FeaturedStripe({ kind, events }: Props) {
       removeEventListener('resize', schedule)
       cancelAnimationFrame(frame)
       root.style.removeProperty('--pinned-stripe-height')
+      root.removeAttribute('data-search-pinned')
     }
   }, [active])
 

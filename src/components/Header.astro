@@ -52,6 +52,14 @@ import { SkipLink } from 'accessible-astro-components'
     inset-block-start: 0;
   }
 
+  // Scrolled, the header floats over the list with a soft shadow, until the search row pins under it and takes the
+  // shadow over (data-search-pinned, set in FeaturedStripe.tsx)
+  html[data-header-compact]:not([data-search-pinned]) body > header {
+    box-shadow:
+      0 1px 0 light-dark(var(--border-subtle-color), var(--border-strong-color)),
+      0 8px 14px -8px light-dark(rgb(0 0 0 / 22%), rgb(0 0 0 / 70%));
+  }
+
   html[data-header-compact] #main-navigation {
     padding-block: var(--space-3xs);
 

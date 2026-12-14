@@ -206,7 +206,7 @@
 
 html[data-header-compact] .event-filters::before {
   box-shadow:
-    0 1px 0 var(--border-subtle-color),
+    0 1px 0 light-dark(var(--border-subtle-color), var(--border-strong-color)),
     0 8px 14px -8px light-dark(rgb(0 0 0 / 22%), rgb(0 0 0 / 70%));
 }
 
