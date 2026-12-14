@@ -186,15 +186,22 @@
   align-items: end;
   gap: var(--space-s);
   z-index: 30;
+  clip-path: inset(0 -100vmax);
   margin-block-end: var(--space-s);
   // under the header, and under the stripe of running and next events while that shows
   inset-block-start: calc(var(--pinned-header-height, 0px) + var(--pinned-stripe-height, 0px));
+  // full width like the header: the shadow carries the colour to the screen's edges and the clip keeps it from
+  // reaching above and below the row (or making the page wider)
+  box-shadow: 0 0 0 100vmax var(--page-color);
   background-color: var(--page-color);
   padding-block: var(--space-2xs);
 }
 
 html[data-header-compact] .event-filters {
-  box-shadow: 0 1px 0 var(--border-subtle-color);
+  clip-path: inset(0 -100vmax -1px);
+  box-shadow:
+    0 0 0 100vmax var(--page-color),
+    0 1px 0 100vmax var(--border-subtle-color);
 }
 
 .event-filters__field {

@@ -44,9 +44,12 @@
   gap: var(--space-xs);
   inset-block-start: 0;
   inset-inline: 0;
+  // full width like the header and the search row: the shadow carries the colour to the screen's edges
+  box-shadow: 0 0 0 100vmax var(--featured-bg);
   background-color: var(--featured-bg);
-  padding: var(--space-3xs) var(--space-xs);
+  padding: var(--space-3xs) 0;
   color: var(--featured-text);
+  clip-path: inset(0 -100vmax);
 }
 
 .featured-stripe__label {
