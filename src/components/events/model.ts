@@ -2,7 +2,7 @@
  * What the event list shows for a set of events, filters and day: the lists, the chips and their
  * counts. Plain functions without Preact, so they are tested on their own (model.test.ts).
  */
-import { eventTiming, type CalendarDate } from '../../lib/countdown'
+import { eventTiming, hasStarted, type CalendarDate } from '../../lib/countdown'
 import {
   eventCountries,
   eventSeries,
@@ -24,7 +24,7 @@ export const VISIBLE_CHIPS = 8
 export type Lists = {
   /** Events that match the filters. */
   shown: ListEvent[]
-  /** Running or starting today. */
+  /** Running, or starting today and already under way (its start time, 09:00 when unknown, has passed). */
   live: ListEvent[]
   upcoming: ListEvent[]
   /** Most recently finished first. */
@@ -33,12 +33,18 @@ export type Lists = {
 
 export const kindOf = (event: ListEvent, today: CalendarDate) => eventTiming(event.dateStart, event.dateEnd, today).kind
 
-export function deriveLists(events: ListEvent[], filters: EventFilters, today: CalendarDate): Lists {
+export function deriveLists(events: ListEvent[], filters: EventFilters, today: CalendarDate, now: Date = new Date()): Lists {
   const shown = events.filter((event) => matchesFilters(event, filters, today))
+  // An event that starts today waits in "Next up" until its start time has passed, then counts as happening now
+  const underWay = (event: ListEvent) => {
+    const kind = kindOf(event, today)
+    return kind === 'ongoing' || (kind === 'today' && hasStarted(event.startTime, now))
+  }
+  const waiting = (event: ListEvent) => kindOf(event, today) === 'today' && !hasStarted(event.startTime, now)
   return {
     shown,
-    live: shown.filter((event) => ['ongoing', 'today'].includes(kindOf(event, today))),
-    upcoming: shown.filter((event) => kindOf(event, today) === 'upcoming'),
+    live: shown.filter(underWay),
+    upcoming: shown.filter((event) => kindOf(event, today) === 'upcoming' || waiting(event)),
     past: shown.filter((event) => kindOf(event, today) === 'past').reverse(),
   }
 }
