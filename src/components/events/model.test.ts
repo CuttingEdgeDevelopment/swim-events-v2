@@ -63,6 +63,17 @@ describe('splitFeatured', () => {
     expect(names(featured)).toEqual(names(lists.live))
     expect(upcoming).toEqual(lists.upcoming)
   })
+  it('shows an event that starts today as "Next up" until its start time has passed, then as "Happening now"', () => {
+    const start = parseCalendarDate(all.find((event) => event.name === 'Swiss Open')!.dateStart.slice(0, 10))
+    const morning = new Date(2026, 0, 1, 8, 0)
+    const noon = new Date(2026, 0, 1, 12, 0)
+    const before = splitFeatured(deriveLists(all, NO_FILTERS, start, morning))
+    expect(before.kind).toBe('next')
+    expect(names(before.featured)).toContain('Swiss Open')
+    const after = splitFeatured(deriveLists(all, NO_FILTERS, start, noon))
+    expect(after.kind).toBe('live')
+    expect(names(after.featured)).toContain('Swiss Open')
+  })
   it('has nothing to feature when no event is left', () => {
     expect(splitFeatured({ live: [], upcoming: [] })).toEqual({ kind: null, featured: [], upcoming: [] })
   })

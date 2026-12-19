@@ -56,6 +56,13 @@ function Pill({ event, today, mode }: { event: ListEvent; today: CalendarDate; m
       </span>
     )
   }
+  if (timing.kind === 'today') {
+    return (
+      <span class="badge badge--info">
+        <Icon name="rocket" /> Starts today
+      </span>
+    )
+  }
   if (timing.kind === 'upcoming' && timing.daysToGo === 1) {
     return <span class="badge badge--info">{COUNTDOWN_TEXT.tomorrow}</span>
   }
