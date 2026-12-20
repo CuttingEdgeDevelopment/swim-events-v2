@@ -28,3 +28,11 @@
   for = "/submit*"
   [headers.values]
     Content-Security-Policy = "frame-ancestors 'none'"
+
+# Event pages live at /events/<id>/<name>. The number picks the event, so any name after it (an old one
+# after a rename, or a shortened one) shows the same page. A rewrite (200) keeps the address as typed;
+# the page names its current address as the canonical one.
+[[redirects]]
+  from = "/events/:id/*"
+  to = "/events/:id/"
+  status = 200
