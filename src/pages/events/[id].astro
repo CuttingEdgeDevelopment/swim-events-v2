@@ -1,0 +1,132 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+import ShareMenu from '@components/ShareMenu.astro'
+import { Icon } from 'astro-icon/components'
+import { EventButtons } from '@components/event-page/EventButtons'
+import { EventHeader } from '@components/event-page/EventHeader'
+import { toListEvent } from '@components/events/types'
+import { eventTiming } from '../../lib/countdown'
+import { eventPath } from '../../lib/event-path'
+import { loadBuildEvents } from '../../lib/events-source'
+import {
+  courseLabel,
+  endedDate,
+  federationLabel,
+  pageDescription,
+  pageTitle,
+  relatedEvents,
+  weekdayRange,
+} from '../../lib/event-page'
+import { flagUrl, parseLocation, shortLocation } from '../../lib/locations'
+import { SITE } from '../../lib/structured-data'
+import '../../styles/event-page.scss'
+
+/**
+ * The page of one event: /events/<id>/ for every event the build loads, past ones too. The address with the name
+ * after the number (/events/17/swiss-swim-open, see src/lib/event-path.ts) is served from it by a rewrite in
+ * netlify.toml. Everything but the countdown and the buttons is plain HTML; those two are small islands that take
+ * over in the browser, as the cards do. If the events can't be loaded, the build fails (src/lib/events-source.ts).
+ */
+export async function getStaticPaths() {
+  const { events, today } = await loadBuildEvents()
+  const builtAt = Date.now()
+  return events.map((event) => ({
+    params: { id: String(event.id) },
+    props: { event, related: relatedEvents(event, events), today, builtAt },
+  }))
+}
+
+const { event, related, today, builtAt } = Astro.props
+const listEvent = toListEvent(event)
+const path = eventPath(event)
+const facts: { label: string; value: string }[] = [
+  { label: 'Course', value: courseLabel(event.course) ?? '' },
+  { label: 'Venue', value: event.venue ?? '' },
+  { label: 'Hosted by', value: event.host ?? '' },
+  { label: 'Governing body', value: federationLabel(event.federation) ?? '' },
+  { label: 'Series', value: event.series?.name ?? '' },
+  { label: 'Price', value: event.price ?? '' },
+].filter((fact) => fact.value)
+const athletes = event.athletes ?? []
+const hasDetails = facts.length > 0 || athletes.length > 0
+const hasLinks = Boolean(event.link || event.resultsLink || event.ticketsLink)
+const relatedRows = related.map((other) => {
+  const code = parseLocation(other)?.code
+  const ended = eventTiming(other.dateStart, other.dateEnd, today).kind === 'past'
+  return {
+    other,
+    flag: code ? flagUrl(code) : null,
+    place: shortLocation(other),
+    when: ended ? `Ended ${endedDate(other)}` : weekdayRange(other),
+    path: eventPath(other),
+  }
+})
+---
+
+<DefaultLayout title={pageTitle(event)} description={pageDescription(event)} url={`${SITE}${path}`}>
+  <div class="container">
+    <div class="event-page">
+      <a class="event-page__back" href="/">
+        <Icon aria-hidden="true" name="lucide:arrow-left" size="1.1em" />
+        All events
+      </a>
+      <EventHeader client:load event={listEvent} today={today} builtAt={builtAt} />
+      <EventButtons client:load event={listEvent} today={today} path={path} />
+      {!hasLinks && <p class="event-page__note">No website has been listed for this event yet.</p>}
+      {hasDetails && (
+        <section aria-labelledby="details-heading">
+          <h2 id="details-heading">Details</h2>
+          <dl class="event-facts">
+            {facts.map((fact) => (
+              <div>
+                <dt>{fact.label}</dt>
+                <dd>{fact.value}</dd>
+              </div>
+            ))}
+            {athletes.length > 0 && (
+              <div>
+                <dt>Athletes</dt>
+                <dd>
+                  <ul class="event-tags">
+                    {athletes.map((athlete) => (
+                      <li>
+                        <span class="event-tag">{athlete}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </section>
+      )}
+      {event.series && relatedRows.length > 0 && (
+        <section aria-labelledby="series-heading">
+          <h2 id="series-heading">
+            More from{' '}
+            {event.series.website ? (
+              <a href={event.series.website} target="_blank" rel="noopener noreferrer">
+                {event.series.name}
+                <span class="sr-only"> (opens in new tab)</span>
+              </a>
+            ) : (
+              event.series.name
+            )}
+          </h2>
+          <ul class="series-list">
+            {relatedRows.map((row) => (
+              <li>
+                <a href={row.path}>{row.other.name}</a>
+                <p>
+                  {row.flag && <img class="flag" src={row.flag} alt="" width="20" height="20" loading="lazy" />}
+                  {row.place} · {row.when}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  </div>
+  <ShareMenu />
+</DefaultLayout>
