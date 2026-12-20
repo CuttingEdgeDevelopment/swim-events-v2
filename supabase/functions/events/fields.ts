@@ -5,7 +5,7 @@
 /** The columns and joined rows the function asks for. Nothing else leaves the database. */
 export const FIELDS =
   'id, name, city, country, dateStart, dateEnd, link, course, venue, host, start_time, results_link, ' +
-  'tickets_link, price, athletes, type, federation:federations(abbreviation, name), series(name, website)'
+  'tickets_link, price, athletes, type, season, federation:federations(abbreviation, name), series(name, website)'
 
 type Row = Record<string, unknown>
 
@@ -36,6 +36,7 @@ export function shapeEvent(row: Row) {
     athletes: Array.isArray(row.athletes) && row.athletes.length ? row.athletes : null,
     type: row.type ?? 'competition',
     federation: federation ? { abbreviation: federation.abbreviation, name: federation.name } : null,
+    season: orNull(row.season),
     series: series ? { name: series.name, website: orNull(series.website) } : null,
   }
 }

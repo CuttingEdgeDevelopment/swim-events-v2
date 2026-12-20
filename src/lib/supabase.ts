@@ -29,6 +29,8 @@ export type SwimEvent = {
   /** The governing body: "WA", with "World Aquatics" for the hover text */
   federation?: { abbreviation: string; name: string } | null
   series?: { name: string; website: string | null } | null
+  /** Which edition of the series the event belongs to, e.g. "2025/26"; optional */
+  season?: string | null
 }
 
 /** The `events` Edge Function; the table itself is closed to visitors. */

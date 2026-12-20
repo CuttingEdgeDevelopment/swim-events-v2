@@ -62,9 +62,9 @@ function defineHolder() {
 /**
  * An "Add to calendar" button (add-to-calendar-button web component) for an all-day event. Screen readers
  * hear "Add to calendar: <event name>", so every button has its own name. The component's script is fetched in
- * the browser and fills the button.
+ * the browser and fills the button. `labelled` keeps the text on phones too (the event's own page has room for it).
  */
-export function AddToCalendar({ event }: { event: ListEvent }) {
+export function AddToCalendar({ event, labelled = false }: { event: ListEvent; labelled?: boolean }) {
   const holder = useRef<CalendarHolder>(null)
 
   useEffect(() => {
@@ -75,7 +75,7 @@ export function AddToCalendar({ event }: { event: ListEvent }) {
 
     // Phones show only the calendar icon, tablets and up the icon and "Add to calendar"
     const phone = window.matchMedia('(max-width: 767.98px)')
-    const sync = () => element.firstElementChild?.toggleAttribute('hide-text-label-button', phone.matches)
+    const sync = () => element.firstElementChild?.toggleAttribute('hide-text-label-button', !labelled && phone.matches)
     element.make = () => {
       const button = document.createElement('add-to-calendar-button')
       for (const [name, value] of Object.entries(buttonAttributes(event))) button.setAttribute(name, value)

@@ -19,6 +19,7 @@ const plain = {
   price: null,
   athletes: null,
   type: 'competition',
+  season: null,
   federation: null,
   series: null,
 }
@@ -30,6 +31,7 @@ Deno.test('an event with nothing new filled in keeps the new fields empty', () =
   assertEquals(event.athletes, null)
   assertEquals(event.federation, null)
   assertEquals(event.series, null)
+  assertEquals(event.season, null)
   assertEquals(event.type, 'competition')
   assertEquals(event.name, 'Swiss Club Championship')
   assertEquals(event.dateStart, '2026-11-28')
@@ -46,6 +48,7 @@ Deno.test('filled fields come through with the names the site uses', () => {
     price: 'EUR 25',
     athletes: ['Athlete One', 'Athlete Two'],
     federation: { abbreviation: 'WA', name: 'World Aquatics' },
+    season: '2025/26',
     series: { name: 'World Cup 2026', website: null },
   })
   assertEquals(event.course, 'LCM')
@@ -54,6 +57,7 @@ Deno.test('filled fields come through with the names the site uses', () => {
   assertEquals(event.ticketsLink, 'https://example.com/tickets')
   assertEquals(event.athletes, ['Athlete One', 'Athlete Two'])
   assertEquals(event.federation, { abbreviation: 'WA', name: 'World Aquatics' })
+  assertEquals(event.season, '2025/26')
   assertEquals(event.series, { name: 'World Cup 2026', website: null })
 })
 

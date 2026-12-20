@@ -1,0 +1,134 @@
+import { describe, expect, it } from 'vitest'
+import { parseCalendarDate } from './countdown'
+import {
+  courseLabel,
+  endedDate,
+  federationLabel,
+  pageDescription,
+  pageStatus,
+  pageTitle,
+  relatedEvents,
+  seriesHeading,
+  weekdayRange,
+} from './event-page'
+
+const today = parseCalendarDate('2026-12-20')
+const event = (dateStart: string, dateEnd = dateStart, startTime: string | null = null) => ({
+  dateStart,
+  dateEnd,
+  startTime,
+})
+
+describe('courseLabel', () => {
+  it('writes the course out', () => {
+    expect(courseLabel('LCM')).toBe('Long course (50 m)')
+    expect(courseLabel('SCM')).toBe('Short course (25 m)')
+    expect(courseLabel('SCY')).toBe('Short course yards (25 yd)')
+    expect(courseLabel('OW')).toBe('Open water')
+  })
+  it('has nothing for no course and shows an unknown code as stored', () => {
+    expect(courseLabel(null)).toBeNull()
+    expect(courseLabel(undefined)).toBeNull()
+    expect(courseLabel('XYZ')).toBe('XYZ')
+  })
+})
+
+describe('federationLabel', () => {
+  it('gives the full name with the abbreviation in brackets', () => {
+    expect(federationLabel({ abbreviation: 'WA', name: 'World Aquatics' })).toBe('World Aquatics (WA)')
+  })
+  it('does not repeat a name that is its own abbreviation', () => {
+    expect(federationLabel({ abbreviation: 'LEN', name: 'LEN' })).toBe('LEN')
+  })
+  it('has nothing without a governing body', () => {
+    expect(federationLabel(null)).toBeNull()
+  })
+})
+
+describe('pageStatus', () => {
+  it('is Tomorrow the day before and nothing further away', () => {
+    expect(pageStatus(event('2026-12-21'), today)).toBe('tomorrow')
+    expect(pageStatus(event('2026-12-25'), today)).toBeNull()
+  })
+  it('says an event that starts today starts today until its start time, then is ongoing', () => {
+    const morning = new Date(2026, 11, 20, 8, 0)
+    const noon = new Date(2026, 11, 20, 12, 0)
+    expect(pageStatus(event('2026-12-20', '2026-12-20', '09:30'), today, morning)).toBe('today')
+    expect(pageStatus(event('2026-12-20', '2026-12-20', '09:30'), today, noon)).toBe('ongoing')
+    // no start time: 09:00
+    expect(pageStatus(event('2026-12-20'), today, morning)).toBe('today')
+    expect(pageStatus(event('2026-12-20'), today, noon)).toBe('ongoing')
+  })
+  it('is ongoing on the days in between and ended after the last day', () => {
+    expect(pageStatus(event('2026-12-18', '2026-12-22'), today)).toBe('ongoing')
+    expect(pageStatus(event('2026-12-10', '2026-12-12'), today)).toBe('ended')
+    expect(pageStatus(event('2026-12-18', '2026-12-20'), today)).toBe('ongoing')
+  })
+})
+
+describe('relatedEvents', () => {
+  const series = { name: 'World Cup 2026', website: null }
+  const all = [
+    { id: 3, dateStart: '2027-02-05', series },
+    { id: 1, dateStart: '2026-12-18', series },
+    { id: 2, dateStart: '2026-11-20', series },
+    { id: 4, dateStart: '2026-12-01', series: { name: 'Other Series', website: null } },
+    { id: 5, dateStart: '2026-12-02', series: null },
+  ]
+  it('lists the other events of the series in date order, past ones included', () => {
+    expect(relatedEvents(all[1], all).map((e) => e.id)).toEqual([2, 3])
+  })
+  it('keeps to one season when events have one', () => {
+    const wc = { name: 'World Cup', website: null }
+    const seasons = [
+      { id: 1, dateStart: '2025-10-10', series: wc, season: '2025/26' },
+      { id: 2, dateStart: '2026-02-10', series: wc, season: '2025/26' },
+      { id: 3, dateStart: '2026-10-09', series: wc, season: '2026/27' },
+      { id: 4, dateStart: '2026-02-12', series: wc, season: null },
+    ]
+    expect(relatedEvents(seasons[0], seasons).map((e) => e.id)).toEqual([2])
+    expect(relatedEvents(seasons[2], seasons)).toEqual([])
+    // an event without a season is listed with other events without one only
+    expect(relatedEvents(seasons[3], seasons)).toEqual([])
+  })
+  it('has none for an event without a series', () => {
+    expect(relatedEvents(all[4], all)).toEqual([])
+  })
+  it('has none when the event is alone in its series', () => {
+    expect(relatedEvents(all[3], all)).toEqual([])
+  })
+})
+
+describe('seriesHeading', () => {
+  const series = { name: 'World Cup', website: null }
+  it('adds the season', () => {
+    expect(seriesHeading({ series, season: '2025/26' })).toBe('World Cup 2025/26')
+  })
+  it('leaves the name as it is without a season or when the name has it', () => {
+    expect(seriesHeading({ series, season: null })).toBe('World Cup')
+    expect(seriesHeading({ series: { name: 'World Cup 2026', website: null }, season: '2026' })).toBe('World Cup 2026')
+  })
+})
+
+describe('dates and texts', () => {
+  const sample = {
+    name: 'World  Cup Stop 1',
+    city: 'Budapest',
+    country: 'HUN',
+    dateStart: '2026-12-18',
+    dateEnd: '2026-12-20',
+  }
+  it('writes the last day of an event', () => {
+    expect(endedDate({ dateEnd: '2026-11-22' })).toBe('22 Nov 2026')
+  })
+  it('writes a range with weekdays', () => {
+    expect(weekdayRange({ dateStart: '2027-01-15', dateEnd: '2027-01-17' })).toBe('Fri 15 – Sun 17 Jan 2027')
+    expect(weekdayRange({ dateStart: '2026-12-20', dateEnd: '2026-12-20' })).toBe('Sun 20 Dec 2026')
+  })
+  it('puts the name, place and dates in the title', () => {
+    expect(pageTitle(sample)).toBe('World Cup Stop 1, Budapest (HUN), 18–20 Dec 2026')
+  })
+  it('describes the event in one sentence', () => {
+    expect(pageDescription(sample)).toContain('World Cup Stop 1 in Budapest, Hungary, 18–20 Dec 2026.')
+  })
+})

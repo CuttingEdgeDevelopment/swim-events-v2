@@ -1,0 +1,222 @@
+// The page of one event, from src/pages/events/[id].astro and src/components/event-page/. The same layout for
+// every event: pill, name, place, dates, countdown, buttons, details, the rest of the series.
+@use '../assets/scss/base/breakpoint' as *;
+
+.event-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  margin-inline: auto;
+  margin-block: var(--space-m) var(--space-2xl);
+  max-inline-size: 46rem;
+
+  h2 {
+    margin: 0 0 var(--space-2xs);
+    font-size: var(--font-size-1);
+  }
+}
+
+.event-page__back {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-3xs);
+  min-block-size: 44px;
+  font-weight: 700;
+}
+
+.event-page__note {
+  margin: 0;
+  color: var(--text-muted-color);
+  font-size: var(--font-size--1);
+}
+
+.event-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+
+  h1 {
+    margin: 0;
+    font-size: var(--font-size-4);
+    line-height: 1.12;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+// room for the pill whether there is one or not, so the name does not jump when it appears
+.event-head__pills {
+  display: flex;
+  gap: var(--space-2xs);
+  min-block-size: 1.6rem;
+}
+
+.badge--ended {
+  border-color: var(--border-strong-color);
+  color: var(--text-color);
+}
+
+.event-head__place {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-size: var(--font-size-1);
+}
+
+.event-head__dates {
+  color: var(--text-muted-color);
+}
+
+// The countdown, as in the embed's "Next up": big numbers that shrink with the screen so the line never wraps
+.event-count {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: baseline;
+  gap: var(--space-s);
+  margin-block-start: var(--space-xs);
+}
+
+.event-count__part {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.25em;
+}
+
+.event-count__number {
+  color: var(--pool-color);
+  font-weight: 700;
+  font-size: min(var(--font-size-6), 8.5vw);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.event-count__unit {
+  color: var(--text-muted-color);
+}
+
+.event-count--text {
+  gap: 0.4em;
+  color: var(--text-muted-color);
+  font-size: var(--font-size-2);
+}
+
+.event-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2xs);
+
+  .event-actions {
+    display: contents;
+  }
+}
+
+.event-btn,
+.event-btns .share-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  cursor: pointer;
+  border: 2px solid var(--pool-color);
+  border-radius: 999px;
+  background: transparent;
+  padding-inline: var(--space-s);
+  min-block-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+  font-size: 1rem;
+  font-family: var(--font-body);
+  text-decoration: none;
+
+  &:hover {
+    background-color: var(--badge-info-bg);
+    color: var(--pool-color);
+    text-decoration: none;
+  }
+}
+
+.event-btn--main,
+.event-btn--main:hover {
+  background-color: var(--pool-color);
+  color: var(--on-pool-color);
+}
+
+.event-btns add-to-calendar-button {
+  --btn-border: var(--pool-color);
+  --btn-border-radius: 999px;
+  --btn-background: transparent;
+  --btn-hover-background: var(--badge-info-bg);
+  --btn-text: var(--pool-color);
+  --btn-hover-text: var(--pool-color);
+  --btn-shadow: none;
+  --btn-hover-shadow: none;
+  --btn-active-shadow: none;
+  --btn-font-weight: 700;
+  --btn-size: 16px;
+  --btn-padding-x: 1rem;
+  --btn-padding-y: 0.5rem;
+}
+
+.event-facts {
+  margin: 0;
+  border-block-start: 1px solid var(--border-subtle-color);
+  padding: 0;
+
+  > div {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    align-items: baseline;
+    gap: var(--space-s);
+    border-block-end: 1px solid var(--border-subtle-color);
+    padding-block: var(--space-2xs);
+  }
+
+  dt {
+    color: var(--text-muted-color);
+    font-size: var(--font-size--1);
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.series-list {
+  margin: 0;
+  border-block-start: 1px solid var(--border-subtle-color);
+  padding: 0;
+  list-style: none;
+
+  li {
+    border-block-end: 1px solid var(--border-subtle-color);
+    padding-block: var(--space-2xs);
+  }
+
+  a {
+    font-weight: 700;
+  }
+
+  p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3xs);
+    margin: 0;
+    color: var(--text-muted-color);
+    font-size: var(--font-size--1);
+  }
+}
+
+// the same height and padding as the other buttons; the chevron is for a menu this button does not open
+.event-btns add-to-calendar-button::part(atcb-button) {
+  padding-inline: var(--space-s);
+  min-block-size: 44px;
+  font-size: 1rem;
+}
+
+.event-btns add-to-calendar-button::part(atcb-button-chevron) {
+  display: none;
+}
