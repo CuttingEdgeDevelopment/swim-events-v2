@@ -2,9 +2,10 @@
  * Structured data (schema.org JSON-LD) that tells search engines and AI tools what the site is
  * and which events it lists. The site part is on every page (src/layouts/DefaultLayout.astro);
  * the events are added to the home page head (src/pages/index.astro).
- * Event pages can reuse `eventData` later.
+ * Each event page (src/pages/events/[id].astro) adds its own event with `eventData`.
  */
 import { COUNTRIES } from './countries'
+import { eventPath } from './event-path'
 import { parseLocation } from './locations'
 import type { SwimEvent } from './supabase'
 
@@ -59,7 +60,15 @@ function place(event: SwimEvent): Thing {
   }
 }
 
-const CURRENCIES: Record<string, string> = { CHF: 'CHF', EUR: 'EUR', '€': 'EUR', USD: 'USD', $: 'USD', GBP: 'GBP', '£': 'GBP' }
+const CURRENCIES: Record<string, string> = {
+  CHF: 'CHF',
+  EUR: 'EUR',
+  '€': 'EUR',
+  USD: 'USD',
+  $: 'USD',
+  GBP: 'GBP',
+  '£': 'GBP',
+}
 
 /**
  * The price as free text ("Free", "CHF 15", "25 EUR") turned into what search engines read: a
@@ -77,17 +86,21 @@ export function priceData(price: string): Thing {
   return { price: amount.replace(',', '.'), priceCurrency: CURRENCIES[currency.toUpperCase()] ?? CURRENCIES[currency] }
 }
 
+/** The address of the event's own page, for example https://swim-events.com/events/17/swiss-swim-open. */
+export const eventUrl = (event: Pick<SwimEvent, 'id' | 'name'>): string => `${SITE}${eventPath(event)}`
+
 /**
  * One event: name, dates (with the start time when it is set, local to the venue and without a
  * time zone; never a default one), place, organiser, featured athletes, series, an offer when a
  * price is set, and its official website. Camps and clinics are education events.
+ * Its address is its own page on this site; the official website is listed as `sameAs`.
  */
 export function eventData(event: SwimEvent): Thing {
-  const page = event.link || `${SITE}/#event-${event.id}`
+  const page = eventUrl(event)
   const start = event.dateStart.slice(0, 10)
   return {
     '@type': event.type === 'camp' || event.type === 'clinic' ? 'EducationEvent' : 'SportsEvent',
-    '@id': `${SITE}/#event-${event.id}`,
+    '@id': `${page}#event`,
     name: event.name,
     startDate: event.startTime ? `${start}T${event.startTime}` : start,
     endDate: event.dateEnd.slice(0, 10),
@@ -95,6 +108,7 @@ export function eventData(event: SwimEvent): Thing {
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     location: place(event),
     url: page,
+    ...(event.link ? { sameAs: event.link } : {}),
     ...(event.host ? { organizer: { '@type': 'Organization', name: event.host } } : {}),
     ...(event.athletes?.length ? { performer: event.athletes.map((name) => ({ '@type': 'Person', name })) } : {}),
     ...(event.series
@@ -106,9 +120,7 @@ export function eventData(event: SwimEvent): Thing {
           },
         }
       : {}),
-    ...(event.price
-      ? { offers: { '@type': 'Offer', url: event.ticketsLink || page, ...priceData(event.price) } }
-      : {}),
+    ...(event.price ? { offers: { '@type': 'Offer', url: event.ticketsLink || page, ...priceData(event.price) } } : {}),
   }
 }
 

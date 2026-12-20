@@ -15,10 +15,11 @@ import {
   pageDescription,
   pageTitle,
   relatedEvents,
+  seriesHeading,
   weekdayRange,
 } from '../../lib/event-page'
 import { flagUrl, parseLocation, shortLocation } from '../../lib/locations'
-import { SITE } from '../../lib/structured-data'
+import { eventData, eventUrl, jsonLd } from '../../lib/structured-data'
 import '../../styles/event-page.scss'
 
 /**
@@ -39,17 +40,21 @@ export async function getStaticPaths() {
 const { event, related, today, builtAt } = Astro.props
 const listEvent = toListEvent(event)
 const path = eventPath(event)
+const eventJsonLd = jsonLd({ '@context': 'https://schema.org', ...eventData(event) })
 const facts: { label: string; value: string }[] = [
   { label: 'Course', value: courseLabel(event.course) ?? '' },
   { label: 'Venue', value: event.venue ?? '' },
   { label: 'Hosted by', value: event.host ?? '' },
   { label: 'Governing body', value: federationLabel(event.federation) ?? '' },
-  { label: 'Series', value: event.series?.name ?? '' },
+  { label: 'Series', value: seriesHeading(event) },
   { label: 'Price', value: event.price ?? '' },
 ].filter((fact) => fact.value)
 const athletes = event.athletes ?? []
 const hasDetails = facts.length > 0 || athletes.length > 0
 const hasLinks = Boolean(event.link || event.resultsLink || event.ticketsLink)
+const seasonSuffix = seriesHeading(event)
+  .slice(event.series?.name.length ?? 0)
+  .trim()
 const relatedRows = related.map((other) => {
   const code = parseLocation(other)?.code
   const ended = eventTiming(other.dateStart, other.dateEnd, today).kind === 'past'
@@ -63,7 +68,8 @@ const relatedRows = related.map((other) => {
 })
 ---
 
-<DefaultLayout title={pageTitle(event)} description={pageDescription(event)} url={`${SITE}${path}`}>
+<DefaultLayout title={pageTitle(event)} description={pageDescription(event)} url={eventUrl(event)}>
+  <script slot="head" is:inline type="application/ld+json" set:html={eventJsonLd} />
   <div class="container">
     <div class="event-page">
       <a class="event-page__back" href="/">
@@ -112,6 +118,7 @@ const relatedRows = related.map((other) => {
             ) : (
               event.series.name
             )}
+            {seasonSuffix && ` ${seasonSuffix}`}
           </h2>
           <ul class="series-list">
             {relatedRows.map((row) => (

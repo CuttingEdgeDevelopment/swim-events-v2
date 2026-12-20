@@ -6,11 +6,25 @@ import icon from 'astro-icon'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import cspInlineHashes from './src/integrations/csp-inline-hashes'
+import { eventPath } from './src/lib/event-path'
+import { loadBuildEvents } from './src/lib/events-source'
 import preact from '@astrojs/preact'
 
 // Pages kept out of search results: they carry a noindex tag (embed.astro, and the noindex prop of
 // DefaultLayout), and robots.txt must not block them, or search engines never see the tag
 const NOT_IN_SITEMAP = ['/embed', '/account', '/submit', '/404']
+
+// The sitemap lists each event page by its full address, /events/<id>/<name>, not the short /events/<id>/ the
+// build writes (the page's canonical link names the full one, and the two must agree). The names come from the
+// events once per build.
+let eventPaths
+const eventPathOf = async (pathname) => {
+  eventPaths ??= loadBuildEvents().then(
+    ({ events }) => new Map(events.map((event) => [String(event.id), eventPath(event)])),
+  )
+  const id = /^\/events\/(\d+)\/$/.exec(pathname)?.[1]
+  return id ? (await eventPaths).get(id) : undefined
+}
 
 // Supabase API (events, sign-in, submissions), from .env locally and the Netlify settings on deploy
 const { PUBLIC_SUPABASE_URL } = loadEnv(process.env.NODE_ENV ?? 'production', process.cwd(), '')
@@ -90,7 +104,12 @@ export default defineConfig({
       filter: (page) => !NOT_IN_SITEMAP.some((path) => new URL(page).pathname.startsWith(path)),
       // Only the home page changes (its events, rebuilt every night): give it the build date.
       // The other pages get none, as Google ignores a date that isn't accurate.
-      serialize: (item) => (new URL(item.url).pathname === '/' ? { ...item, lastmod: new Date().toISOString() } : item),
+      serialize: async (item) => {
+        const { pathname } = new URL(item.url)
+        if (pathname === '/') return { ...item, lastmod: new Date().toISOString() }
+        const path = await eventPathOf(pathname)
+        return path ? { ...item, url: new URL(path, item.url).href } : item
+      },
     }),
   ],
   vite: viteConfig,
