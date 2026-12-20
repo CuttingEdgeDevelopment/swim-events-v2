@@ -57,7 +57,8 @@ describe('splitFeatured', () => {
   it('shows every running event as "Happening now" and keeps the whole upcoming list', () => {
     // The Swiss Open runs in the days around its start
     const running = parseCalendarDate(all.find((event) => event.name === 'Swiss Open')!.dateStart.slice(0, 10))
-    const lists = deriveLists(all, NO_FILTERS, running)
+    // at noon the Swiss Open (09:30) is under way; the clock is fixed so the test doesn't depend on when it runs
+    const lists = deriveLists(all, NO_FILTERS, running, new Date(2026, 0, 1, 12, 0))
     const { kind, featured, upcoming } = splitFeatured(lists)
     expect(kind).toBe('live')
     expect(names(featured)).toEqual(names(lists.live))
