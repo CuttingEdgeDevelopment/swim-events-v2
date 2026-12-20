@@ -51,13 +51,30 @@ export function pageStatus(
   }
 }
 
-/** The other events of the same series, in date order; none for an event without a series. */
-export function relatedEvents<T extends Pick<SwimEvent, 'id' | 'dateStart' | 'series'>>(event: T, all: T[]): T[] {
+/** The season of an event, trimmed; empty when none is set. */
+const seasonOf = (event: Pick<SwimEvent, 'season'>): string => event.season?.trim() ?? ''
+
+/**
+ * The other events of the same series and the same season, in date order; none for an event without a series.
+ * Events without a season belong together (one list for the whole series, as before the season existed): a
+ * season such as 2025/26 runs over New Year, so the calendar year would split it.
+ */
+export function relatedEvents<T extends Pick<SwimEvent, 'id' | 'dateStart' | 'series' | 'season'>>(
+  event: T,
+  all: T[],
+): T[] {
   const name = event.series?.name
   if (!name) return []
   return all
-    .filter((other) => other.id !== event.id && other.series?.name === name)
+    .filter((other) => other.id !== event.id && other.series?.name === name && seasonOf(other) === seasonOf(event))
     .sort((a, b) => a.dateStart.localeCompare(b.dateStart) || a.id - b.id)
+}
+
+/** "World Cup 2025/26": the series with its season, when the event has one; the heading of the series list. */
+export function seriesHeading(event: Pick<SwimEvent, 'series' | 'season'>): string {
+  const name = event.series?.name ?? ''
+  const season = event.season?.trim()
+  return season && !name.includes(season) ? `${name} ${season}` : name
 }
 
 /** "22 Nov 2026", the last day of an event, for "Ended 22 Nov 2026". */

@@ -8,6 +8,7 @@ import {
   pageStatus,
   pageTitle,
   relatedEvents,
+  seriesHeading,
   weekdayRange,
 } from './event-page'
 
@@ -77,11 +78,35 @@ describe('relatedEvents', () => {
   it('lists the other events of the series in date order, past ones included', () => {
     expect(relatedEvents(all[1], all).map((e) => e.id)).toEqual([2, 3])
   })
+  it('keeps to one season when events have one', () => {
+    const wc = { name: 'World Cup', website: null }
+    const seasons = [
+      { id: 1, dateStart: '2025-10-10', series: wc, season: '2025/26' },
+      { id: 2, dateStart: '2026-02-10', series: wc, season: '2025/26' },
+      { id: 3, dateStart: '2026-10-09', series: wc, season: '2026/27' },
+      { id: 4, dateStart: '2026-02-12', series: wc, season: null },
+    ]
+    expect(relatedEvents(seasons[0], seasons).map((e) => e.id)).toEqual([2])
+    expect(relatedEvents(seasons[2], seasons)).toEqual([])
+    // an event without a season is listed with other events without one only
+    expect(relatedEvents(seasons[3], seasons)).toEqual([])
+  })
   it('has none for an event without a series', () => {
     expect(relatedEvents(all[4], all)).toEqual([])
   })
   it('has none when the event is alone in its series', () => {
     expect(relatedEvents(all[3], all)).toEqual([])
+  })
+})
+
+describe('seriesHeading', () => {
+  const series = { name: 'World Cup', website: null }
+  it('adds the season', () => {
+    expect(seriesHeading({ series, season: '2025/26' })).toBe('World Cup 2025/26')
+  })
+  it('leaves the name as it is without a season or when the name has it', () => {
+    expect(seriesHeading({ series, season: null })).toBe('World Cup')
+    expect(seriesHeading({ series: { name: 'World Cup 2026', website: null }, season: '2026' })).toBe('World Cup 2026')
   })
 })
 
