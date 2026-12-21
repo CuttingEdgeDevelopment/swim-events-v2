@@ -81,10 +81,10 @@ describe('relatedEvents', () => {
   it('keeps to one season when events have one', () => {
     const wc = { name: 'World Cup', website: null }
     const seasons = [
-      { id: 1, dateStart: '2025-10-10', series: wc, season: '2025/26' },
-      { id: 2, dateStart: '2026-02-10', series: wc, season: '2025/26' },
-      { id: 3, dateStart: '2026-10-09', series: wc, season: '2026/27' },
-      { id: 4, dateStart: '2026-02-12', series: wc, season: null },
+      { id: 1, dateStart: '2025-10-10', series: wc, seriesSeason: '2025/26' },
+      { id: 2, dateStart: '2026-02-10', series: wc, seriesSeason: '2025/26' },
+      { id: 3, dateStart: '2026-10-09', series: wc, seriesSeason: '2026/27' },
+      { id: 4, dateStart: '2026-02-12', series: wc, seriesSeason: null },
     ]
     expect(relatedEvents(seasons[0], seasons).map((e) => e.id)).toEqual([2])
     expect(relatedEvents(seasons[2], seasons)).toEqual([])
@@ -102,11 +102,13 @@ describe('relatedEvents', () => {
 describe('seriesHeading', () => {
   const series = { name: 'World Cup', website: null }
   it('adds the season', () => {
-    expect(seriesHeading({ series, season: '2025/26' })).toBe('World Cup 2025/26')
+    expect(seriesHeading({ series, seriesSeason: '2025/26' })).toBe('World Cup 2025/26')
   })
   it('leaves the name as it is without a season or when the name has it', () => {
-    expect(seriesHeading({ series, season: null })).toBe('World Cup')
-    expect(seriesHeading({ series: { name: 'World Cup 2026', website: null }, season: '2026' })).toBe('World Cup 2026')
+    expect(seriesHeading({ series, seriesSeason: null })).toBe('World Cup')
+    expect(seriesHeading({ series: { name: 'World Cup 2026', website: null }, seriesSeason: '2026' })).toBe(
+      'World Cup 2026',
+    )
   })
 })
 

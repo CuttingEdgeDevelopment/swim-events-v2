@@ -30,7 +30,7 @@ export type SwimEvent = {
   federation?: { abbreviation: string; name: string } | null
   series?: { name: string; website: string | null } | null
   /** Which edition of the series the event belongs to, e.g. "2025/26"; optional */
-  season?: string | null
+  seriesSeason?: string | null
 }
 
 /** The `events` Edge Function; the table itself is closed to visitors. */
