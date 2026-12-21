@@ -52,14 +52,14 @@ export function pageStatus(
 }
 
 /** The season of an event, trimmed; empty when none is set. */
-const seasonOf = (event: Pick<SwimEvent, 'season'>): string => event.season?.trim() ?? ''
+const seasonOf = (event: Pick<SwimEvent, 'seriesSeason'>): string => event.seriesSeason?.trim() ?? ''
 
 /**
  * The other events of the same series and the same season, in date order; none for an event without a series.
  * Events without a season belong together (one list for the whole series, as before the season existed): a
  * season such as 2025/26 runs over New Year, so the calendar year would split it.
  */
-export function relatedEvents<T extends Pick<SwimEvent, 'id' | 'dateStart' | 'series' | 'season'>>(
+export function relatedEvents<T extends Pick<SwimEvent, 'id' | 'dateStart' | 'series' | 'seriesSeason'>>(
   event: T,
   all: T[],
 ): T[] {
@@ -71,9 +71,9 @@ export function relatedEvents<T extends Pick<SwimEvent, 'id' | 'dateStart' | 'se
 }
 
 /** "World Cup 2025/26": the series with its season, when the event has one; the heading of the series list. */
-export function seriesHeading(event: Pick<SwimEvent, 'series' | 'season'>): string {
+export function seriesHeading(event: Pick<SwimEvent, 'series' | 'seriesSeason'>): string {
   const name = event.series?.name ?? ''
-  const season = event.season?.trim()
+  const season = event.seriesSeason?.trim()
   return season && !name.includes(season) ? `${name} ${season}` : name
 }
 
