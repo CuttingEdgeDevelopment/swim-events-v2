@@ -64,7 +64,7 @@ export function EventButtons({ event, today, path }: { event: ListEvent; today: 
         </ExternalButton>
       )}
       <div class="event-actions">
-        <AddToCalendar event={event} labelled />
+        <AddToCalendar event={event} labelled path={path} />
         <ShareButton event={event} today={today} path={path} />
       </div>
     </div>

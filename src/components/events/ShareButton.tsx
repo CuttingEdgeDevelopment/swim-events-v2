@@ -2,6 +2,7 @@ import { useContext } from 'preact/hooks'
 import { createContext } from 'preact'
 import type { CalendarDate } from '../../lib/countdown'
 import { Icon } from './Icon'
+import { EventPages, pagePath } from './pages'
 import { shareMessage } from './share-text'
 import type { ListEvent } from './types'
 
@@ -20,10 +21,11 @@ export function ShareButton({
 }: {
   event: ListEvent
   today: CalendarDate
-  /** The page address to share, when the button isn't on the list (the event's own page); the list's own link otherwise. */
+  /** The page address to share, when the button isn't on the list (the event's own page). On the list: the event's page, or its link on the list until the page exists. */
   path?: string
 }) {
   const origin = useContext(ShareOrigin)
+  const pages = useContext(EventPages)
   return (
     <div class="share">
       <button
@@ -33,7 +35,7 @@ export function ShareButton({
         data-event-name={event.name.replace(/\s+/g, ' ').trim()}
         data-share-title={event.name}
         data-share-text={shareMessage(event, today)}
-        data-share-url={`${origin}${path ?? `/#event-${event.id}`}`}
+        data-share-url={`${origin}${path ?? pagePath(event, pages) ?? `/#event-${event.id}`}`}
         aria-expanded="false"
       >
         <span class="share-button__icon" data-field="share-icon">
