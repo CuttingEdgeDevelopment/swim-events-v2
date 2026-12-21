@@ -1,6 +1,8 @@
 import { h } from 'preact'
-import { useEffect, useRef } from 'preact/hooks'
+import { useContext, useEffect, useRef } from 'preact/hooks'
 import { listLocation } from '../../lib/locations'
+import { EventPages, pagePath } from './pages'
+import { ShareOrigin } from './ShareButton'
 import type { ListEvent } from './types'
 
 const CALENDARS = "['apple','google','ical','ms365','outlookcom','yahoo']"
@@ -12,7 +14,7 @@ let calendarScript: Promise<unknown> | null = null
 const lightMode = () => (document.documentElement.classList.contains('darkmode') ? 'dark' : 'light')
 
 /** What the button needs from an event, as the component's attributes. */
-function buttonAttributes(event: ListEvent): Record<string, string> {
+function buttonAttributes(event: ListEvent, pageUrl: string | null): Record<string, string> {
   const attributes: Record<string, string> = {
     name: event.name,
     'start-date': event.dateStart.slice(0, 10),
@@ -31,7 +33,12 @@ function buttonAttributes(event: ListEvent): Record<string, string> {
     'data-event-id': String(event.id),
     'data-event-name': event.name.replace(/\s+/g, ' ').trim(),
   }
-  if (event.link) attributes.description = `Event website: [url]${event.link}[/url]`
+  // the notes of the calendar entry: the event's page here first, then its own website
+  const notes = [
+    pageUrl && `Event page: [url]${pageUrl}[/url]`,
+    event.link && `Event website: [url]${event.link}[/url]`,
+  ]
+  if (notes.some(Boolean)) attributes.description = notes.filter(Boolean).join('[br]')
   return attributes
 }
 
@@ -64,8 +71,21 @@ function defineHolder() {
  * hear "Add to calendar: <event name>", so every button has its own name. The component's script is fetched in
  * the browser and fills the button. `labelled` keeps the text on phones too (the event's own page has room for it).
  */
-export function AddToCalendar({ event, labelled = false }: { event: ListEvent; labelled?: boolean }) {
+export function AddToCalendar({
+  event,
+  labelled = false,
+  path,
+}: {
+  event: ListEvent
+  labelled?: boolean
+  /** The event's page address, when the button is on that page; on the list it comes from the events that have a page. */
+  path?: string
+}) {
   const holder = useRef<CalendarHolder>(null)
+  const origin = useContext(ShareOrigin)
+  const pages = useContext(EventPages)
+  const page = path ?? pagePath(event, pages)
+  const pageUrl = page ? `${origin}${page}` : null
 
   useEffect(() => {
     const element = holder.current
@@ -78,7 +98,7 @@ export function AddToCalendar({ event, labelled = false }: { event: ListEvent; l
     const sync = () => element.firstElementChild?.toggleAttribute('hide-text-label-button', !labelled && phone.matches)
     element.make = () => {
       const button = document.createElement('add-to-calendar-button')
-      for (const [name, value] of Object.entries(buttonAttributes(event))) button.setAttribute(name, value)
+      for (const [name, value] of Object.entries(buttonAttributes(event, pageUrl))) button.setAttribute(name, value)
       element.replaceChildren(button)
       sync()
     }
@@ -90,7 +110,7 @@ export function AddToCalendar({ event, labelled = false }: { event: ListEvent; l
       element.made = false
       element.replaceChildren()
     }
-  }, [event.id, event.name, event.dateStart, event.dateEnd, event.link, event.city, event.location])
+  }, [event.id, event.name, event.dateStart, event.dateEnd, event.link, event.city, event.location, pageUrl])
 
   return h('calendar-holder', { ref: holder, 'data-field': 'calendar' })
 }

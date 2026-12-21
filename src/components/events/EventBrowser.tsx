@@ -20,6 +20,7 @@ import { initClickTracking } from '../../lib/analytics'
 import { initShare } from '../../scripts/share'
 import { Featured } from './Featured'
 import { FeaturedStripe } from './FeaturedStripe'
+import { EventPages } from './pages'
 import { ShareOrigin } from './ShareButton'
 import { FilterBar } from './FilterBar'
 import { PastList } from './PastList'
@@ -72,6 +73,8 @@ function Message({ children }: { children: preact.ComponentChildren | null }) {
  */
 export function EventBrowser(props: Props) {
   const [events, setEvents] = useState(props.events)
+  // the events the page was built with: only they have a page of their own
+  const [pages] = useState(() => new Set(props.events.map((event) => event.id)))
   const [today, setToday] = useState(props.today)
   // False until the browser has taken over: until then every past event is listed, as in the built page
   const [ready, setReady] = useState(false)
@@ -270,6 +273,7 @@ export function EventBrowser(props: Props) {
 
   return (
     <ShareOrigin.Provider value={origin}>
+      <EventPages.Provider value={pages}>
       <div class="intro-block">
         <p id="today" class="intro__date">
           Happy <span>{weekday.format(date)}</span> · <time dateTime={isoDate(today)}>{headerDate.format(date)}</time>
@@ -384,6 +388,7 @@ export function EventBrowser(props: Props) {
           }}
         />
       </section>
+      </EventPages.Provider>
     </ShareOrigin.Provider>
   )
 }

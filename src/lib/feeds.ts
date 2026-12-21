@@ -3,8 +3,8 @@
  * apps, calendar subscriptions and AI tools. Built by the pages src/pages/events.json.ts and events.ics.ts
  * from the same events as the home page (src/lib/events-source.ts).
  */
+import { eventUrl, SITE } from './structured-data'
 import { parseLocation } from './locations'
-import { SITE } from './structured-data'
 import type { SwimEvent } from './supabase'
 
 /** Events that haven't ended by `today` ("2026-11-21"), in date order. */
@@ -14,7 +14,8 @@ export function upcomingEvents(events: SwimEvent[], today: string): SwimEvent[] 
     .sort((a, b) => a.dateStart.localeCompare(b.dateStart) || a.id - b.id)
 }
 
-const eventPage = (event: SwimEvent) => `${SITE}/#event-${event.id}`
+/** The event's own page, e.g. https://swim-events.com/events/17/swiss-swim-open. The feeds hold only built events, which all have one. */
+const eventPage = eventUrl
 
 /** The JSON feed: where it comes from, when it was built, and the events. */
 export function eventsJson(events: SwimEvent[], today: string, updated: string): string {
@@ -88,11 +89,17 @@ function nextDay(isoDate: string): string {
   return next.toISOString().slice(0, 10).replaceAll('-', '')
 }
 
-const COURSES = { SCM: 'Short course (25 m)', LCM: 'Long course (50 m)', SCY: 'Short course (25 yards)', OW: 'Open water' }
+const COURSES = {
+  SCM: 'Short course (25 m)',
+  LCM: 'Long course (50 m)',
+  SCY: 'Short course (25 yards)',
+  OW: 'Open water',
+}
 
 /** The details a calendar entry carries in its notes, one per line; empty when there are none. */
 function calendarDescription(event: SwimEvent): string {
   return [
+    event.link && `Website: ${event.link}`,
     event.series && `Series: ${event.series.name}`,
     event.federation && `${event.federation.name} (${event.federation.abbreviation})`,
     event.course && COURSES[event.course],
@@ -136,7 +143,7 @@ export function eventsIcs(events: SwimEvent[], today: string, updated: Date): st
       `SUMMARY:${escapeText(event.name)}`,
       ...(where ? [`LOCATION:${escapeText(where)}`] : []),
       ...(description ? [`DESCRIPTION:${escapeText(description)}`] : []),
-      `URL:${event.link || eventPage(event)}`,
+      `URL:${eventPage(event)}`,
       'TRANSP:TRANSPARENT',
       'END:VEVENT',
     )
