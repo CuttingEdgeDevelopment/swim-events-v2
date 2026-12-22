@@ -1,0 +1,192 @@
+.lost {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-s);
+  margin-block: var(--space-l) var(--space-2xl);
+  max-inline-size: 40rem;
+}
+
+.lost__banner {
+  margin-block-end: var(--space-xs);
+  inline-size: 100%;
+}
+
+.lost__ropes {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.lost__rope {
+  stroke: var(--border-subtle-color);
+  stroke-width: 1.5;
+}
+
+.lost__float {
+  fill: var(--pool-color);
+}
+
+.lost__float--red {
+  fill: var(--lane-red);
+}
+
+.lost__code {
+  margin: var(--space-2xs) 0;
+  color: var(--pool-color);
+  font-weight: 800;
+  font-size: min(var(--font-size-6), 18vw);
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.lost__kicker {
+  margin: 0;
+  color: var(--text-muted-color);
+  font-weight: 600;
+  font-size: var(--font-size--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lost__title {
+  margin: 0;
+  font-size: var(--font-size-4);
+  line-height: 1.15;
+}
+
+.lost__lead {
+  margin: 0;
+  color: var(--text-muted-color);
+  font-size: var(--font-size-0);
+}
+
+.lost__search {
+  inline-size: 100%;
+
+  // the placeholder names the field; the label stays for screen readers
+  label {
+    position: absolute;
+    clip-path: inset(50%);
+    margin: -1px;
+    border: 0;
+    padding: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  input {
+    border: 1px solid var(--border-strong-color);
+    border-radius: var(--radius-m);
+    background-color: var(--surface-color);
+    padding-inline: var(--space-xs);
+    inline-size: 100%;
+    min-block-size: 44px;
+    color: var(--text-color);
+    font: inherit;
+  }
+}
+
+.lost__back {
+  margin-block-start: var(--space-m);
+}
+
+// the site's main pill button, as on the event page
+.lost__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  border: 2px solid var(--pool-color);
+  border-radius: 999px;
+  background-color: var(--pool-color);
+  padding-inline: var(--space-m);
+  min-block-size: 44px;
+  color: var(--on-pool-color);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--pool-hover-color);
+    background-color: var(--pool-hover-color);
+    color: var(--on-pool-color);
+  }
+}
+
+.lost__card {
+  margin: 0;
+  font-size: var(--font-size-0);
+
+  a {
+    color: var(--pool-color);
+  }
+}
+
+.lost__next {
+  margin-block-start: var(--space-m);
+  inline-size: 100%;
+
+  h2 {
+    margin: 0 0 var(--space-2xs);
+    font-size: var(--font-size-1);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-2xs);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    border: 1px solid var(--border-subtle-color);
+    border-radius: var(--radius-h);
+    background: var(--surface-color);
+    padding: var(--space-xs) var(--space-m);
+    color: var(--text-color);
+    text-decoration: none;
+  }
+}
+
+.lost__name {
+  font-weight: 700;
+}
+
+.lost__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  color: var(--text-muted-color);
+  font-size: var(--font-size--1);
+}
+
+.lost__back {
+  margin-block-start: var(--space-m);
+}
+
+// the site's main pill button, as on the event page
+.lost__button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  border: 2px solid var(--pool-color);
+  border-radius: 999px;
+  background-color: var(--pool-color);
+  padding-inline: var(--space-m);
+  min-block-size: 44px;
+  color: var(--on-pool-color);
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--pool-hover-color);
+    background-color: var(--pool-hover-color);
+    color: var(--on-pool-color);
+  }
+}

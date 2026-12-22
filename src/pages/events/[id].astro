@@ -2,20 +2,17 @@
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import ShareMenu from '@components/ShareMenu.astro'
 import { Icon } from 'astro-icon/components'
-import { EventButtons } from '@components/event-page/EventButtons'
-import { EventHeader } from '@components/event-page/EventHeader'
-import { toListEvent } from '@components/events/types'
+import { EventPageLive } from '@components/event-page/EventPageLive'
 import { eventTiming } from '../../lib/countdown'
 import { eventPath } from '../../lib/event-path'
 import { loadBuildEvents } from '../../lib/events-source'
 import {
-  courseLabel,
   endedDate,
-  federationLabel,
   pageDescription,
   pageTitle,
   relatedEvents,
   seriesHeading,
+  toPageEvent,
   weekdayRange,
 } from '../../lib/event-page'
 import { flagUrl, parseLocation, shortLocation } from '../../lib/locations'
@@ -25,8 +22,8 @@ import '../../styles/event-page.scss'
 /**
  * The page of one event: /events/<id>/ for every event the build loads, past ones too. The address with the name
  * after the number (/events/17/swiss-swim-open, see src/lib/event-path.ts) is served from it by a rewrite in
- * netlify.toml. Everything but the countdown and the buttons is plain HTML; those two are small islands that take
- * over in the browser, as the cards do. If the events can't be loaded, the build fails (src/lib/events-source.ts).
+ * netlify.toml. It is plain HTML; the top of it (name, dates, countdown, buttons, details) is one island that takes
+ * over in the browser, loads the latest data for the event and shows what changed (EventPageLive). If the events can't be loaded, the build fails (src/lib/events-source.ts).
  */
 export async function getStaticPaths() {
   const { events, today } = await loadBuildEvents()
@@ -38,20 +35,9 @@ export async function getStaticPaths() {
 }
 
 const { event, related, today, builtAt } = Astro.props
-const listEvent = toListEvent(event)
+const pageEvent = toPageEvent(event)
 const path = eventPath(event)
 const eventJsonLd = jsonLd({ '@context': 'https://schema.org', ...eventData(event) })
-const facts: { label: string; value: string }[] = [
-  { label: 'Course', value: courseLabel(event.course) ?? '' },
-  { label: 'Venue', value: event.venue ?? '' },
-  { label: 'Hosted by', value: event.host ?? '' },
-  { label: 'Governing body', value: federationLabel(event.federation) ?? '' },
-  { label: 'Series', value: seriesHeading(event) },
-  { label: 'Price', value: event.price ?? '' },
-].filter((fact) => fact.value)
-const athletes = event.athletes ?? []
-const hasDetails = facts.length > 0 || athletes.length > 0
-const hasLinks = Boolean(event.link || event.resultsLink || event.ticketsLink)
 const seasonSuffix = seriesHeading(event)
   .slice(event.series?.name.length ?? 0)
   .trim()
@@ -76,49 +62,18 @@ const relatedRows = related.map((other) => {
         <Icon aria-hidden="true" name="lucide:arrow-left" size="1.1em" />
         All events
       </a>
-      <EventHeader client:load event={listEvent} today={today} builtAt={builtAt} />
-      <EventButtons client:load event={listEvent} today={today} path={path} />
-      {!hasLinks && <p class="event-page__note">No website has been listed for this event yet.</p>}
-      {hasDetails && (
-        <section aria-labelledby="details-heading">
-          <h2 id="details-heading">Details</h2>
-          <dl class="event-facts">
-            {facts.map((fact) => (
-              <div>
-                <dt>{fact.label}</dt>
-                <dd>{fact.value}</dd>
-              </div>
-            ))}
-            {athletes.length > 0 && (
-              <div>
-                <dt>Athletes</dt>
-                <dd>
-                  <ul class="event-tags">
-                    {athletes.map((athlete) => (
-                      <li>
-                        <span class="event-tag">{athlete}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </dd>
-              </div>
-            )}
-          </dl>
-        </section>
-      )}
+      <EventPageLive client:load event={pageEvent} today={today} builtAt={builtAt} path={path} />
       {event.series && relatedRows.length > 0 && (
-        <section aria-labelledby="series-heading">
+        <section class="event-series" aria-labelledby="series-heading">
           <h2 id="series-heading">
-            More from{' '}
-            {event.series.website ? (
-              <a href={event.series.website} target="_blank" rel="noopener noreferrer">
-                {event.series.name}
-                <span class="sr-only"> (opens in new tab)</span>
-              </a>
-            ) : (
-              event.series.name
-            )}
+            More from {event.series.name}
             {seasonSuffix && ` ${seasonSuffix}`}
+            {event.series.website && (
+              <a class="series-link" href={event.series.website} target="_blank" rel="noopener noreferrer">
+                <Icon aria-hidden="true" name="lucide:external-link" size="1.1rem" />
+                <span class="sr-only">Website of {event.series.name} (opens in new tab)</span>
+              </a>
+            )}
           </h2>
           <ul class="series-list">
             {relatedRows.map((row) => (

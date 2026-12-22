@@ -31,6 +31,27 @@
   font-size: var(--font-size--1);
 }
 
+.event-page__gone {
+  padding: var(--space-s) var(--space-m);
+  border: 2px solid var(--border-strong-color);
+  border-radius: var(--radius-m, 0.75rem);
+  color: var(--text-color);
+  font-size: var(--font-size-0);
+  font-weight: 600;
+}
+
+.event-page[data-gone] .event-series {
+  display: none;
+}
+
+.event-series .series-link {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: var(--space-3xs);
+  // the icon is the link: no underline under it
+  text-decoration: none;
+}
+
 .event-head {
   display: flex;
   flex-direction: column;
@@ -114,7 +135,6 @@
   }
 }
 
-.event-btn,
 .event-btns .share-button {
   display: inline-flex;
   align-items: center;
@@ -138,19 +158,14 @@
   }
 }
 
-.event-btn--main,
-.event-btn--main:hover {
-  background-color: var(--pool-color);
-  color: var(--on-pool-color);
-}
-
 .event-btns add-to-calendar-button {
   --btn-border: var(--pool-color);
   --btn-border-radius: 999px;
-  --btn-background: transparent;
-  --btn-hover-background: var(--badge-info-bg);
-  --btn-text: var(--pool-color);
-  --btn-hover-text: var(--pool-color);
+  --btn-background: var(--pool-color);
+  --btn-hover-background: var(--pool-hover-color);
+  --btn-hover-border: var(--pool-hover-color);
+  --btn-text: var(--on-pool-color);
+  --btn-hover-text: var(--on-pool-color);
   --btn-shadow: none;
   --btn-hover-shadow: none;
   --btn-active-shadow: none;
@@ -212,6 +227,9 @@
 
 // the same height and padding as the other buttons; the chevron is for a menu this button does not open
 .event-btns add-to-calendar-button::part(atcb-button) {
+  box-sizing: border-box;
+  border-width: 2px;
+  padding-block: 0;
   padding-inline: var(--space-s);
   min-block-size: 44px;
   font-size: 1rem;
@@ -219,4 +237,44 @@
 
 .event-btns add-to-calendar-button::part(atcb-button-chevron) {
   display: none;
+}
+
+.quick-links {
+  margin: 0;
+  border-block-start: 1px solid var(--border-subtle-color);
+  padding: 0;
+  list-style: none;
+
+  li {
+    border-block-end: 1px solid var(--border-subtle-color);
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-s);
+    min-block-size: 52px;
+    padding-block: var(--space-2xs);
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover .quick-links__label {
+      text-decoration: underline;
+    }
+
+    > svg:last-of-type {
+      margin-inline-start: auto;
+    }
+  }
+}
+
+.quick-links__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-links__detail {
+  color: var(--text-muted-color);
+  font-weight: 400;
+  font-size: var(--font-size--1);
 }

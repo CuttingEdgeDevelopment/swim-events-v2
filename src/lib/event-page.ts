@@ -5,6 +5,7 @@
 import { rangeText } from '../components/events/format'
 import { eventTiming, formatDateRange, hasStarted, type CalendarDate } from './countdown'
 import { listLocation, shortLocation } from './locations'
+import { toListEvent, type ListEvent } from '../components/events/types'
 import type { SwimEvent } from './supabase'
 
 const COURSE_LABELS: Record<string, string> = {
@@ -105,4 +106,83 @@ export function pageDescription(
   const name = event.name.replace(/\s+/g, ' ').trim()
   const where = place ? ` in ${place}` : ''
   return `${name}${where}, ${rangeText(event.dateStart, event.dateEnd)}. Dates, course, venue, links and a live countdown, with Add to calendar and Share.`
+}
+
+/** What the page needs of an event: the list's fields plus the season of its series. Only these reach the browser. */
+export type PageEvent = ListEvent & { seriesSeason?: string | null }
+
+/** The event reduced to what its page shows, without the fields that are empty. */
+export function toPageEvent(event: SwimEvent): PageEvent {
+  const page: PageEvent = toListEvent(event)
+  if (event.seriesSeason) page.seriesSeason = event.seriesSeason
+  return page
+}
+
+/** The rows of the Details list, in order; rows without a value are left out. */
+export function eventFacts(event: PageEvent): { label: string; value: string }[] {
+  return [
+    { label: 'Course', value: courseLabel(event.course) ?? '' },
+    { label: 'Venue', value: event.venue ?? '' },
+    { label: 'Hosted by', value: event.host ?? '' },
+    { label: 'Governing body', value: federationLabel(event.federation) ?? '' },
+    { label: 'Series', value: seriesHeading(event) },
+    // with a tickets link the price is on that link (quickLinks), not twice
+    { label: 'Price', value: event.ticketsLink ? '' : (event.price ?? '') },
+  ].filter((fact) => fact.value)
+}
+
+export type QuickLinkItem = {
+  icon: 'globe' | 'trophy' | 'ticket'
+  label: string
+  href: string
+  /** The line under the label: the price (tickets only) and where the link goes */
+  detail: string
+}
+
+/** Where a link goes, for the line under its label: the host without "www.", or '' for an address that isn't one. */
+function linkHost(href: string): string {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * The links of the Quick links list: the official website, the results and the tickets, those the event has. The
+ * results come first once the event has ended. The tickets carry the event's price, which is why Details leaves
+ * it out when there is a tickets link (eventFacts).
+ */
+export function quickLinks(
+  event: Pick<ListEvent, 'link' | 'resultsLink' | 'ticketsLink' | 'price'>,
+  ended: boolean,
+): QuickLinkItem[] {
+  const links: QuickLinkItem[] = []
+  const add = (icon: QuickLinkItem['icon'], label: string, href: string | null | undefined, price?: string | null) => {
+    if (href) links.push({ icon, label, href, detail: [price?.trim(), linkHost(href)].filter(Boolean).join(' · ') })
+  }
+  add('globe', 'Official website', event.link)
+  add('trophy', 'Results', event.resultsLink)
+  add('ticket', 'Tickets', event.ticketsLink, event.price)
+  return ended ? links.sort((a, b) => Number(b.icon === 'trophy') - Number(a.icon === 'trophy')) : links
+}
+
+/**
+ * Finds the event of a page in the latest list: its fresh data, `null` when the list no longer has it (it was
+ * removed), or `undefined` when the list can't be trusted (empty), which leaves the page as built.
+ */
+export function latestFor(id: number, latest: SwimEvent[]): PageEvent | null | undefined {
+  if (latest.length === 0) return undefined
+  const found = latest.find((event) => event.id === id)
+  return found ? toPageEvent(found) : null
+}
+
+/**
+ * The address the page should show when the visitor reached it with another one: a wrong or old name after the
+ * number (`/events/17/anything`), or no name at all. `null` when the address is already right. The query and
+ * hash are kept by the caller.
+ */
+export function correctedPath(pathname: string, path: string): string | null {
+  const strip = (value: string) => value.replace(/\/+$/, '')
+  return strip(pathname) === strip(path) ? null : path
 }

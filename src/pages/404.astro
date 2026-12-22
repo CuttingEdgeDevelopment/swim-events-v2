@@ -1,22 +1,83 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
-import { Heading, Link } from 'accessible-astro-components'
 import { Icon } from 'astro-icon/components'
+import { NotFoundMessage } from '@components/not-found/NotFoundMessage'
+import { eventTiming } from '../lib/countdown'
+import { eventPath } from '../lib/event-path'
+import { weekdayRange } from '../lib/event-page'
+import { loadBuildEvents } from '../lib/events-source'
+import { flagUrl, parseLocation, shortLocation } from '../lib/locations'
+import '../styles/not-found.scss'
+
+/**
+ * The 404 page. Plain HTML with one island for the words (NotFoundMessage), which on an address under /events/
+ * says whether the event is new or removed. "Next up" is the next three events that haven't ended, as known at
+ * build time, so it costs no call.
+ */
+const { events, today } = await loadBuildEvents()
+const next = events
+  .filter((event) => eventTiming(event.dateStart, event.dateEnd, today).kind !== 'past')
+  .sort((a, b) => a.dateStart.localeCompare(b.dateStart) || a.id - b.id)
+  .slice(0, 3)
+  .map((event) => {
+    const code = parseLocation(event)?.code
+    return { event, flag: code ? flagUrl(code) : null, place: shortLocation(event), when: weekdayRange(event) }
+  })
 ---
 
-<DefaultLayout title="404" noindex>
-  <section class="my-12">
-    <div class="container">
-      <Heading level="h1">404</Heading>
+<DefaultLayout title="Page not found" noindex>
+  <div class="container">
+    <div class="lost">
+      <div class="lost__banner" aria-hidden="true">
+        {['top', 'bottom'].map((part) => (
+          <>
+            {part === 'bottom' && <p class="lost__code">404</p>}
+            <svg viewBox="0 0 320 28" class="lost__ropes" focusable="false">
+              {[6, 22].map((y) => (
+                <>
+                  <line x1="0" y1={y} x2="320" y2={y} class="lost__rope" />
+                  {Array.from({ length: 16 }, (_, i) => (
+                    <circle
+                      cx={10 + i * 20}
+                      cy={y}
+                      r="4.5"
+                      class={i % 4 < 2 ? 'lost__float' : 'lost__float lost__float--red'}
+                    />
+                  ))}
+                </>
+              ))}
+            </svg>
+          </>
+        ))}
+      </div>
+
+      <NotFoundMessage client:load />
+
+      {next.length > 0 && (
+        <section class="lost__next" aria-labelledby="lost-next">
+          <h2 id="lost-next">Next up</h2>
+          <ul>
+            {next.map(({ event, flag, place, when }) => (
+              <li>
+                <a href={eventPath(event)}>
+                  <span class="lost__name">{event.name}</span>
+                  <span class="lost__meta">
+                    {flag && <img src={flag} alt="" width="20" height="14" />}
+                    {place} · {when}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <div class="lost__back">
+        <a href="/" class="lost__button">
+          Back to all events
+          <Icon aria-hidden="true" name="lucide:arrow-right" size="1.25rem" />
+        </a>
+      </div>
     </div>
-  </section>
-  <section class="my-12">
-    <div class="space-content container">
-      <p class="text-2xl">This page does not exist.</p>
-      <Link href="/" isButton type="primary" animateOnHover animationType="nudge">
-        Back to the events
-        <Icon aria-hidden="true" name="lucide:arrow-right" size="1.5rem" />
-      </Link>
-    </div>
-  </section>
+  </div>
 </DefaultLayout>
