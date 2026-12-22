@@ -5,6 +5,7 @@
 import { rangeText } from '../components/events/format'
 import { eventTiming, formatDateRange, hasStarted, type CalendarDate } from './countdown'
 import { listLocation, shortLocation } from './locations'
+import { toListEvent, type ListEvent } from '../components/events/types'
 import type { SwimEvent } from './supabase'
 
 const COURSE_LABELS: Record<string, string> = {
@@ -105,4 +106,40 @@ export function pageDescription(
   const name = event.name.replace(/\s+/g, ' ').trim()
   const where = place ? ` in ${place}` : ''
   return `${name}${where}, ${rangeText(event.dateStart, event.dateEnd)}. Dates, course, venue, links and a live countdown, with Add to calendar and Share.`
+}
+
+/** What the page needs of an event: the list's fields plus the season of its series. Only these reach the browser. */
+export type PageEvent = ListEvent & { seriesSeason?: string | null }
+
+/** The event reduced to what its page shows, without the fields that are empty. */
+export function toPageEvent(event: SwimEvent): PageEvent {
+  const page: PageEvent = toListEvent(event)
+  if (event.seriesSeason) page.seriesSeason = event.seriesSeason
+  return page
+}
+
+/** The rows of the Details list, in order; rows without a value are left out. */
+export function eventFacts(event: PageEvent): { label: string; value: string }[] {
+  return [
+    { label: 'Course', value: courseLabel(event.course) ?? '' },
+    { label: 'Venue', value: event.venue ?? '' },
+    { label: 'Hosted by', value: event.host ?? '' },
+    { label: 'Governing body', value: federationLabel(event.federation) ?? '' },
+    { label: 'Series', value: seriesHeading(event) },
+    { label: 'Price', value: event.price ?? '' },
+  ].filter((fact) => fact.value)
+}
+
+/** The official website, results or tickets: any of them listed. */
+export const hasEventLinks = (event: Pick<ListEvent, 'link' | 'resultsLink' | 'ticketsLink'>): boolean =>
+  Boolean(event.link || event.resultsLink || event.ticketsLink)
+
+/**
+ * Finds the event of a page in the latest list: its fresh data, `null` when the list no longer has it (it was
+ * removed), or `undefined` when the list can't be trusted (empty), which leaves the page as built.
+ */
+export function latestFor(id: number, latest: SwimEvent[]): PageEvent | null | undefined {
+  if (latest.length === 0) return undefined
+  const found = latest.find((event) => event.id === id)
+  return found ? toPageEvent(found) : null
 }

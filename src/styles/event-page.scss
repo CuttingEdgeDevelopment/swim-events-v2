@@ -31,6 +31,15 @@
   font-size: var(--font-size--1);
 }
 
+.event-page__gone {
+  padding: var(--space-s) var(--space-m);
+  border: 2px solid var(--border-strong-color);
+  border-radius: var(--radius-m, 0.75rem);
+  color: var(--text-color);
+  font-size: var(--font-size-0);
+  font-weight: 600;
+}
+
 .event-head {
   display: flex;
   flex-direction: column;

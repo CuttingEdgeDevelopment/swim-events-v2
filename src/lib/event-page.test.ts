@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import type { SwimEvent } from './supabase'
 import { parseCalendarDate } from './countdown'
 import {
   courseLabel,
+  eventFacts,
+  hasEventLinks,
+  latestFor,
   endedDate,
   federationLabel,
   pageDescription,
@@ -9,6 +13,7 @@ import {
   pageTitle,
   relatedEvents,
   seriesHeading,
+  toPageEvent,
   weekdayRange,
 } from './event-page'
 
@@ -132,5 +137,60 @@ describe('dates and texts', () => {
   })
   it('describes the event in one sentence', () => {
     expect(pageDescription(sample)).toContain('World Cup Stop 1 in Budapest, Hungary, 18–20 Dec 2026.')
+  })
+})
+
+describe('page event', () => {
+  const full = {
+    id: 7,
+    name: 'World Cup Stop 1',
+    city: 'Budapest',
+    country: 'HUN',
+    dateStart: '2027-01-02',
+    dateEnd: '2027-01-04',
+    link: 'https://example.com/wc1',
+    course: 'LCM',
+    venue: 'Arena',
+    price: 'Free',
+    athletes: ['Anna'],
+    federation: { abbreviation: 'WA', name: 'World Aquatics' },
+    series: { name: 'World Cup', website: null },
+    seriesSeason: '2026/27',
+    type: 'competition',
+    ticketsLink: 'https://example.com/tickets',
+  } as SwimEvent
+
+  it('keeps the season and leaves out what is empty', () => {
+    const page = toPageEvent({ ...full, host: null, resultsLink: '' })
+    expect(page.seriesSeason).toBe('2026/27')
+    expect('host' in page).toBe(false)
+    expect('resultsLink' in page).toBe(false)
+  })
+  it('lists the rows that have a value, in order', () => {
+    expect(eventFacts(toPageEvent(full)).map((fact) => fact.label)).toEqual([
+      'Course',
+      'Venue',
+      'Governing body',
+      'Series',
+      'Price',
+    ])
+    expect(eventFacts(toPageEvent(full)).find((fact) => fact.label === 'Series')?.value).toBe('World Cup 2026/27')
+  })
+  it('knows whether any link is listed', () => {
+    expect(hasEventLinks({ link: null })).toBe(false)
+    expect(hasEventLinks({ link: '', resultsLink: 'https://example.com/r' })).toBe(true)
+  })
+
+  describe('latestFor', () => {
+    it('gives the changed event', () => {
+      const latest = latestFor(7, [{ ...full, dateStart: '2027-01-09', dateEnd: '2027-01-11' }])
+      expect(latest?.dateStart).toBe('2027-01-09')
+    })
+    it('gives null when the list no longer has the event', () => {
+      expect(latestFor(7, [{ ...full, id: 8 }])).toBeNull()
+    })
+    it('leaves the page as built when the list is empty', () => {
+      expect(latestFor(7, [])).toBeUndefined()
+    })
   })
 })

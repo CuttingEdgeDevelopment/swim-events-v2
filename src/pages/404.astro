@@ -13,6 +13,10 @@ import { Icon } from 'astro-icon/components'
   <section class="my-12">
     <div class="space-content container">
       <p class="text-2xl">This page does not exist.</p>
+      <p id="event-page-note" hidden>
+        An event added in the last day can take up to 24 hours to get its own page. Until then it is listed on the home
+        page.
+      </p>
       <Link href="/" isButton type="primary" animateOnHover animationType="nudge">
         Back to the events
         <Icon aria-hidden="true" name="lucide:arrow-right" size="1.5rem" />
@@ -20,3 +24,8 @@ import { Icon } from 'astro-icon/components'
     </div>
   </section>
 </DefaultLayout>
+
+<script is:inline>
+  // an address under /events/ is an event page that is not built (yet): say why it can take a day
+  if (location.pathname.startsWith('/events/')) document.getElementById('event-page-note').hidden = false
+</script>
