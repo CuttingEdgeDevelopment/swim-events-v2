@@ -64,7 +64,7 @@ const relatedRows = related.map((other) => {
       </a>
       <EventPageLive client:load event={pageEvent} today={today} builtAt={builtAt} path={path} />
       {event.series && relatedRows.length > 0 && (
-        <section aria-labelledby="series-heading">
+        <section class="event-series" aria-labelledby="series-heading">
           <h2 id="series-heading">
             More from{' '}
             {event.series.website ? (

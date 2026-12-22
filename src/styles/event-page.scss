@@ -40,6 +40,10 @@
   font-weight: 600;
 }
 
+.event-page[data-gone] .event-series {
+  display: none;
+}
+
 .event-head {
   display: flex;
   flex-direction: column;

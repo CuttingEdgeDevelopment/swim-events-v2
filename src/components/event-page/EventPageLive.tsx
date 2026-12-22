@@ -78,6 +78,11 @@ export function EventPageLive({
     [built.id],
   )
 
+  // a removed event shows only its notice: the list of the series below it (built into the page) is hidden
+  useEffect(() => {
+    document.querySelector('.event-page')?.toggleAttribute('data-gone', gone)
+  }, [gone])
+
   if (gone) {
     return (
       <>
