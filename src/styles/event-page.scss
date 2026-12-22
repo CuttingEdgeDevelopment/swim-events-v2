@@ -44,12 +44,25 @@
   display: none;
 }
 
-.event-series .series-link {
-  display: inline-flex;
-  vertical-align: middle;
-  margin-inline-start: var(--space-3xs);
-  // the icon is the link: no underline under it
-  text-decoration: none;
+// the heading and the icon link to the series' website beside it: the icon is the link (no underline) and its tap
+// area is 44px, with negative margins so it looks the same
+.series-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3xs);
+  margin-block-end: var(--space-2xs);
+
+  h2 {
+    margin: 0;
+  }
+
+  .series-link {
+    display: inline-flex;
+    margin: -13px;
+    margin-inline-start: calc(var(--space-3xs) - 13px);
+    padding: 13px;
+    text-decoration: none;
+  }
 }
 
 .event-head {

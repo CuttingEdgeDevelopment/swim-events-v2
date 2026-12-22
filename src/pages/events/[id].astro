@@ -65,16 +65,18 @@ const relatedRows = related.map((other) => {
       <EventPageLive client:load event={pageEvent} today={today} builtAt={builtAt} path={path} />
       {event.series && relatedRows.length > 0 && (
         <section class="event-series" aria-labelledby="series-heading">
-          <h2 id="series-heading">
-            More from {event.series.name}
-            {seasonSuffix && ` ${seasonSuffix}`}
+          <div class="series-heading">
+            <h2 id="series-heading">
+              More from {event.series.name}
+              {seasonSuffix && ` ${seasonSuffix}`}
+            </h2>
             {event.series.website && (
               <a class="series-link" href={event.series.website} target="_blank" rel="noopener noreferrer">
                 <Icon aria-hidden="true" name="lucide:external-link" size="1.1rem" />
                 <span class="sr-only">Website of {event.series.name} (opens in new tab)</span>
               </a>
             )}
-          </h2>
+          </div>
           <ul class="series-list">
             {relatedRows.map((row) => (
               <li>

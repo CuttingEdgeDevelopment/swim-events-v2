@@ -1,6 +1,8 @@
 # Once a day, load the events the same way the site does (through the `events` Edge Function,
 # since the table itself is closed to visitors). If that fails, open (or comment on)
-# an issue assigned to the site owner, and close it again once events load.
+# an issue assigned to the site owner, and close it again once events load. It also opens an issue, once, when the
+# site has 700 events: the home page writes every event into its HTML, and the size check
+# (scripts/check-size.mjs) allows 100 KB of it, which is reached at about 1,060 events.
 name: Events check
 
 on:
@@ -16,6 +18,8 @@ concurrency:
 
 env:
   ISSUE_TITLE: Events failed to load
+  SIZE_ISSUE_TITLE: Home page is nearing its size limit
+  WARN_AT: 700
   OWNER: nicolasmesser
 
 jobs:
@@ -41,6 +45,8 @@ jobs:
             elif [ "$(jq length body.json)" = 0 ]; then
               # An empty answer means something changed on the database side, since the site never has zero events
               problem="Supabase answered, but returned no events."
+            else
+              echo "count=$(jq length body.json)" >> "$GITHUB_OUTPUT"
             fi
           fi
           if [ -n "$problem" ]; then
@@ -68,3 +74,19 @@ jobs:
           elif [ -n "$issue" ]; then
             gh issue close "$issue" --comment "Events load again. [Check run]($RUN_URL)"
           fi
+
+      - name: Size warning
+        if: steps.load.outputs.count != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COUNT: ${{ steps.load.outputs.count }}
+        run: |
+          [ "$COUNT" -ge "$WARN_AT" ] || exit 0
+          # one issue is enough: it stays open until the owner closes it
+          issue=$(gh issue list --state all --search "in:title \"$SIZE_ISSUE_TITLE\"" --json number,title \
+            --jq "map(select(.title == env.SIZE_ISSUE_TITLE)) | .[0].number // empty")
+          [ -z "$issue" ] || exit 0
+          gh issue create --title "$SIZE_ISSUE_TITLE" --assignee "$OWNER" --body "The site has $COUNT events. The home page writes every event into its HTML (about 0.08 KB gzip each), and the size check in CI allows 100 KB of it, which is reached at about 1,060 events: after that, pull requests fail the size check.
+
+          Options: raise the limit on purpose (LIMITS in \`scripts/check-size.mjs\`), or stop putting old events into the page and load them only when the Past tab is opened (see the plan, R6 notes on old events)."
