@@ -126,13 +126,46 @@ export function eventFacts(event: PageEvent): { label: string; value: string }[]
     { label: 'Hosted by', value: event.host ?? '' },
     { label: 'Governing body', value: federationLabel(event.federation) ?? '' },
     { label: 'Series', value: seriesHeading(event) },
-    { label: 'Price', value: event.price ?? '' },
+    // with a tickets link the price is on that link (quickLinks), not twice
+    { label: 'Price', value: event.ticketsLink ? '' : (event.price ?? '') },
   ].filter((fact) => fact.value)
 }
 
-/** The official website, results or tickets: any of them listed. */
-export const hasEventLinks = (event: Pick<ListEvent, 'link' | 'resultsLink' | 'ticketsLink'>): boolean =>
-  Boolean(event.link || event.resultsLink || event.ticketsLink)
+export type QuickLinkItem = {
+  icon: 'globe' | 'trophy' | 'ticket'
+  label: string
+  href: string
+  /** The line under the label: the price (tickets only) and where the link goes */
+  detail: string
+}
+
+/** Where a link goes, for the line under its label: the host without "www.", or '' for an address that isn't one. */
+function linkHost(href: string): string {
+  try {
+    return new URL(href).hostname.replace(/^www\./, '')
+  } catch {
+    return ''
+  }
+}
+
+/**
+ * The links of the Quick links list: the official website, the results and the tickets, those the event has. The
+ * results come first once the event has ended. The tickets carry the event's price, which is why Details leaves
+ * it out when there is a tickets link (eventFacts).
+ */
+export function quickLinks(
+  event: Pick<ListEvent, 'link' | 'resultsLink' | 'ticketsLink' | 'price'>,
+  ended: boolean,
+): QuickLinkItem[] {
+  const links: QuickLinkItem[] = []
+  const add = (icon: QuickLinkItem['icon'], label: string, href: string | null | undefined, price?: string | null) => {
+    if (href) links.push({ icon, label, href, detail: [price?.trim(), linkHost(href)].filter(Boolean).join(' · ') })
+  }
+  add('globe', 'Official website', event.link)
+  add('trophy', 'Results', event.resultsLink)
+  add('ticket', 'Tickets', event.ticketsLink, event.price)
+  return ended ? links.sort((a, b) => Number(b.icon === 'trophy') - Number(a.icon === 'trophy')) : links
+}
 
 /**
  * Finds the event of a page in the latest list: its fresh data, `null` when the list no longer has it (it was

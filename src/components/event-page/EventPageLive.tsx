@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'preact/hooks'
 import { autoRefresh } from '../../lib/auto-refresh'
 import type { CalendarDate } from '../../lib/countdown'
-import { correctedPath, eventFacts, hasEventLinks, latestFor, type PageEvent } from '../../lib/event-page'
+import { correctedPath, eventFacts, latestFor, type PageEvent } from '../../lib/event-page'
 import { fetchEvents } from '../../lib/supabase'
 import { EventButtons } from './EventButtons'
+import { QuickLinks } from './QuickLinks'
 import { EventHeader } from './EventHeader'
 
 /** The Details list: course, venue, host and the rest, and the featured athletes as tags. Empty rows are left out. */
@@ -103,7 +104,7 @@ export function EventPageLive({
     <>
       <EventHeader event={event} today={today} builtAt={builtAt} />
       <EventButtons event={event} today={today} path={path} />
-      {!hasEventLinks(event) && <p class="event-page__note">No website has been listed for this event yet.</p>}
+      <QuickLinks event={event} today={today} />
       <Details event={event} />
     </>
   )

@@ -5,7 +5,7 @@ import {
   correctedPath,
   courseLabel,
   eventFacts,
-  hasEventLinks,
+  quickLinks,
   latestFor,
   endedDate,
   federationLabel,
@@ -173,13 +173,13 @@ describe('page event', () => {
       'Venue',
       'Governing body',
       'Series',
-      'Price',
     ])
     expect(eventFacts(toPageEvent(full)).find((fact) => fact.label === 'Series')?.value).toBe('World Cup 2026/27')
   })
-  it('knows whether any link is listed', () => {
-    expect(hasEventLinks({ link: null })).toBe(false)
-    expect(hasEventLinks({ link: '', resultsLink: 'https://example.com/r' })).toBe(true)
+  it('lists the price in Details only when there is no tickets link to carry it', () => {
+    expect(eventFacts(toPageEvent(full)).some((fact) => fact.label === 'Price')).toBe(false)
+    const noTickets = toPageEvent({ ...full, ticketsLink: null })
+    expect(eventFacts(noTickets).find((fact) => fact.label === 'Price')?.value).toBe('Free')
   })
 
   describe('latestFor', () => {
@@ -206,5 +206,37 @@ describe('correctedPath', () => {
     expect(correctedPath('/events/175/anything', path)).toBe(path)
     expect(correctedPath('/events/175/old-name/', path)).toBe(path)
     expect(correctedPath('/events/175/', path)).toBe(path)
+  })
+})
+
+describe('quickLinks', () => {
+  const links = {
+    link: 'https://www.example.com/wc',
+    resultsLink: 'https://results.example.com/wc',
+    ticketsLink: 'https://tickets.example.com/wc',
+    price: '€30.00',
+  }
+
+  it('lists the website, results and tickets that the event has, with where each goes', () => {
+    expect(quickLinks(links, false)).toEqual([
+      { icon: 'globe', label: 'Official website', href: links.link, detail: 'example.com' },
+      { icon: 'trophy', label: 'Results', href: links.resultsLink, detail: 'results.example.com' },
+      { icon: 'ticket', label: 'Tickets', href: links.ticketsLink, detail: '€30.00 · tickets.example.com' },
+    ])
+  })
+
+  it('puts the results first once the event has ended', () => {
+    expect(quickLinks(links, true).map((link) => link.label)).toEqual(['Results', 'Official website', 'Tickets'])
+  })
+
+  it('leaves out links the event does not have, and shows the price only on the tickets', () => {
+    expect(quickLinks({ link: links.link, price: '€30.00' }, false)).toEqual([
+      { icon: 'globe', label: 'Official website', href: links.link, detail: 'example.com' },
+    ])
+    expect(quickLinks({ link: null }, false)).toEqual([])
+  })
+
+  it('shows no host for an address that is not a link', () => {
+    expect(quickLinks({ link: 'not a link' }, false)[0]?.detail).toBe('')
   })
 })
