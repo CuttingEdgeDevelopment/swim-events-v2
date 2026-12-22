@@ -143,3 +143,13 @@ export function latestFor(id: number, latest: SwimEvent[]): PageEvent | null | u
   const found = latest.find((event) => event.id === id)
   return found ? toPageEvent(found) : null
 }
+
+/**
+ * The address the page should show when the visitor reached it with another one: a wrong or old name after the
+ * number (`/events/17/anything`), or no name at all. `null` when the address is already right. The query and
+ * hash are kept by the caller.
+ */
+export function correctedPath(pathname: string, path: string): string | null {
+  const strip = (value: string) => value.replace(/\/+$/, '')
+  return strip(pathname) === strip(path) ? null : path
+}

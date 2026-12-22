@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { SwimEvent } from './supabase'
 import { parseCalendarDate } from './countdown'
 import {
+  correctedPath,
   courseLabel,
   eventFacts,
   hasEventLinks,
@@ -192,5 +193,18 @@ describe('page event', () => {
     it('leaves the page as built when the list is empty', () => {
       expect(latestFor(7, [])).toBeUndefined()
     })
+  })
+})
+
+describe('correctedPath', () => {
+  const path = '/events/175/world-cup-stop-3'
+  it('has nothing to correct at the right address, with or without a trailing slash', () => {
+    expect(correctedPath(path, path)).toBeNull()
+    expect(correctedPath(`${path}/`, path)).toBeNull()
+  })
+  it('gives the right address for a wrong name, an old name or no name', () => {
+    expect(correctedPath('/events/175/anything', path)).toBe(path)
+    expect(correctedPath('/events/175/old-name/', path)).toBe(path)
+    expect(correctedPath('/events/175/', path)).toBe(path)
   })
 })

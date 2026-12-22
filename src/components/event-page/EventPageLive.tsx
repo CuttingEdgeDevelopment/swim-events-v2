@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks'
 import { autoRefresh } from '../../lib/auto-refresh'
 import type { CalendarDate } from '../../lib/countdown'
-import { eventFacts, hasEventLinks, latestFor, type PageEvent } from '../../lib/event-page'
+import { correctedPath, eventFacts, hasEventLinks, latestFor, type PageEvent } from '../../lib/event-page'
 import { fetchEvents } from '../../lib/supabase'
 import { EventButtons } from './EventButtons'
 import { EventHeader } from './EventHeader'
@@ -59,6 +59,12 @@ export function EventPageLive({
 }) {
   const [event, setEvent] = useState(built)
   const [gone, setGone] = useState(false)
+
+  // A wrong or old name after the number shows the right address in the bar, without reloading
+  useEffect(() => {
+    const right = correctedPath(location.pathname, path)
+    if (right) history.replaceState(history.state, '', `${right}${location.search}${location.hash}`)
+  }, [path])
 
   useEffect(
     () =>
