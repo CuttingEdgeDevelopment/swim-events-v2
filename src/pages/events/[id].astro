@@ -66,16 +66,14 @@ const relatedRows = related.map((other) => {
       {event.series && relatedRows.length > 0 && (
         <section class="event-series" aria-labelledby="series-heading">
           <h2 id="series-heading">
-            More from{' '}
-            {event.series.website ? (
-              <a href={event.series.website} target="_blank" rel="noopener noreferrer">
-                {event.series.name}
-                <span class="sr-only"> (opens in new tab)</span>
-              </a>
-            ) : (
-              event.series.name
-            )}
+            More from {event.series.name}
             {seasonSuffix && ` ${seasonSuffix}`}
+            {event.series.website && (
+              <a class="series-link" href={event.series.website} target="_blank" rel="noopener noreferrer">
+                <Icon aria-hidden="true" name="lucide:external-link" size="1.1rem" />
+                <span class="sr-only">Website of {event.series.name} (opens in new tab)</span>
+              </a>
+            )}
           </h2>
           <ul class="series-list">
             {relatedRows.map((row) => (

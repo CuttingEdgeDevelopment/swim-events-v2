@@ -44,6 +44,14 @@
   display: none;
 }
 
+.event-series .series-link {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: var(--space-3xs);
+  // the icon is the link: no underline under it
+  text-decoration: none;
+}
+
 .event-head {
   display: flex;
   flex-direction: column;
@@ -225,6 +233,9 @@
 
 // the same height and padding as the other buttons; the chevron is for a menu this button does not open
 .event-btns add-to-calendar-button::part(atcb-button) {
+  box-sizing: border-box;
+  border-width: 2px;
+  padding-block: 0;
   padding-inline: var(--space-s);
   min-block-size: 44px;
   font-size: 1rem;
