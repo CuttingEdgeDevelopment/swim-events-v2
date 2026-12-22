@@ -8,8 +8,10 @@
  * - `official_link`: a click on an event's name, which opens the organiser's website
  * - `add_to_calendar`: a click that opens the "Add to calendar" list
  * - `share`: a share, with `method` native (the browser's share sheet), copy, whatsapp or email
+ * - `page_not_found`: the 404 page was shown, with `path` (the address, without query or hash) and `case`: new (an
+ *   event without a page yet), gone (a removed event) or other
  *
- * Each carries `event_id` and `event_name` as metadata. Event names are public data.
+ * The first three carry `event_id` and `event_name` as metadata. Event names are public data.
  */
 
 export type Metadata = Record<string, string | number | boolean>
