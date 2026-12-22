@@ -15,13 +15,15 @@ export function lostEventId(pathname: string): number | null {
 
 /**
  * Tells the two cases of an event address apart with the latest list: the event is in it (approved after the last
- * build, so its page comes with the next one) or it is not (removed). An empty list can't be trusted, so it says
- * nothing.
+ * build, so its page comes with the next one) or it is not (removed). Numbers are handed out in order, so a number
+ * above every number in the list may never have existed: that is not said to be removed. An empty list can't be
+ * trusted, so it says nothing.
  */
 export function lostCase(id: number, latest: Pick<SwimEvent, 'id' | 'name'>[]): Lost {
   if (latest.length === 0) return { kind: 'other' }
   const found = latest.find((event) => event.id === id)
-  return found ? { kind: 'new', id, name: found.name } : { kind: 'gone' }
+  if (found) return { kind: 'new', id, name: found.name }
+  return id < Math.max(...latest.map((event) => event.id)) ? { kind: 'gone' } : { kind: 'other' }
 }
 
 /** The address for the event count: the path only (no query or hash), short enough to stay readable. */

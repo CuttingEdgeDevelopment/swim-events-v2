@@ -27,8 +27,12 @@ describe('lostCase', () => {
     expect(lostCase(2, latest)).toEqual({ kind: 'new', id: 2, name: 'World Cup Stop 1' })
   })
 
-  it('is gone when the latest list does not have it', () => {
-    expect(lostCase(99, latest)).toEqual({ kind: 'gone' })
+  it('is gone when the number is below the newest one and the latest list does not have it', () => {
+    expect(lostCase(3, [...latest, { id: 5, name: 'Last' }])).toEqual({ kind: 'gone' })
+  })
+
+  it('does not call a number above every listed one removed: it may never have existed', () => {
+    expect(lostCase(99, latest)).toEqual({ kind: 'other' })
   })
 
   it('says nothing when the list is empty', () => {
