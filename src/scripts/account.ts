@@ -1,7 +1,8 @@
 import { auth, loadProfile } from '../lib/auth'
-import { dateRangeSeparator, formatDateRange } from '../lib/countdown'
+import { dateRangeSeparator, formatDateRange, localToday } from '../lib/countdown'
 import { listLocation } from '../lib/locations'
 import { CONTACT_EMAIL, shortDate } from '../lib/submission'
+import { pageMayBeMissing, progressSteps, stepDate, type ProgressStep } from '../lib/submission-progress'
 import type { SwimEvent } from '../lib/supabase'
 import { isBusy, setBusy, showNotice } from './form-errors'
 import { handleSignInLink, initSignIn, type SignIn } from './sign-in'
@@ -20,24 +21,52 @@ type Submission = {
   status: 'pending' | 'approved' | 'rejected' | 'spam' | 'withdrawn'
   review_note: string | null
   created_at: string
+  reviewed_at: string | null
 }
 
-const STATUS = {
-  pending: { label: 'Waiting for review', tone: 'info', icon: 'clock' },
-  approved: { label: 'Published', tone: 'done', icon: 'check' },
-  rejected: { label: 'Not accepted', tone: 'problem', icon: 'x' },
-  spam: { label: 'Not accepted', tone: 'problem', icon: 'x' },
-  withdrawn: { label: 'Withdrawn', tone: 'plain', icon: null },
-} as const
-
-const ICONS = {
-  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  check: '<path d="M20 6 9 17l-5-5"/>',
-  x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+const STEP_TEXT: Record<ProgressStep['state'], string> = {
+  done: 'done',
+  current: 'current step',
+  declined: 'current step',
+  upcoming: 'not reached yet',
 }
 
-function icon(name: keyof typeof ICONS): string {
-  return `<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[name]}</svg>`
+/** The three-part bar with its labels and dates below (see submission-progress.ts). */
+function progress(submission: Submission & { status: 'pending' | 'approved' | 'rejected' }): HTMLElement {
+  const list = document.createElement('ol')
+  list.className = 'progress'
+  list.setAttribute('aria-label', `Progress of ${submission.name}`)
+  list.append(
+    ...progressSteps(submission).map((step) => {
+      const item = document.createElement('li')
+      item.className = `progress__step progress__step--${step.state}`
+      if (step.state === 'current' || step.state === 'declined') item.setAttribute('aria-current', 'step')
+      const label = document.createElement('span')
+      label.className = 'progress__label'
+      label.textContent = step.label
+      // the colour of the bar says the same, so this is for screen readers only
+      const state = document.createElement('span')
+      state.className = 'sr-only'
+      state.textContent = `, ${STEP_TEXT[step.state]}`
+      item.append(label, state)
+      // only the waiting step has no date and is the current one
+      if (step.state === 'current' && !step.date) {
+        const now = document.createElement('span')
+        now.className = 'progress__date'
+        now.textContent = 'now'
+        item.append(now)
+      }
+      if (step.date) {
+        const time = document.createElement('time')
+        time.className = 'progress__date'
+        time.dateTime = step.date
+        time.textContent = stepDate(step.date, localToday())
+        item.append(time)
+      }
+      return item
+    }),
+  )
+  return list
 }
 
 /** The dates as <time> elements, as on the event cards: "14–15 Nov 2026". */
@@ -55,6 +84,14 @@ function dates(event: Pick<SwimEvent, 'dateStart' | 'dateEnd'>): Node[] {
     document.createTextNode(dateRangeSeparator(range)),
     time(event.dateEnd, range.end),
   ]
+}
+
+/** Tells apart the buttons of several submissions for screen readers. */
+function hiddenName(submission: Submission): HTMLElement {
+  const hidden = document.createElement('span')
+  hidden.className = 'sr-only'
+  hidden.textContent = ` ${submission.name}`
+  return hidden
 }
 
 function plural(count: number, word: string): string {
@@ -96,7 +133,6 @@ export function initAccount(): void {
 
     list.replaceChildren(
       ...submissions.map((submission) => {
-        const status = STATUS[submission.status]
         const item = document.createElement('li')
         item.className = 'submission'
 
@@ -106,19 +142,33 @@ export function initAccount(): void {
         heading.textContent = submission.kind === 'claim' ? `Claim: ${submission.name}` : submission.name
         const meta = document.createElement('p')
         meta.className = 'muted'
-        meta.append(
-          `${listLocation(submission)} · `,
-          ...dates(submission),
-          ` · sent ${shortDate(submission.created_at)}`,
-        )
-        if (submission.status === 'approved' && submission.kind === 'new') {
+        meta.append(`${listLocation(submission)} · `, ...dates(submission))
+        text.append(heading, meta)
+        item.append(text)
+
+        const { status } = submission
+        if (status === 'pending' || status === 'approved' || status === 'rejected') {
+          text.append(progress({ ...submission, status }))
+        } else {
+          meta.append(` · sent ${shortDate(submission.created_at)}`)
+          const badge = document.createElement('span')
+          badge.className = 'badge badge--plain'
+          badge.textContent = 'Withdrawn'
+          item.append(badge)
+        }
+
+        if (status === 'approved' && submission.kind === 'new') {
+          const line = document.createElement('p')
           const link = document.createElement('a')
           link.href = `/?q=${encodeURIComponent(submission.name)}`
           link.textContent = 'See it on the site'
-          meta.append(' · ', link)
+          if (pageMayBeMissing(submission.reviewed_at, new Date())) {
+            line.append('It’s listed now. Its own event page can take up to 24 hours to appear. ')
+          }
+          line.append(link)
+          text.append(line)
         }
-        text.append(heading, meta)
-        if (submission.review_note && submission.status !== 'pending') {
+        if (submission.review_note && status !== 'pending') {
           const note = document.createElement('p')
           const label = document.createElement('strong')
           label.textContent = 'Note from the reviewer: '
@@ -126,23 +176,23 @@ export function initAccount(): void {
           text.append(note)
         }
 
-        const badge = document.createElement('span')
-        badge.className = `badge badge--${status.tone}`
-        badge.innerHTML = status.icon ? icon(status.icon) : ''
-        badge.append(submission.status === 'approved' && submission.kind === 'claim' ? 'Linked to you' : status.label)
-        item.append(text, badge)
-
-        if (submission.status === 'pending') {
+        if (status === 'pending') {
           const withdraw = document.createElement('button')
           withdraw.type = 'button'
           withdraw.className = 'button button--secondary button--small'
           withdraw.innerHTML = '<span data-label>Withdraw</span>'
-          const hidden = document.createElement('span')
-          hidden.className = 'sr-only'
-          hidden.textContent = ` ${submission.name}`
-          withdraw.append(hidden)
+          withdraw.append(hiddenName(submission))
           withdraw.addEventListener('click', () => withdrawSubmission(submission, withdraw))
           item.append(withdraw)
+        }
+        // only a new event: a claim is made again from the submit form's list of similar events
+        if (status === 'rejected' && submission.kind === 'new') {
+          const fix = document.createElement('a')
+          fix.className = 'button button--secondary button--small'
+          fix.href = `/submit?from=${submission.id}`
+          fix.textContent = 'Fix and resubmit'
+          fix.append(hiddenName(submission))
+          item.append(fix)
         }
         return item
       }),
@@ -203,7 +253,9 @@ export function initAccount(): void {
         loadProfile(),
         auth
           .from('event_submissions')
-          .select('id, kind, event_id, name, city, country, dateStart, dateEnd, status, review_note, created_at')
+          .select(
+            'id, kind, event_id, name, city, country, dateStart, dateEnd, status, review_note, created_at, reviewed_at',
+          )
           .neq('status', 'spam')
           .order('created_at', { ascending: false }),
         auth.from('event_owners').select('events(*)'),

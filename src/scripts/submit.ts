@@ -4,6 +4,7 @@ import { COUNTRIES } from '../lib/countries'
 import { listLocation } from '../lib/locations'
 import {
   earliestStart,
+  fieldsFromSubmission,
   isClaimable,
   latestEnd,
   latestStart,
@@ -16,6 +17,8 @@ import {
   validateOrganiser,
   validateSubmission,
   type FieldError,
+  type FieldName,
+  type StoredSubmission,
   type SubmissionFields,
 } from '../lib/submission'
 import { fetchEvents, type SwimEvent } from '../lib/supabase'
@@ -291,7 +294,7 @@ export function initSubmit(): void {
       : 'is now waiting for review.'
     field('done-after').textContent = details.claim
       ? 'Once it’s confirmed, the event is linked to your account.'
-      : 'Once it’s approved, it appears on the site straight away.'
+      : 'Once it’s approved, it’s listed right away. Its own event page can take up to 24 hours to appear.'
     field('done-email').textContent = email
     waiting += 1
     updateWaitingLine()
@@ -374,6 +377,49 @@ export function initSubmit(): void {
     showSuccess({ name: event.name, place: listLocation(event), dates: dateText(event), claim: true })
   }
 
+  /**
+   * "Fix and resubmit" on the Account page links to /submit?from=<id>: fill the form with that
+   * submission. Row-level security only returns the signed-in organiser's own rows. Sending it
+   * makes a new submission; the old one is not changed.
+   */
+  async function fillFromRejected(listsLoaded: Promise<unknown>): Promise<boolean> {
+    const url = new URL(location.href)
+    const id = url.searchParams.get('from')
+    if (!id) return false
+    url.searchParams.delete('from')
+    history.replaceState(history.state, '', url)
+
+    const { data, error } = await auth
+      .from('event_submissions')
+      .select('*')
+      .eq('id', id)
+      .eq('kind', 'new')
+      .eq('status', 'rejected')
+      .maybeSingle<StoredSubmission & { review_note: string | null }>()
+    const notice = field('prefill-notice')
+    notice.hidden = false
+    if (error || !data) {
+      notice.textContent = 'We couldn’t load your earlier submission. You can fill in the event below.'
+      return false
+    }
+
+    // the dropdowns need their options before a value can be chosen
+    await listsLoaded
+    const fields = fieldsFromSubmission(data)
+    for (const [name, input] of Object.entries(inputs) as [FieldName, (typeof inputs)[keyof typeof inputs]][]) {
+      if (name !== 'organiser') input.value = fields[name] as string
+    }
+    inputs.organiser.checked = false
+    const optional: FieldName[] = ['course', 'startTime', 'venue', 'host', 'federationId', 'seriesId', 'resultsLink']
+    optional.push('price', 'ticketsLink', 'athletes')
+    if (optional.some((name) => fields[name])) field<HTMLDetailsElement>('more-details').open = true
+    notice.textContent = `Filled in from the submission we didn’t accept.${
+      data.review_note ? ` Our note: “${data.review_note}”` : ''
+    } Check the details, tick the box at the end and send it again.`
+    updateNoteCount()
+    return true
+  }
+
   async function loadSignedIn(fromSignIn: boolean): Promise<void> {
     const { data } = await auth.auth.getSession()
     const session = data.session
@@ -410,8 +456,11 @@ export function initSubmit(): void {
     }
 
     // the lists only fill the optional dropdowns, so the form doesn't wait for them
-    void fillList(inputs.federationId, 'federations', (row) => `${row.name} (${row.abbreviation})`)
-    void fillList(inputs.seriesId, 'series', (row) => row.name)
+    const listsLoaded = Promise.all([
+      fillList(inputs.federationId, 'federations', (row) => `${row.name} (${row.abbreviation})`),
+      fillList(inputs.seriesId, 'series', (row) => row.name),
+    ])
+    await fillFromRejected(listsLoaded)
     setDateLimits()
     updateWaitingLine()
     updateDuplicates()
@@ -469,6 +518,7 @@ export function initSubmit(): void {
   $('[data-action="another"]').addEventListener('click', () => {
     const { role, organiser } = values()
     form.reset()
+    field('prefill-notice').hidden = true
     // the same person usually sends several events in the same role
     inputs.role.value = role
     inputs.organiser.checked = organiser
