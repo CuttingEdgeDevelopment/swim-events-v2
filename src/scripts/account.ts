@@ -1,5 +1,6 @@
 import { auth, loadProfile } from '../lib/auth'
 import { dateRangeSeparator, formatDateRange, localToday } from '../lib/countdown'
+import { clearDraft } from '../lib/draft'
 import { listLocation } from '../lib/locations'
 import { CONTACT_EMAIL, shortDate } from '../lib/submission'
 import { pageMayBeMissing, progressSteps, stepDate, type ProgressStep } from '../lib/submission-progress'
@@ -289,6 +290,7 @@ export function initAccount(): void {
 
   $('[data-action="sign-out"]').addEventListener('click', async () => {
     await auth.auth.signOut({ scope: 'local' })
+    clearDraft()
     show('signed-out')
     $('#signin-heading').focus()
   })
@@ -339,6 +341,7 @@ export function initAccount(): void {
     dialog.close()
     // the account is gone, so only the session stored in this browser is left to clear
     await auth.auth.signOut({ scope: 'local' })
+    clearDraft()
     show('deleted')
     $('#deleted-heading').focus()
   })
