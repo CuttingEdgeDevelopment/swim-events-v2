@@ -1,6 +1,7 @@
 import { auth, loadProfile } from '../lib/auth'
 import { dateRangeSeparator, formatDateRange, isoDate, localToday } from '../lib/countdown'
 import { COUNTRIES } from '../lib/countries'
+import { clearDraft, loadDraft, saveDraft, type Draft, type DraftFields } from '../lib/draft'
 import { listLocation } from '../lib/locations'
 import {
   earliestStart,
@@ -85,8 +86,12 @@ export function initSubmit(): void {
   let signIn: SignIn
   let events: SwimEvent[] = []
   let email = ''
+  let userId = ''
+  // nothing is saved until an earlier draft has been restored, so it can't be overwritten first
+  let draftReady = false
+  let draftTimer: number | undefined
   let waiting = 0
-  let idempotencyKey = crypto.randomUUID()
+  let idempotencyKey: string = crypto.randomUUID()
   // set when the session ran out while sending, so the form is sent again after signing in
   let resend: (() => void) | null = null
 
@@ -297,6 +302,7 @@ export function initSubmit(): void {
       : 'Once it’s approved, it’s listed right away. Its own event page can take up to 24 hours to appear.'
     field('done-email').textContent = email
     waiting += 1
+    dropDraft()
     updateWaitingLine()
     idempotencyKey = crypto.randomUUID()
     show('success')
@@ -377,6 +383,42 @@ export function initSubmit(): void {
     showSuccess({ name: event.name, place: listLocation(event), dates: dateText(event), claim: true })
   }
 
+  /** Puts values into the form and opens the optional details if any of them is set. */
+  function fill(fields: DraftFields): void {
+    for (const [name, input] of Object.entries(inputs) as [FieldName, (typeof inputs)[keyof typeof inputs]][]) {
+      if (name !== 'organiser') input.value = fields[name] ?? ''
+    }
+    inputs.organiser.checked = false
+    const optional = ['course', 'startTime', 'venue', 'host', 'federationId', 'seriesId', 'resultsLink'] as const
+    if ([...optional, 'price', 'ticketsLink', 'athletes'].some((name) => fields[name as keyof DraftFields])) {
+      field<HTMLDetailsElement>('more-details').open = true
+    }
+  }
+
+  function storeDraft(): void {
+    window.clearTimeout(draftTimer)
+    if (!draftReady) return
+    const { organiser, ...fields } = values()
+    void organiser // a declaration, never saved
+    saveDraft({ userId, savedAt: Date.now(), idempotencyKey, fields })
+  }
+
+  /** Forgets the draft, after sending or on request. */
+  function dropDraft(): void {
+    window.clearTimeout(draftTimer)
+    clearDraft()
+    field('draft-notice').hidden = true
+  }
+
+  async function restoreDraft(draft: Draft, listsLoaded: Promise<unknown>): Promise<void> {
+    await listsLoaded
+    fill(draft.fields)
+    idempotencyKey = draft.idempotencyKey
+    field('draft-date').textContent = shortDate(new Date(draft.savedAt).toISOString())
+    field('draft-notice').hidden = false
+    updateNoteCount()
+  }
+
   /**
    * "Fix and resubmit" on the Account page links to /submit?from=<id>: fill the form with that
    * submission. Row-level security only returns the signed-in organiser's own rows. Sending it
@@ -403,16 +445,17 @@ export function initSubmit(): void {
       return false
     }
 
+    // a draft typed earlier would be lost
+    if (loadDraft(userId) && !window.confirm('Replace your unsent draft with the submission we didn’t accept?')) {
+      notice.hidden = true
+      return false
+    }
+
     // the dropdowns need their options before a value can be chosen
     await listsLoaded
-    const fields = fieldsFromSubmission(data)
-    for (const [name, input] of Object.entries(inputs) as [FieldName, (typeof inputs)[keyof typeof inputs]][]) {
-      if (name !== 'organiser') input.value = fields[name] as string
-    }
-    inputs.organiser.checked = false
-    const optional: FieldName[] = ['course', 'startTime', 'venue', 'host', 'federationId', 'seriesId', 'resultsLink']
-    optional.push('price', 'ticketsLink', 'athletes')
-    if (optional.some((name) => fields[name])) field<HTMLDetailsElement>('more-details').open = true
+    fill(fieldsFromSubmission(data))
+    idempotencyKey = crypto.randomUUID()
+    field('draft-notice').hidden = true
     notice.textContent = `Filled in from the submission we didn’t accept.${
       data.review_note ? ` Our note: “${data.review_note}”` : ''
     } Check the details, tick the box at the end and send it again.`
@@ -428,6 +471,16 @@ export function initSubmit(): void {
       return
     }
     email = session.user.email ?? ''
+    // signing in again after the session ran out keeps what is in the form
+    const sameUser = userId === session.user.id
+    if (userId && !sameUser) {
+      // someone else signed in: nothing typed by the previous account may stay
+      form.reset()
+      updateNoteCount()
+      idempotencyKey = crypto.randomUUID()
+      resend = null
+    }
+    userId = session.user.id
     field('user-email').textContent = email
 
     try {
@@ -460,7 +513,15 @@ export function initSubmit(): void {
       fillList(inputs.federationId, 'federations', (row) => `${row.name} (${row.abbreviation})`),
       fillList(inputs.seriesId, 'series', (row) => row.name),
     ])
-    await fillFromRejected(listsLoaded)
+    if (!draftReady || !sameUser) {
+      draftReady = false
+      if (!(await fillFromRejected(listsLoaded))) {
+        const draft = loadDraft(userId)
+        if (draft) await restoreDraft(draft, listsLoaded)
+      }
+      draftReady = true
+      storeDraft()
+    }
     setDateLimits()
     updateWaitingLine()
     updateDuplicates()
@@ -478,7 +539,30 @@ export function initSubmit(): void {
 
   form.addEventListener('submit', (event) => {
     event.preventDefault()
+    storeDraft()
     sendEvent()
+  })
+  // saved while typing, and once more when the page is left
+  for (const type of ['input', 'change']) {
+    form.addEventListener(type, () => {
+      window.clearTimeout(draftTimer)
+      draftTimer = window.setTimeout(storeDraft, 300)
+    })
+  }
+  window.addEventListener('pagehide', () => {
+    // only while the form is in use, so a sent or signed-out form isn't saved again
+    if (!form.hidden) storeDraft()
+  })
+  $('[data-action="clear-draft"]').addEventListener('click', () => {
+    form.reset()
+    dropDraft()
+    idempotencyKey = crypto.randomUUID()
+    resetMessages()
+    updateNoteCount()
+    setDateLimits()
+    updateDuplicates()
+    sendStatus.textContent = 'Draft cleared.'
+    $('#form-heading').focus()
   })
   inputs.dateStart.addEventListener('change', () => {
     // a one-day event is the most common, so the last day follows the first
@@ -510,6 +594,12 @@ export function initSubmit(): void {
 
   $('[data-action="sign-out"]').addEventListener('click', async () => {
     await auth.auth.signOut({ scope: 'local' })
+    // a shared computer must not keep the draft
+    draftReady = false
+    dropDraft()
+    form.reset()
+    updateNoteCount()
+    userId = ''
     email = ''
     show('signed-out')
     $('#signin-heading').focus()

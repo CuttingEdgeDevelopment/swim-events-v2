@@ -95,6 +95,12 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           <div class="error-summary" data-field="summary" tabindex="-1" hidden></div>
           <div class="notice notice--error" data-field="send-notice" role="alert" hidden></div>
           <div class="notice notice--info" data-field="prefill-notice" role="status" hidden></div>
+          <div class="notice notice--info" data-field="draft-notice" hidden>
+            <p>
+              We restored your unsent draft from <span data-field="draft-date"></span>.
+              <button type="button" class="link-button" data-action="clear-draft">Clear draft</button>
+            </p>
+          </div>
 
           <h2 id="form-heading" tabindex="-1">Competition details</h2>
 
