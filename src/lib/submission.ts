@@ -194,6 +194,56 @@ export function validateSubmission(fields: SubmissionFields, today: CalendarDate
   return errors
 }
 
+/** A stored submission, as far as it can be put back into the form. */
+export type StoredSubmission = {
+  name: string
+  city: string
+  country: string
+  dateStart: string
+  dateEnd: string
+  link: string | null
+  note: string | null
+  organiser_role: string
+  course: string | null
+  start_time: string | null
+  venue: string | null
+  host: string | null
+  federation_id: number | null
+  series_id: number | null
+  results_link: string | null
+  price: string | null
+  tickets_link: string | null
+  athletes: string[] | null
+}
+
+/**
+ * The form filled with a submission that wasn't accepted, for "Fix and resubmit". The organiser
+ * box stays unticked, so it is confirmed again.
+ */
+export function fieldsFromSubmission(row: StoredSubmission): SubmissionFields {
+  return {
+    name: row.name,
+    city: row.city,
+    country: row.country,
+    dateStart: row.dateStart,
+    dateEnd: row.dateEnd,
+    link: row.link ?? '',
+    note: row.note ?? '',
+    role: row.organiser_role,
+    organiser: false,
+    course: row.course ?? '',
+    startTime: row.start_time?.slice(0, 5) ?? '',
+    venue: row.venue ?? '',
+    host: row.host ?? '',
+    federationId: row.federation_id?.toString() ?? '',
+    seriesId: row.series_id?.toString() ?? '',
+    resultsLink: row.results_link ?? '',
+    price: row.price ?? '',
+    ticketsLink: row.tickets_link ?? '',
+    athletes: row.athletes?.join(', ') ?? '',
+  }
+}
+
 /** The two organiser fields, which a claim needs as well. */
 export function validateOrganiser(fields: Pick<SubmissionFields, 'role' | 'organiser'>): FieldError[] {
   const errors: FieldError[] = []

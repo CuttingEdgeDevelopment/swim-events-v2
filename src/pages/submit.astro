@@ -94,6 +94,7 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
         <div class="panel__body">
           <div class="error-summary" data-field="summary" tabindex="-1" hidden></div>
           <div class="notice notice--error" data-field="send-notice" role="alert" hidden></div>
+          <div class="notice notice--info" data-field="prefill-notice" role="status" hidden></div>
 
           <h2 id="form-heading" tabindex="-1">Competition details</h2>
 
@@ -303,7 +304,9 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           </p>
           <p>
             We'll email <strong data-field="done-email"></strong> as soon as it's reviewed, usually within a few days.
-            <span data-field="done-after">Once it's approved, it appears on the site straight away.</span>
+            <span data-field="done-after"
+              >Once it's approved, it's listed right away. Its own event page can take up to 24 hours to appear.</span
+            >
           </p>
           <div class="actions">
             <button type="button" class="button" data-action="another">Submit another</button>

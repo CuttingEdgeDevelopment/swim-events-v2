@@ -134,7 +134,12 @@ export function decisionEmail(submission: Submission): Email | null {
   if (submission.status === 'approved') {
     return {
       subject: `Your event is listed: ${submission.name}`,
-      text: [`Good news: ${event} is now listed on Swim Events.`, reviewNote(submission), SITE, SIGNATURE]
+      text: [
+        `Good news: ${event} is now listed on Swim Events. Its own event page can take up to 24 hours to appear.`,
+        reviewNote(submission),
+        SITE,
+        SIGNATURE,
+      ]
         .filter(Boolean)
         .join('\n\n'),
     }

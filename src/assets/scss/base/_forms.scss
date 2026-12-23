@@ -496,6 +496,58 @@
   overflow-wrap: anywhere;
 }
 
+// Where a submission stands: three bar segments with their labels below. The bar is the top
+// border of each step, so it stays visible in forced-colours mode (dashed: not reached yet).
+.progress {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4xs);
+  margin: var(--space-2xs) 0 0;
+  padding: 0;
+  max-inline-size: 24rem;
+  list-style: none;
+}
+
+.progress__step {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  border-block-start: 6px solid var(--pool-color);
+  border-radius: 3px;
+  padding-block-start: var(--space-4xs);
+  font-size: var(--font-size--1);
+  line-height: 1.35;
+
+  &--done,
+  &--current {
+    color: var(--pool-color);
+  }
+
+  &--current,
+  &--declined {
+    font-weight: 700;
+  }
+
+  &--declined {
+    border-block-start-color: var(--badge-live-text);
+    color: var(--badge-live-text);
+  }
+
+  &--upcoming {
+    border-block-start-color: var(--border-subtle-color);
+    color: var(--text-muted-color);
+
+    @media (forced-colors: active) {
+      border-block-start-style: dashed;
+    }
+  }
+}
+
+.progress__date {
+  color: var(--text-muted-color);
+  font-weight: 400;
+}
+
 .badge {
   display: inline-flex;
   align-items: center;
@@ -509,22 +561,6 @@
 
   @media (forced-colors: active) {
     border-color: CanvasText;
-  }
-
-  &--info {
-    background-color: var(--badge-info-bg);
-    color: var(--badge-info-text);
-  }
-
-  &--done {
-    border-color: var(--pool-color);
-    background-color: var(--surface-color);
-    color: var(--pool-color);
-  }
-
-  &--problem {
-    background-color: var(--badge-live-bg);
-    color: var(--badge-live-text);
   }
 
   &--plain {
