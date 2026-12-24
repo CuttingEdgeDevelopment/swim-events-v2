@@ -66,7 +66,7 @@ Deno.test('organisers hear about approvals and rejections only', () => {
   assertStringIncludes(rejected?.text ?? '', 'Reason: Already listed')
   assertStringIncludes(
     rejected?.text ?? '',
-    '"Fix and resubmit" on your Account page.\nhttps://swim-events.com/account',
+    '"Fix and resubmit" on your Account page within 30 days.\nhttps://swim-events.com/account',
   )
   const claimRejected = decisionEmail({ ...submission, kind: 'claim', status: 'rejected' })
   assertEquals(claimRejected?.text.includes('Fix and resubmit'), false)

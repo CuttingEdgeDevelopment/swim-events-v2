@@ -169,7 +169,7 @@ function nextSteps(submission: Submission): string[] {
     return ['If you think this is a mistake, or you can show that you organise the event, just reply to this email.']
   }
   return [
-    `You can fix it and send it again: choose "Fix and resubmit" on your Account page.\n${SITE}/account`,
+    `You can fix it and send it again: choose "Fix and resubmit" on your Account page within 30 days.\n${SITE}/account`,
     'If you think this is a mistake, just reply to this email.',
   ]
 }
