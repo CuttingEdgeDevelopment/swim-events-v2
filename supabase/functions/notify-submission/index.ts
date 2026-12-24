@@ -1,5 +1,6 @@
 // Called by a database webhook on event_submissions (insert and update). Emails Nico about new
-// submissions and the organiser about decisions, through Resend.
+// submissions and the organiser about decisions, through Resend. A daily pg_cron job calls it with
+// {"type": "INACTIVE"} to warn the owners of unused accounts before they are deleted.
 //
 // Review emails to Nico stop after settings.review_emails_per_day a day (UTC), so a flood of spam
 // can't use up the shared Resend budget that sign-in codes need. The rest wait for the digest: a
@@ -9,7 +10,7 @@
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by Supabase.
 
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
-import { decisionEmail, digestEmail, type Email, reviewEmail, type Submission } from './emails.ts'
+import { decisionEmail, digestEmail, type Email, inactivityEmail, reviewEmail, type Submission } from './emails.ts'
 import { sameSecret } from './secret.ts'
 
 type WebhookPayload =
@@ -20,6 +21,7 @@ type WebhookPayload =
       old_record: Submission | null
     }
   | { type: 'DIGEST' }
+  | { type: 'INACTIVE' }
 
 const FROM = 'Swim Events <noreply@swim-events.com>'
 const REPLY_TO = 'swim-events@proton.me'
@@ -129,6 +131,30 @@ async function sendDigest(): Promise<void> {
   await markEmailed(waiting.map((submission) => submission.id))
 }
 
+/**
+ * Warns the owners of unused accounts. Only an account whose warning went out is marked, and only a
+ * marked account is ever deleted (delete_stale_accounts in the database).
+ */
+async function warnInactiveAccounts(): Promise<void> {
+  const { data, error } = await supabase.rpc('accounts_to_warn')
+  if (error) throw error
+  let failed = 0
+  for (const account of (data ?? []) as { user_id: string; email: string; delete_on: string }[]) {
+    try {
+      await send(account.email, inactivityEmail(account.delete_on))
+      const { error: markError } = await supabase
+        .from('profiles')
+        .upsert({ id: account.user_id, deletion_warned_at: new Date().toISOString() })
+      if (markError) throw markError
+    } catch (problem) {
+      // one bad address must not hold up the others
+      console.error('Warning an unused account failed', { id: account.user_id }, problem)
+      failed += 1
+    }
+  }
+  if (failed) throw new Error(`${failed} inactivity warnings failed`)
+}
+
 async function onDecision(submission: Submission, before: Submission): Promise<void> {
   if (before.status !== 'pending' || submission.status === before.status || !submission.user_id) return
   const email = decisionEmail(submission)
@@ -148,6 +174,10 @@ Deno.serve(async (request) => {
   try {
     if (payload.type === 'DIGEST') {
       await sendDigest()
+      return new Response('OK')
+    }
+    if (payload.type === 'INACTIVE') {
+      await warnInactiveAccounts()
       return new Response('OK')
     }
     if (payload.table !== 'event_submissions' || !payload.record) return new Response('Ignored')

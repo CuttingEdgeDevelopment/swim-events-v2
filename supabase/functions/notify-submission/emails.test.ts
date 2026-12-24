@@ -1,6 +1,14 @@
 // Run with `deno test supabase/functions/notify-submission`
 import { assertEquals, assertStringIncludes } from 'jsr:@std/assert@1'
-import { daysUntil, decisionEmail, digestEmail, formatDates, reviewEmail, type Submission } from './emails.ts'
+import {
+  daysUntil,
+  decisionEmail,
+  digestEmail,
+  formatDates,
+  inactivityEmail,
+  reviewEmail,
+  type Submission,
+} from './emails.ts'
 
 const submission: Submission = {
   id: '6b1f1c1e-0000-4000-8000-000000000001',
@@ -102,4 +110,10 @@ Deno.test('the digest lists every held submission', () => {
   ]) {
     assertStringIncludes(email.text, part)
   }
+})
+
+Deno.test('the inactivity warning says by when to sign in', () => {
+  const email = inactivityEmail('2027-01-23')
+  assertEquals(email.subject, 'Your Swim Events account will be deleted on 23 Jan 2027')
+  assertStringIncludes(email.text, 'sign in before 23 Jan 2027:\nhttps://swim-events.com/account')
 })

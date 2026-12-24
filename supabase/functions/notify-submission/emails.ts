@@ -1,5 +1,5 @@
-// The emails sent about submissions: one to Nico for every new submission, and one to the
-// organiser when a submission is approved or rejected. Plain text only, so they read the same
+// The emails the site sends: one to Nico for every new submission, one to the organiser when a
+// submission is approved or rejected, and a warning before an unused account is deleted. Plain text only, so they read the same
 // in every mail program and screen reader.
 
 export type Submission = {
@@ -111,6 +111,23 @@ export function digestEmail(items: DigestItem[], today: string, dashboardUrl: st
   }
   lines.push('', 'To decide, open event_submissions in the table editor:', dashboardUrl)
   return { subject: `Review digest: ${count}`, text: lines.join('\n') }
+}
+
+/**
+ * The warning before an unused account is deleted (supabase/migrations/…_account_cleanup.sql).
+ * `deleteOn` is YYYY-MM-DD.
+ */
+export function inactivityEmail(deleteOn: string): Email {
+  const date = formatDates(deleteOn, deleteOn)
+  return {
+    subject: `Your Swim Events account will be deleted on ${date}`,
+    text: [
+      "You haven't used your Swim Events account for a long time.",
+      `To keep it, sign in before ${date}:\n${SITE}/account`,
+      "If you don't, we delete your account, profile and email address. Events that are published stay on the site.",
+      SIGNATURE,
+    ].join('\n\n'),
+  }
 }
 
 /** The email to the organiser once their submission is decided, or null when none is sent. */

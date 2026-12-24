@@ -1,6 +1,6 @@
 -- Who can see and change what, and the rules on submissions. Run with `supabase test db`.
 begin;
-select plan(66);
+select plan(67);
 
 -- Two organisers and a listed event
 insert into auth.users (id, email) values
@@ -168,7 +168,8 @@ set local request.jwt.claims to '{"sub": "00000000-0000-0000-0000-00000000000a",
 select lives_ok($$ select public.delete_my_account() $$, 'users can delete their account');
 reset role;
 select is((select count(*) from public.profiles where id = '00000000-0000-0000-0000-00000000000a')::int, 0, 'the profile goes with the account');
-select is((select count(*) from public.event_submissions where user_id is null)::int, 5, 'submissions stay without the link to the account');
+select is((select count(*) from public.event_submissions where user_id is null and status = 'approved')::int, 2, 'approved submissions stay without the link to the account');
+select is((select count(*) from public.event_submissions where user_id is null and status <> 'approved')::int, 0, 'the others go with it');
 select is((select count(*) from public.events where name = 'Basel Winter Meet')::int, 1, 'published events stay');
 
 -- Rate limit for the events function

@@ -112,7 +112,8 @@ import { Icon } from 'astro-icon/components'
         <div class="panel__body">
           <h2 id="delete-heading">Delete my account</h2>
           <p>
-            Your account, profile and email address are deleted. Events that are already published stay on the site.
+            Your account, profile, email address and unpublished submissions are deleted. Events that are already published
+            stay on the site.
             You'll be asked to confirm.
           </p>
           <div>
@@ -124,7 +125,7 @@ import { Icon } from 'astro-icon/components'
       <dialog class="dialog" data-field="delete-dialog" aria-labelledby="dialog-heading">
         <form method="dialog" class="panel__body">
           <h2 id="dialog-heading">Delete your account?</h2>
-          <p>This can't be undone. Your submissions stay with us without your name or email address.</p>
+          <p>This can't be undone. Published events stay on the site, without any link to you.</p>
           <div class="notice notice--error" data-field="delete-notice" role="alert" hidden></div>
           <div class="actions">
             <button type="button" class="button button--danger" data-action="confirm-delete">
