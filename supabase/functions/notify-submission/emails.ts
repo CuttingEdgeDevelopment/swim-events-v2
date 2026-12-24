@@ -152,7 +152,7 @@ export function decisionEmail(submission: Submission): Email | null {
           ? `We couldn't link ${event} to your account.`
           : `We couldn't add ${event} to Swim Events.`,
         submission.review_note ? `Reason: ${submission.review_note}` : '',
-        'If you think this is a mistake, or you can show that you organise the event, just reply to this email.',
+        ...nextSteps(submission),
         SIGNATURE,
       ]
         .filter(Boolean)
@@ -161,6 +161,17 @@ export function decisionEmail(submission: Submission): Email | null {
   }
   // spam and withdrawn get no email
   return null
+}
+
+// only a new event can be fixed and sent again from the Account page, not a claim
+function nextSteps(submission: Submission): string[] {
+  if (submission.kind !== 'new') {
+    return ['If you think this is a mistake, or you can show that you organise the event, just reply to this email.']
+  }
+  return [
+    `You can fix it and send it again: choose "Fix and resubmit" on your Account page.\n${SITE}/account`,
+    'If you think this is a mistake, just reply to this email.',
+  ]
 }
 
 function reviewNote(submission: Submission): string {
