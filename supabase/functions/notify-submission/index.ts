@@ -36,11 +36,18 @@ const supabase = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KE
   auth: { persistSession: false, autoRefreshToken: false },
 })
 
-async function send(to: string, email: Email): Promise<void> {
+async function send(to: string, email: Email, bcc?: string): Promise<void> {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${env('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: FROM, to: [to], reply_to: REPLY_TO, subject: email.subject, text: email.text }),
+    body: JSON.stringify({
+      from: FROM,
+      to: [to],
+      bcc: bcc ? [bcc] : undefined,
+      reply_to: REPLY_TO,
+      subject: email.subject,
+      text: email.text,
+    }),
   })
   if (!response.ok) throw new Error(`Resend answered ${response.status}: ${await response.text()}`)
 }
@@ -141,7 +148,8 @@ async function warnInactiveAccounts(): Promise<void> {
   let failed = 0
   for (const account of (data ?? []) as { user_id: string; email: string; delete_on: string }[]) {
     try {
-      await send(account.email, inactivityEmail(account.delete_on))
+      // a copy to our inbox, so we see which accounts are about to go
+      await send(account.email, inactivityEmail(account.delete_on), REPLY_TO)
       const { error: markError } = await supabase
         .from('profiles')
         .upsert({ id: account.user_id, deletion_warned_at: new Date().toISOString() })
