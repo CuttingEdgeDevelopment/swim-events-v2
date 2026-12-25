@@ -100,7 +100,7 @@
   align-items: center;
   gap: var(--space-2xs);
   border: 2px solid var(--pool-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--pool-color);
   padding-inline: var(--space-m);
   min-block-size: 44px;
@@ -176,7 +176,7 @@
   align-items: center;
   gap: var(--space-2xs);
   border: 2px solid var(--pool-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--pool-color);
   padding-inline: var(--space-m);
   min-block-size: 44px;

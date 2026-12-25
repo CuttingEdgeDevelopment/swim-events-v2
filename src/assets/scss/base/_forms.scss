@@ -325,7 +325,7 @@
   cursor: pointer;
   border: 2px solid var(--pool-color);
   // round ends that stay round when a long label wraps
-  border-radius: 24px;
+  border-radius: var(--radius-button-wrap);
   background-color: var(--pool-color);
   padding: var(--space-3xs) var(--space-m);
   min-block-size: 48px;
@@ -445,7 +445,7 @@
   flex-shrink: 0;
   justify-content: center;
   align-items: center;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background-color: var(--badge-info-bg);
   inline-size: 44px;
   block-size: 44px;
@@ -513,7 +513,7 @@
   flex-direction: column;
   margin: 0;
   border-block-start: 6px solid var(--pool-color);
-  border-radius: 3px;
+  border-radius: var(--radius-progress);
   padding-block-start: var(--space-4xs);
   font-size: var(--font-size--1);
   line-height: 1.35;
@@ -553,7 +553,7 @@
   align-items: center;
   gap: var(--space-3xs);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: var(--space-4xs) var(--space-xs);
   font-weight: 700;
   font-size: var(--font-size--1);
@@ -579,6 +579,6 @@
   color: var(--text-color);
 
   &::backdrop {
-    background-color: hsl(210deg 50% 8% / 0.6);
+    background-color: var(--scrim-dialog);
   }
 }

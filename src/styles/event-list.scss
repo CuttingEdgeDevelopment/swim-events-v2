@@ -109,7 +109,7 @@
 .event-tag {
   display: inline-block;
   border: 1px solid var(--border-subtle-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 0 var(--space-xs);
   font-size: var(--font-size--1);
 
@@ -253,7 +253,7 @@
   align-items: center;
   gap: var(--space-3xs);
   border: 1px solid transparent;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: var(--space-4xs) var(--space-xs);
   font-weight: 700;
   font-size: var(--font-size--1);

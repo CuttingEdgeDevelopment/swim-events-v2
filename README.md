@@ -44,10 +44,13 @@ the same markup (hydration), and from then on the browser keeps it current: toda
 latest events from Supabase, filters and shared links from the URL. The embed (`/embed`, `src/components/embed/`) is a second, smaller
 island that runs in the browser only, because its options are in the query string and the build cannot know them.
 
-**Size limits.** `npm run test:size` (part of CI) fails when the JavaScript of the home page passes 150 KB gzip (today 123 KB,
-of which 101 KB is the calendar button) or its HTML passes 50 KB gzip on a build with 150 sample events (today 30 KB; the real
-list is far shorter). Past that the list should get a "load more" or paging instead of a bigger limit. Numbers per phase are in
-`docs/baseline.json`.
+**Size limits.** `npm run test:size` (part of CI) fails when the JavaScript a page loads passes 150 KB gzip or its HTML
+passes 100 KB gzip on a build with 1000 sample events; see `scripts/check-size.mjs`. Past that the list should get a "load
+more" or paging instead of a bigger limit. Numbers from the Preact rewrite are in `docs/baseline.json`.
+
+**Design values.** Colours, text sizes, spacing, corners and shadows are in `src/assets/scss/base/_tokens.scss`. To check
+that a change to the styles looks as intended, take pictures before and after it and compare them:
+`node scripts/screenshots.mjs take <dir>`, then `node scripts/screenshots.mjs compare <before> <after>`.
 
 Each event has a `city` and a `country`: the Olympic (IOC) code, e.g. `SUI`, checked against the `countries` table.
 Common mix-ups such as `MCO` for Monaco (`MON`) are corrected on save (`supabase/migrations/`). The same codes, names and flags are in `src/lib/countries.ts`; the round flags

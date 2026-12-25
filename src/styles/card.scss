@@ -35,7 +35,7 @@
     inline-size: 44px;
     block-size: 44px;
     color: var(--text-color);
-    font-size: 1.4rem;
+    font-size: var(--font-size-count);
     line-height: 1;
 
     &:hover:not(:disabled) {
@@ -329,8 +329,8 @@ calendar-holder {
     text-decoration-color: var(--featured-text);
 
     &:focus-visible {
-      background-color: #ffffff;
-      color: #0b4f94;
+      background-color: var(--featured-text);
+      color: var(--featured-ink);
     }
   }
 
@@ -359,9 +359,9 @@ calendar-holder {
 
   .event-tag--body,
   .event-tag--series {
-    border-color: #ffffff;
-    background-color: #ffffff;
-    color: #0b4f94;
+    border-color: var(--featured-text);
+    background-color: var(--featured-text);
+    color: var(--featured-ink);
   }
 
   a {

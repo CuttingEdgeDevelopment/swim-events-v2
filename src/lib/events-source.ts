@@ -6,7 +6,8 @@
  * - A real Supabase URL: the `events` Edge Function, the same way the browser loads them. The build
  *   fails if that doesn't work or answers with no events, and Netlify keeps the last good version live.
  * - The CI placeholder URL (Dependabot runs get no repository variables): the sample events in
- *   tests/fixtures/events.json, with their dates moved so they stay current.
+ *   tests/fixtures/events.json, with their dates moved so they stay current. SAMPLE_TODAY=2026-12-05
+ *   fixes "today" for such a build, so two builds can be compared (scripts/screenshots.mjs).
  * - No URL at all: no events, with a warning. Fine for a local build, never for a deploy.
  */
 import { loadEnv } from 'vite'
@@ -90,7 +91,10 @@ export async function loadBuildEvents(
   today: CalendarDate = todayInZurich(),
 ): Promise<BuildEvents> {
   if (!supabaseUrl) return { events: [], source: 'none', today }
-  if (new URL(supabaseUrl).hostname === PLACEHOLDER_HOST) return { events: fixtureEvents(today, sampleCount()), source: 'fixture', today }
+  if (new URL(supabaseUrl).hostname === PLACEHOLDER_HOST) {
+    const sampleDay = process.env.SAMPLE_TODAY ? parseCalendarDate(process.env.SAMPLE_TODAY) : today
+    return { events: fixtureEvents(sampleDay, sampleCount()), source: 'fixture', today: sampleDay }
+  }
   return { events: await fetchBuildEvents(supabaseUrl), source: 'supabase', today }
 }
 

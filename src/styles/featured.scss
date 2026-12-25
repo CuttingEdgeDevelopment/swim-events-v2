@@ -64,9 +64,9 @@
 }
 
 .featured-stripe__dot {
-  border: 2px solid #ff9b73;
+  border: 2px solid var(--featured-accent);
   border-radius: 50%;
-  background-color: #ff9b73;
+  background-color: var(--featured-accent);
   inline-size: 0.6em;
   block-size: 0.6em;
 
@@ -100,7 +100,7 @@
 .featured-stripe__name {
   cursor: pointer;
   border: 1px solid var(--featured-muted);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   padding: 0 var(--space-xs);
   max-inline-size: 16rem;
@@ -114,11 +114,11 @@
   white-space: nowrap;
 
   &:hover {
-    background-color: rgb(255 255 255 / 15%);
+    background-color: var(--featured-wash);
   }
 
   &:focus-visible {
-    outline: 3px solid #ffffff;
+    outline: 3px solid var(--featured-text);
     outline-offset: 2px;
   }
 }
