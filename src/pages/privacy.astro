@@ -5,7 +5,7 @@ import LegalLayout from '@layouts/LegalLayout.astro'
 <LegalLayout
   title="Privacy policy"
   description="How Swim Events Calendar handles your personal data, which services it uses and what your rights are."
-  updated="2026-12-23"
+  updated="2026-12-25"
 >
   <p>
     This page explains which personal data swim-events.com processes, why, who helps us with it and what your rights
@@ -153,15 +153,21 @@ import LegalLayout from '@layouts/LegalLayout.astro'
   <ul>
     <li>Server and database logs: a short time, as set by Netlify and Supabase, usually a few days.</li>
     <li>The hashed IP address for the event list's request limit: 15 minutes, then it is deleted with the next request to the list.</li>
-    <li>Your account and profile: until you delete your account.</li>
+    <li>
+      Your account and profile: until you delete your account, or until it has been unused for about 18 months. We
+      email you 30 days before we delete an unused account, and signing in keeps it. An account with an upcoming event
+      is kept.
+    </li>
+    <li>Sign-ups where the emailed code was never entered: 7 days.</li>
     <li>Submissions marked as spam: 7 days.</li>
     <li>Submissions we didn't accept, or that you withdrew: 30 days.</li>
     <li>
-      Accepted events stay on the site as part of the list of past events. If you delete your account, they stay
-      published, and your submissions are kept without any link to you.
+      Accepted events stay on the site as part of the list of past events. When your account is deleted, they stay
+      published without any link to you, and your role and your note to us are removed from them. Your other
+      submissions are deleted with the account.
     </li>
     <li>Cancelled events are removed after their original last day.</li>
-    <li>Emails you send us: as long as needed to answer them and for any follow-up.</li>
+    <li>Emails between you and us: as long as needed to answer them and for any follow-up.</li>
   </ul>
 
   <h2>Your rights</h2>
