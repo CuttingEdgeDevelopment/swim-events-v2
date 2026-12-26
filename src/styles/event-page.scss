@@ -34,7 +34,7 @@
 .event-page__gone {
   padding: var(--space-s) var(--space-m);
   border: 2px solid var(--border-strong-color);
-  border-radius: var(--radius-m, 0.75rem);
+  border-radius: var(--radius-m);
   color: var(--text-color);
   font-size: var(--font-size-0);
   font-weight: 600;
@@ -154,13 +154,13 @@
   gap: var(--space-2xs);
   cursor: pointer;
   border: 2px solid var(--pool-color);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   padding-inline: var(--space-s);
   min-block-size: 44px;
   color: var(--pool-color);
   font-weight: 700;
-  font-size: 1rem;
+  font-size: var(--font-size-plain);
   font-family: var(--font-body);
   text-decoration: none;
 
@@ -173,7 +173,7 @@
 
 .event-btns add-to-calendar-button {
   --btn-border: var(--pool-color);
-  --btn-border-radius: 999px;
+  --btn-border-radius: var(--radius-pill);
   --btn-background: var(--pool-color);
   --btn-hover-background: var(--pool-hover-color);
   --btn-hover-border: var(--pool-hover-color);
@@ -245,7 +245,7 @@
   padding-block: 0;
   padding-inline: var(--space-s);
   min-block-size: 44px;
-  font-size: 1rem;
+  font-size: var(--font-size-plain);
 }
 
 .event-btns add-to-calendar-button::part(atcb-button-chevron) {

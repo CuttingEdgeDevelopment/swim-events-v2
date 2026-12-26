@@ -32,16 +32,10 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
     <style
       define:vars={{
         brandPrimary: themeConfig.colors.primary,
-        brandSecondary: themeConfig.colors.secondary,
-        brandNeutral: themeConfig.colors.neutral,
-        brandOutline: themeConfig.colors.outline,
       }}
     >
       :global(:root) {
         --brand-primary: var(--brandPrimary);
-        --brand-secondary: var(--brandSecondary);
-        --brand-neutral: var(--brandNeutral);
-        --brand-outline: var(--brandOutline);
       }
     </style>
     <script is:inline>

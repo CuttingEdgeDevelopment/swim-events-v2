@@ -12,11 +12,11 @@
 
   *:focus,
   *:focus-visible {
-    outline: 2px dashed black;
-    outline-color: black;
+    outline: 2px dashed var(--fallback-focus-color);
+    outline-color: var(--fallback-focus-color);
     outline-offset: 0;
-    -webkit-box-shadow: 0 0 0 2px white;
-    box-shadow: 0 0 0 2px white;
+    -webkit-box-shadow: 0 0 0 2px var(--fallback-focus-halo);
+    box-shadow: 0 0 0 2px var(--fallback-focus-halo);
   }
 
   *:focus:not(:focus-visible) {
@@ -73,7 +73,7 @@
 
   input,
   textarea {
-    border: 1px solid gray;
+    border: 1px solid var(--fallback-field-border);
   }
 
   button {

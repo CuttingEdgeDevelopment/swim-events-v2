@@ -63,7 +63,7 @@ import { Icon } from 'astro-icon/components'
     min-block-size: 44px;
     color: var(--pool-color);
     font-weight: 700;
-    font-size: 1rem;
+    font-size: var(--font-size-plain);
     font-family: var(--font-body);
 
     &:hover {
@@ -93,7 +93,7 @@ import { Icon } from 'astro-icon/components'
     margin: 0;
     inset-block-start: 100%;
     inset-inline-start: 0;
-    box-shadow: 0 8px 24px hsl(210deg 50% 8% / 0.18);
+    box-shadow: var(--shadow-menu);
     border: 1px solid var(--border-subtle-color);
     border-radius: var(--radius-s);
     background-color: var(--surface-color);
@@ -118,7 +118,7 @@ import { Icon } from 'astro-icon/components'
     inline-size: 100%;
     min-block-size: 44px;
     color: var(--text-color);
-    font-size: 1rem;
+    font-size: var(--font-size-plain);
     font-family: var(--font-body);
     text-align: start;
     text-decoration: none;
