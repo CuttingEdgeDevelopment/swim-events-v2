@@ -2,7 +2,7 @@
 @use '../assets/scss/base/breakpoint' as *;
 
 .featured {
-  margin-block-end: var(--space-xl);
+  margin-block-end: var(--space-l);
 
   &[hidden] {
     display: none;
@@ -10,22 +10,11 @@
 }
 
 .featured__heading {
-  font-size: var(--font-size-2);
+  font-size: var(--font-size-section);
 }
 
 .featured__count {
   font-weight: 400;
-}
-
-// Phones: a tighter section, so the first event is in view without scrolling
-@include breakpoint(m, 'max') {
-  .featured {
-    margin-block-end: var(--space-m);
-  }
-
-  .featured__heading {
-    font-size: var(--font-size-1);
-  }
 }
 
 // The stripe under the pinned header (FeaturedStripe.tsx): a 0-high box that sticks under the header, with the bar
@@ -59,7 +48,7 @@
   gap: 0.5em;
   margin: 0;
   font-weight: 700;
-  font-size: var(--font-size-0);
+  font-size: var(--font-size-small);
   white-space: nowrap;
 }
 
@@ -108,7 +97,7 @@
   overflow: hidden;
   color: var(--featured-text);
   font-weight: 700;
-  font-size: var(--font-size-0);
+  font-size: var(--font-size-small);
   font-family: var(--font-body);
   text-overflow: ellipsis;
   white-space: nowrap;

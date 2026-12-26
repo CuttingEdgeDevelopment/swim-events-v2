@@ -35,7 +35,7 @@
   margin: var(--space-2xs) 0;
   color: var(--pool-color);
   font-weight: 800;
-  font-size: min(var(--font-size-6), 18vw);
+  font-size: min(var(--font-size-countdown-event), 18vw);
   line-height: 1;
   letter-spacing: 0.04em;
   text-align: center;
@@ -45,21 +45,21 @@
   margin: 0;
   color: var(--text-muted-color);
   font-weight: 600;
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-small);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
 .lost__title {
   margin: 0;
-  font-size: var(--font-size-4);
+  font-size: var(--font-size-title);
   line-height: 1.15;
 }
 
 .lost__lead {
   margin: 0;
   color: var(--text-muted-color);
-  font-size: var(--font-size-0);
+  font-size: var(--font-size-body);
 }
 
 .lost__search {
@@ -80,7 +80,7 @@
 
   input {
     border: 1px solid var(--border-strong-color);
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-small);
     background-color: var(--surface-color);
     padding-inline: var(--space-xs);
     inline-size: 100%;
@@ -106,6 +106,7 @@
   min-block-size: 44px;
   color: var(--on-pool-color);
   font-weight: 700;
+  font-size: var(--font-size-small);
   text-decoration: none;
 
   &:hover {
@@ -117,7 +118,7 @@
 
 .lost__card {
   margin: 0;
-  font-size: var(--font-size-0);
+  font-size: var(--font-size-small);
 
   a {
     color: var(--pool-color);
@@ -130,7 +131,7 @@
 
   h2 {
     margin: 0 0 var(--space-2xs);
-    font-size: var(--font-size-1);
+    font-size: var(--font-size-section);
   }
 
   ul {
@@ -146,7 +147,7 @@
     flex-direction: column;
     gap: 0.1rem;
     border: 1px solid var(--border-subtle-color);
-    border-radius: var(--radius-h);
+    border-radius: var(--radius-card);
     background: var(--surface-color);
     padding: var(--space-xs) var(--space-m);
     color: var(--text-color);
@@ -163,7 +164,7 @@
   align-items: center;
   gap: var(--space-2xs);
   color: var(--text-muted-color);
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
 }
 
 .lost__back {

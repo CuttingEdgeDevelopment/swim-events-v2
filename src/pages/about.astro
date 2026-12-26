@@ -69,7 +69,7 @@ const refreshedLabel = new Intl.DateTimeFormat('en-GB', {
     margin-block: var(--space-m) 0;
 
     :global(img) {
-      border-radius: var(--radius-h);
+      border-radius: var(--radius-card);
       inline-size: 100%;
       block-size: auto;
     }
@@ -77,21 +77,21 @@ const refreshedLabel = new Intl.DateTimeFormat('en-GB', {
     figcaption {
       margin-block-start: var(--space-2xs);
       color: var(--text-muted-color);
-      font-size: var(--font-size--1);
+      font-size: var(--font-size-fine);
     }
   }
 
   // Information for apps and search engines, not for most visitors
   .about__fine {
     color: var(--text-muted-color);
-    font-size: var(--font-size--1);
+    font-size: var(--font-size-fine);
   }
 
   // The contact details in a card, like the panels on the home page
   .about__contact {
     margin-block-start: var(--space-xl);
     border: 1px solid var(--border-subtle-color);
-    border-radius: var(--radius-h);
+    border-radius: var(--radius-card);
     background-color: var(--surface-color);
     padding: var(--space-m);
 

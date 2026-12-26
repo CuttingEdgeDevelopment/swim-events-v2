@@ -21,7 +21,7 @@
   margin-block-end: var(--space-2xs);
   color: var(--text-muted-color);
   font-weight: 700;
-  font-size: var(--font-size-0);
+  font-size: var(--font-size-small);
   letter-spacing: 0.02em;
 }
 
@@ -45,7 +45,7 @@
   align-items: center;
   gap: var(--space-2xs) var(--space-m);
   border: 1px solid var(--border-subtle-color);
-  border-radius: var(--radius-h);
+  border-radius: var(--radius-card);
   background-color: var(--surface-color);
   padding: var(--space-s) var(--space-m);
 
@@ -64,7 +64,7 @@
 }
 
 .event-card__name {
-  font-size: var(--font-size-1);
+  font-size: var(--font-size-name);
   line-height: 1.3;
 }
 
@@ -89,7 +89,7 @@
   align-items: center;
   gap: var(--space-3xs);
   color: var(--text-muted-color);
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
 }
 
 .event-detail__icon {
@@ -111,13 +111,13 @@
   border: 1px solid var(--border-subtle-color);
   border-radius: var(--radius-pill);
   padding: 0 var(--space-xs);
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
 
   // the governing body: a solid label, so the big events stand out
   &--body {
     cursor: help;
     border-color: var(--pool-color);
-    border-radius: var(--radius-m);
+    border-radius: var(--radius-small);
     background-color: var(--pool-color);
     color: var(--on-pool-color);
     font-weight: 700;
@@ -145,7 +145,7 @@
   // a touch target of at least 24px, as the links are small text
   min-block-size: 2rem;
   font-weight: 700;
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
 }
 
 // Place and dates on separate lines on small screens, one line from tablet up
@@ -183,12 +183,12 @@
 .event-card__number {
   color: var(--pool-color);
   font-weight: 700;
-  font-size: var(--font-size-5);
+  font-size: var(--font-size-countdown);
   font-variant-numeric: tabular-nums;
 
   @include breakpoint(m) {
     display: block;
-    font-size: var(--font-size-6);
+    font-size: var(--font-size-countdown);
   }
 }
 
@@ -200,7 +200,7 @@
 .past-list {
   gap: 0;
   border: 1px solid var(--border-subtle-color);
-  border-radius: var(--radius-h);
+  border-radius: var(--radius-card);
   background-color: var(--surface-color);
 
   &:empty {
@@ -231,7 +231,7 @@
 }
 
 .past-row__name {
-  font-size: var(--font-size-1);
+  font-size: var(--font-size-name);
   line-height: 1.3;
 }
 
@@ -256,7 +256,7 @@
   border-radius: var(--radius-pill);
   padding: var(--space-4xs) var(--space-xs);
   font-weight: 700;
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
   white-space: nowrap;
 
   &[hidden] {
