@@ -114,7 +114,6 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4xs);
-  margin-block-end: var(--space-m);
   border: 1px solid var(--border-strong-color);
   border-radius: var(--radius-pill);
   background-color: var(--surface-color);
@@ -123,6 +122,11 @@
   @include breakpoint(m) {
     display: inline-flex;
   }
+}
+
+// room for the arrows of the first month. Two classes, so the shared .tabs-list rule further down can't remove it
+.event-tabs__list.tabs-list {
+  margin-block-end: var(--space-s);
 }
 
 .event-tabs__tab.tab {
