@@ -12,7 +12,7 @@
 
   h2 {
     margin: 0 0 var(--space-2xs);
-    font-size: var(--font-size-1);
+    font-size: var(--font-size-section);
   }
 }
 
@@ -28,15 +28,15 @@
 .event-page__note {
   margin: 0;
   color: var(--text-muted-color);
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
 }
 
 .event-page__gone {
   padding: var(--space-s) var(--space-m);
   border: 2px solid var(--border-strong-color);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-small);
   color: var(--text-color);
-  font-size: var(--font-size-0);
+  font-size: var(--font-size-body);
   font-weight: 600;
 }
 
@@ -69,10 +69,12 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2xs);
+  // closer to "All events" than the sections are to each other: the empty pill row already leaves room
+  margin-block-start: calc(var(--space-xs) - var(--space-l));
 
   h1 {
     margin: 0;
-    font-size: var(--font-size-4);
+    font-size: var(--font-size-title);
     line-height: 1.12;
   }
 
@@ -97,44 +99,63 @@
   display: flex;
   align-items: center;
   gap: var(--space-2xs);
-  font-size: var(--font-size-1);
+  font-size: var(--font-size-body);
 }
 
 .event-head__dates {
   color: var(--text-muted-color);
 }
 
-// The countdown, as in the embed's "Next up": big numbers that shrink with the screen so the line never wraps
+// The countdown: big numbers that never wrap. On phones "days", "hours" and "minutes" sit under the numbers, so the
+// numbers can be as big as on the cards; from tablet width the words sit beside larger ones.
 .event-count {
   display: flex;
   flex-wrap: nowrap;
   align-items: baseline;
-  gap: var(--space-s);
+  gap: var(--space-m);
   margin-block-start: var(--space-xs);
+
+  @include breakpoint(m) {
+    gap: var(--space-s);
+  }
 }
 
 .event-count__part {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.25em;
+  flex-direction: column;
+
+  @include breakpoint(m) {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.25em;
+  }
 }
 
 .event-count__number {
   color: var(--pool-color);
   font-weight: 700;
-  font-size: min(var(--font-size-6), 8.5vw);
+  font-size: var(--font-size-countdown);
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
+
+  @include breakpoint(m) {
+    font-size: min(var(--font-size-countdown-event), 8.5vw);
+  }
 }
 
 .event-count__unit {
   color: var(--text-muted-color);
+  font-size: var(--font-size-small);
+
+  @include breakpoint(m) {
+    font-size: var(--font-size-body);
+  }
 }
 
 .event-count--text {
   gap: 0.4em;
   color: var(--text-muted-color);
-  font-size: var(--font-size-2);
+  font-size: var(--font-size-name);
 }
 
 .event-btns {
@@ -160,7 +181,7 @@
   min-block-size: 44px;
   color: var(--pool-color);
   font-weight: 700;
-  font-size: var(--font-size-plain);
+  font-size: var(--font-size-small);
   font-family: var(--font-body);
   text-decoration: none;
 
@@ -204,7 +225,7 @@
 
   dt {
     color: var(--text-muted-color);
-    font-size: var(--font-size--1);
+    font-size: var(--font-size-fine);
   }
 
   dd {
@@ -234,7 +255,7 @@
     gap: var(--space-3xs);
     margin: 0;
     color: var(--text-muted-color);
-    font-size: var(--font-size--1);
+    font-size: var(--font-size-fine);
   }
 }
 
@@ -245,7 +266,7 @@
   padding-block: 0;
   padding-inline: var(--space-s);
   min-block-size: 44px;
-  font-size: var(--font-size-plain);
+  font-size: var(--font-size-small);
 }
 
 .event-btns add-to-calendar-button::part(atcb-button-chevron) {
@@ -289,5 +310,5 @@
 .quick-links__detail {
   color: var(--text-muted-color);
   font-weight: 400;
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
 }

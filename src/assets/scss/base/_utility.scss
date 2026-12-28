@@ -142,52 +142,6 @@ $gap-map: (
   }
 }
 
-$font-map: (
-  -2: (
-      font-size: var(--font-size--2),
-      line-height: var(--font-size--2),
-    ),
-  -1: (
-      font-size: var(--font-size--1),
-      line-height: var(--font-size--1),
-    ),
-  0: (
-    font-size: var(--font-size-0),
-    line-height: var(--font-size-0),
-  ),
-  1: (
-    font-size: var(--font-size-1),
-    line-height: var(--font-size-1),
-  ),
-  2: (
-    font-size: var(--font-size-2),
-    line-height: var(--font-size-2),
-  ),
-  3: (
-    font-size: var(--font-size-3),
-    line-height: var(--font-size-3),
-  ),
-  4: (
-    font-size: var(--font-size-4),
-    line-height: var(--font-size-4),
-  ),
-  5: (
-    font-size: var(--font-size-5),
-    line-height: var(--font-size-5),
-  ),
-  6: (
-    font-size: var(--font-size-6),
-    line-height: var(--font-size-6),
-  )
-);
-
-@each $size, $value in $font-map {
-  .font-#{$size} {
-    font-size: map-get($value, font-size);
-    line-height: map-get($value, line-height);
-  }
-}
-
 .space-content {
   > * + *,
   > dl > * + * {

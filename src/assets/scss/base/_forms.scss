@@ -14,17 +14,17 @@
   overflow-wrap: anywhere;
 
   h1 {
-    font-size: var(--font-size-4);
+    font-size: var(--font-size-title);
     line-height: 1.15;
   }
 
   h2 {
-    font-size: var(--font-size-2);
+    font-size: var(--font-size-section);
     line-height: 1.25;
   }
 
   h3 {
-    font-size: var(--font-size-1);
+    font-size: var(--font-size-name);
     line-height: 1.3;
   }
 
@@ -59,12 +59,12 @@
 }
 
 .hint {
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
 }
 
 .panel {
   border: 1px solid var(--border-subtle-color);
-  border-radius: var(--radius-h);
+  border-radius: var(--radius-card);
   background-color: var(--surface-color);
 
   @media (forced-colors: active) {
@@ -106,6 +106,7 @@
 
   label {
     font-weight: 700;
+    font-size: var(--font-size-small);
   }
 
   input,
@@ -113,7 +114,7 @@
   textarea {
     box-sizing: border-box;
     border: 2px solid var(--border-strong-color);
-    border-radius: var(--radius-l);
+    border-radius: var(--radius-small);
     background-color: var(--surface-color);
     padding: var(--space-2xs) var(--space-xs);
     inline-size: 100%;
@@ -166,20 +167,20 @@
     margin-block-end: var(--space-3xs);
     padding: 0;
     font-weight: 700;
-    font-size: var(--font-size-1);
+    font-size: var(--font-size-body);
   }
 }
 
 .more-details {
   border: 1px solid var(--border-subtle-color);
-  border-radius: var(--radius-h);
+  border-radius: var(--radius-card);
   padding: var(--space-s) var(--space-m);
 
   summary {
     cursor: pointer;
     padding-block: var(--space-3xs);
     font-weight: 700;
-    font-size: var(--font-size-1);
+    font-size: var(--font-size-body);
   }
 }
 
@@ -205,6 +206,7 @@
 
   label {
     font-weight: 700;
+    font-size: var(--font-size-small);
   }
 
   .hint {
@@ -232,7 +234,7 @@
 
 .error-summary {
   border: 3px solid var(--badge-live-text);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-small);
   padding: var(--space-s) var(--space-m);
 
   h2 {
@@ -241,7 +243,7 @@
     gap: var(--space-2xs);
     margin-block-end: var(--space-2xs);
     color: var(--badge-live-text);
-    font-size: var(--font-size-1);
+    font-size: var(--font-size-body);
   }
 
   ul {
@@ -263,7 +265,7 @@
   align-items: flex-start;
   gap: var(--space-xs);
   border: 1px solid var(--border-subtle-color);
-  border-radius: var(--radius-l);
+  border-radius: var(--radius-small);
   background-color: var(--page-color);
   padding: var(--space-s);
 
@@ -331,6 +333,7 @@
   min-block-size: 48px;
   color: var(--on-pool-color);
   font-weight: 700;
+  font-size: var(--font-size-small);
   text-align: center;
   text-decoration: none;
 
@@ -379,7 +382,7 @@
   &--small {
     padding-inline: var(--space-s);
     min-block-size: 44px;
-    font-size: var(--font-size--1);
+    font-size: var(--font-size-fine);
   }
 
   // aria-disabled rather than disabled, so keyboard focus stays on the button
@@ -515,7 +518,7 @@
   border-block-start: 6px solid var(--pool-color);
   border-radius: var(--radius-progress);
   padding-block-start: var(--space-4xs);
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
   line-height: 1.35;
 
   &--done,
@@ -556,7 +559,7 @@
   border-radius: var(--radius-pill);
   padding: var(--space-4xs) var(--space-xs);
   font-weight: 700;
-  font-size: var(--font-size--1);
+  font-size: var(--font-size-fine);
   white-space: nowrap;
 
   @media (forced-colors: active) {
@@ -572,7 +575,7 @@
 .dialog {
   margin: auto;
   border: 1px solid var(--border-subtle-color);
-  border-radius: var(--radius-h);
+  border-radius: var(--radius-card);
   background-color: var(--surface-color);
   padding: 0;
   inline-size: min(32rem, calc(100vw - 2rem));
