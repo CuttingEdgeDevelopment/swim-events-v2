@@ -1,11 +1,13 @@
 ---
 import { Link } from 'accessible-astro-components'
+import LaneRope from './LaneRope.astro'
 import SimpleAnalyticsBadge from './SimpleAnalyticsBadge.astro'
 
 const currentYear = new Date().getFullYear()
 ---
 
 <footer>
+  <LaneRope />
   <section class="py-8">
     <div class="footer__content container">
       <!-- top tier: who owns the site and the legal links -->
@@ -49,10 +51,8 @@ const currentYear = new Date().getFullYear()
 <style lang="scss">
   @use 'scss/base/breakpoint' as *;
 
-  // The lane-rope stripe above the footer (src/assets/scss/base/_swim.scss) replaces the border
+  // the lane rope above the footer replaces the border
   footer {
-    --lane-gap: var(--surface-color);
-
     background-color: var(--surface-color);
     color: var(--text-muted-color);
     font-size: var(--font-size-small);
