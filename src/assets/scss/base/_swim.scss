@@ -87,31 +87,66 @@ body > .add-to-calendar::part(atcb-list-item):focus-visible {
   box-shadow: 0 0 0 2px var(--focus-halo);
 }
 
-// Lane-rope stripes, the only decoration: 6px above the header, 4px above the footer.
-// Pseudo-elements are never read out, and the stripes go in forced-colours mode.
-@mixin lane-rope($size) {
-  display: block;
-  background: repeating-linear-gradient(
-    90deg,
-    var(--pool-color) 0 20px,
-    var(--lane-gap) 20px 28px,
-    var(--lane-red) 28px 48px,
-    var(--lane-gap) 48px 56px
-  );
-  block-size: $size;
-  content: '';
+// The lane rope, the only decoration (LaneRope.astro): floats of three discs on a cable, red over the outer
+// tenth at each end (the 5 m zones of a 50 m pool), blue and white in turns between. Only whole floats are
+// drawn. The element is the cable, ::before the discs and ::after the rim that keeps white discs visible.
+// The disc shapes are inline SVG used as masks, so the colours stay design tokens.
+.lane-rope {
+  --unit: 17px; // one float, with 3px of cable
+  --floats: 100%; // the width the floats take
+  --end: calc(var(--unit) * 4); // each red end
+  position: relative;
+  container-type: inline-size;
+  background: linear-gradient(var(--lane-cable), var(--lane-cable)) center / 100% 2px no-repeat;
+  block-size: 14px;
+
+  // whole floats only, the red ends growing with the rope; browsers without round() keep the values above
+  @supports (width: round(down, 100%, 1px)) {
+    &::before,
+    &::after {
+      --floats: round(down, 100%, var(--unit));
+      --end: max(2 * var(--unit), round(10cqi, var(--unit)));
+    }
+  }
+
+  &::before,
+  &::after {
+    position: absolute;
+    inset-block: 0;
+    content: '';
+  }
+
+  &::before {
+    left: calc((100% - var(--floats)) / 2);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='14'%3E%3Cpath d='M1.5 2a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0zM6.5 2a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0zM11.5 2a2 2 0 0 1 4 0v10a2 2 0 0 1-4 0z'/%3E%3C/svg%3E")
+      repeat-x 0 0 / var(--unit) 100%;
+    background:
+      linear-gradient(90deg, var(--lane-red) var(--end), transparent 0 calc(100% - var(--end)), var(--lane-red) 0),
+      repeating-linear-gradient(
+          90deg,
+          var(--pool-color) 0 calc(var(--unit) * 2),
+          var(--lane-white) 0 calc(var(--unit) * 4)
+        )
+        var(--end) 0;
+    width: var(--floats);
+  }
+
+  // between the red ends, over the white floats only
+  &::after {
+    left: calc((100% - var(--floats)) / 2 + var(--end));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='17' height='14' fill='none' stroke='%23000'%3E%3Cpath d='M2 2a1.5 1.5 0 0 1 3 0v10a1.5 1.5 0 0 1-3 0zM7 2a1.5 1.5 0 0 1 3 0v10a1.5 1.5 0 0 1-3 0zM12 2a1.5 1.5 0 0 1 3 0v10a1.5 1.5 0 0 1-3 0z'/%3E%3C/svg%3E")
+      repeat-x 0 0 / var(--unit) 100%;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 calc(var(--unit) * 2),
+      var(--lane-cable) 0 calc(var(--unit) * 4)
+    );
+    width: calc(var(--floats) - var(--end) * 2);
+  }
 
   @media (forced-colors: active) {
     display: none;
   }
-}
-
-body > header::before {
-  @include lane-rope(6px);
-}
-
-body > footer::before {
-  @include lane-rope(4px);
 }
 
 // Windows High Contrast and other forced-colours modes drop backgrounds, so states

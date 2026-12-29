@@ -3,6 +3,7 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-s);
+  margin-inline: auto; // one column in the middle of the page, as on About
   margin-block: var(--space-l) var(--space-2xl);
   max-inline-size: 40rem;
 }
@@ -10,25 +11,6 @@
 .lost__banner {
   margin-block-end: var(--space-xs);
   inline-size: 100%;
-}
-
-.lost__ropes {
-  display: block;
-  inline-size: 100%;
-  block-size: auto;
-}
-
-.lost__rope {
-  stroke: var(--border-subtle-color);
-  stroke-width: 1.5;
-}
-
-.lost__float {
-  fill: var(--pool-color);
-}
-
-.lost__float--red {
-  fill: var(--lane-red);
 }
 
 .lost__code {

@@ -1,6 +1,7 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import { Icon } from 'astro-icon/components'
+import LaneRope from '@components/LaneRope.astro'
 import { NotFoundMessage } from '@components/not-found/NotFoundMessage'
 import { eventTiming } from '../lib/countdown'
 import { eventPath } from '../lib/event-path'
@@ -29,26 +30,9 @@ const next = events
   <div class="container">
     <div class="lost">
       <div class="lost__banner" aria-hidden="true">
-        {['top', 'bottom'].map((part) => (
-          <>
-            {part === 'bottom' && <p class="lost__code">404</p>}
-            <svg viewBox="0 0 320 28" class="lost__ropes" focusable="false">
-              {[6, 22].map((y) => (
-                <>
-                  <line x1="0" y1={y} x2="320" y2={y} class="lost__rope" />
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <circle
-                      cx={10 + i * 20}
-                      cy={y}
-                      r="4.5"
-                      class={i % 4 < 2 ? 'lost__float' : 'lost__float lost__float--red'}
-                    />
-                  ))}
-                </>
-              ))}
-            </svg>
-          </>
-        ))}
+        <LaneRope />
+        <p class="lost__code">404</p>
+        <LaneRope />
       </div>
 
       <NotFoundMessage client:load />

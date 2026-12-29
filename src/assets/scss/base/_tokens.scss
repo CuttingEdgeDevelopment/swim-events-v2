@@ -33,7 +33,8 @@
 
   // lane ropes and state badges
   --lane-red: light-dark(#c8102e, #f87171);
-  --lane-gap: light-dark(#ffffff, var(--page-color));
+  --lane-white: light-dark(#ffffff, #e6eef6);
+  --lane-cable: #8494a5;
   --badge-live-bg: light-dark(#fdecea, #3a1512);
   --badge-live-text: light-dark(#a61b12, #fda29b);
   --badge-info-bg: light-dark(#e5f0fb, #0f2a45);
