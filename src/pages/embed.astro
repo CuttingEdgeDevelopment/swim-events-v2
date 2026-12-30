@@ -5,10 +5,10 @@
  *   <iframe src="https://swim-events.com/embed/" title="Upcoming swim meets" ...></iframe>
  *
  * Running events show under "Happening now"; when none are running, "Next up" counts down to the
- * next event instead. `limit` counts the "Upcoming" list.
- * Options (query string): limit=1..20 (default 5), country=SUI,ITA, theme=light|dark|auto (default auto),
- * heading=0 to hide the headings, look=psw for ProSwimWorkouts' colours and fonts (light only). The page reports its height to the parent page (postMessage), so the
- * snippet can size the iframe. Only the sites in netlify.toml (frame-ancestors) may frame it.
+ * events of the nearest day instead. `limit` counts the "Upcoming" list.
+ * Options (query string): limit=1..20 (default 6), country=SUI,ITA, theme=light|dark|auto (default auto),
+ * heading=0 to hide the headings, look=psw for ProSwimWorkouts' colours and fonts (light only). The page
+ * reports its height to the parent page (postMessage), so the snippet can size the iframe. Only the sites in netlify.toml (frame-ancestors) may frame it.
  *
  * The widget is a Preact island (src/components/embed/) that runs in the browser only (`client:only`): the page is
  * static but the options are in the query string, so the build can't know what to draw. The markup in the
@@ -103,11 +103,6 @@ const pageIds = (await loadBuildEvents()).events.map((event) => event.id)
         @media (min-width: 750px) {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
-      }
-
-      // a single running or next event takes the whole width
-      .embed-grid--featured > li:only-child {
-        grid-column: 1 / -1;
       }
 
       /* The numbers shrink with the frame, to stay on one line */

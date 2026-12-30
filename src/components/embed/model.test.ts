@@ -10,12 +10,12 @@ const options = (limit = 5, countries: string[] = []) => ({ limit, countries, he
 
 describe('embedOptions', () => {
   it('has safe defaults', () => {
-    expect(embedOptions(new URLSearchParams(''))).toEqual({ limit: 5, countries: [], heading: true })
+    expect(embedOptions(new URLSearchParams(''))).toEqual({ limit: 6, countries: [], heading: true })
   })
   it('keeps the limit between 1 and 20', () => {
     expect(embedOptions(new URLSearchParams('limit=0')).limit).toBe(1)
     expect(embedOptions(new URLSearchParams('limit=99')).limit).toBe(20)
-    expect(embedOptions(new URLSearchParams('limit=abc')).limit).toBe(5)
+    expect(embedOptions(new URLSearchParams('limit=abc')).limit).toBe(6)
     expect(embedOptions(new URLSearchParams('limit=3')).limit).toBe(3)
   })
   it('reads countries and drops unknown ones', () => {
@@ -38,27 +38,33 @@ describe('widgetEvents', () => {
   it('puts running events under live, with no next up', () => {
     const result = widgetEvents(events, options(), today)
     expect(result.live.map((e) => e.id)).toEqual([1, 2])
-    expect(result.next).toBeNull()
+    expect(result.next).toEqual([])
     expect(result.upcoming.map((e) => e.id)).toEqual([3, 4])
   })
   it('counts down to the next event when nothing is running', () => {
     const result = widgetEvents(events, options(), on(12, 8))
     expect(result.live).toEqual([])
-    expect(result.next?.id).toBe(3)
+    expect(result.next.map((e) => e.id)).toEqual([3])
     expect(result.upcoming.map((e) => e.id)).toEqual([4])
   })
   it('limits the upcoming list, not the next up event', () => {
     const result = widgetEvents(events, options(1), on(12, 8))
-    expect(result.next?.id).toBe(3)
+    expect(result.next.map((e) => e.id)).toEqual([3])
     expect(result.upcoming.map((e) => e.id)).toEqual([4])
+  })
+  it('puts every event of the nearest day under next up, on top of the upcoming limit', () => {
+    const sameDay = [event(1, '2026-12-10'), event(2, '2026-12-10'), event(3, '2026-12-11'), event(4, '2026-12-12')]
+    const result = widgetEvents(sameDay, options(2), today)
+    expect(result.next.map((e) => e.id)).toEqual([1, 2])
+    expect(result.upcoming.map((e) => e.id)).toEqual([3, 4])
   })
   it('keeps only the chosen countries', () => {
     const mixed = [event(1, '2026-12-10', '2026-12-10', 'SUI'), event(2, '2026-12-11', '2026-12-11', 'ITA')]
     const result = widgetEvents(mixed, options(5, ['ITA']), today)
-    expect(result.next?.id).toBe(2)
+    expect(result.next.map((e) => e.id)).toEqual([2])
   })
   it('shows nothing for no events', () => {
-    expect(widgetEvents([], options(), today)).toEqual({ live: [], next: null, upcoming: [] })
+    expect(widgetEvents([], options(), today)).toEqual({ live: [], next: [], upcoming: [] })
   })
 
   describe('on the day an event starts', () => {
@@ -66,17 +72,17 @@ describe('widgetEvents', () => {
     it('keeps counting down until its start time', () => {
       const result = widgetEvents(starting, options(), on(12, 10, 9, 29))
       expect(result.live).toEqual([])
-      expect(result.next?.id).toBe(1)
+      expect(result.next.map((e) => e.id)).toEqual([1])
     })
     it('moves it to happening now at its start time', () => {
       const result = widgetEvents(starting, options(), on(12, 10, 9, 30))
       expect(result.live.map((e) => e.id)).toEqual([1])
-      expect(result.next).toBeNull()
+      expect(result.next).toEqual([])
       expect(result.upcoming.map((e) => e.id)).toEqual([2])
     })
     it('uses 09:00 when there is no start time', () => {
       const plain = [event(1, '2026-12-10')]
-      expect(widgetEvents(plain, options(), on(12, 10, 8, 59)).next?.id).toBe(1)
+      expect(widgetEvents(plain, options(), on(12, 10, 8, 59)).next.map((e) => e.id)).toEqual([1])
       expect(widgetEvents(plain, options(), on(12, 10, 9, 0)).live.map((e) => e.id)).toEqual([1])
     })
     it('lists a later start today under upcoming while another event runs', () => {

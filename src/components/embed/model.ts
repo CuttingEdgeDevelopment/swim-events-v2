@@ -3,7 +3,7 @@ import { countryCode } from '../../lib/countries'
 import { parseLocation } from '../../lib/locations'
 import type { SwimEvent } from '../../lib/supabase'
 
-const DEFAULT_LIMIT = 5
+const DEFAULT_LIMIT = 6
 const MAX_LIMIT = 20
 
 export type EmbedOptions = { limit: number; countries: string[]; heading: boolean }
@@ -26,15 +26,15 @@ export function embedOptions(params: URLSearchParams): EmbedOptions {
  * What the widget shows, in date order and optionally only in some countries:
  * - `live`: every event that is running, for "Happening now": started on an earlier day, or today and past its
  *   start time (09:00 when none is given);
- * - `next`: when nothing is running, the next event that has not started, for the "Next up" countdown;
- * - `upcoming`: the following `limit` events that have not started, for the list.
+ * - `next`: when nothing is running, every event that starts on the nearest day, for "Next up", as on the site;
+ * - `upcoming`: the following `limit` events that have not started, for the list, however many are in `next`.
  * An event starting today stays in "Next up" or the list until its start time.
  */
 export function widgetEvents(
   events: SwimEvent[],
   { limit, countries }: EmbedOptions,
   now = new Date(),
-): { live: SwimEvent[]; next: SwimEvent | null; upcoming: SwimEvent[] } {
+): { live: SwimEvent[]; next: SwimEvent[]; upcoming: SwimEvent[] } {
   const today = localToday(now)
   const shown = events
     .filter((event) => !countries.length || countries.includes(parseLocation(event)?.code ?? ''))
@@ -44,8 +44,8 @@ export function widgetEvents(
     kind(event) === 'ongoing' || (kind(event) === 'today' && hasStarted(event.startTime, now))
   const live = shown.filter(started)
   const later = shown.filter((event) => !started(event) && (kind(event) === 'upcoming' || kind(event) === 'today'))
-  const next = live.length ? null : (later[0] ?? null)
-  return { live, next, upcoming: later.slice(next ? 1 : 0, (next ? 1 : 0) + limit) }
+  const next = live.length ? [] : later.filter((event) => event.dateStart === later[0]?.dateStart)
+  return { live, next, upcoming: later.slice(next.length, next.length + limit) }
 }
 
 /** The moment `event` starts: its first day at its start time (09:00 when none is given), on the visitor's clock. */
