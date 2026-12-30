@@ -10,6 +10,8 @@
   gap: var(--space-l);
   padding-block: var(--space-l) var(--space-xl);
   max-inline-size: 42rem;
+  // centred, like the About and 404 pages
+  margin-inline: auto;
   // long email addresses wrap instead of widening the page
   overflow-wrap: anywhere;
 
