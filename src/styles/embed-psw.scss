@@ -1,0 +1,119 @@
+// The embed in ProSwimWorkouts' look (/embed/?look=psw): their colours, corners and fonts, copied from PSW's
+// design settings (30 December 2026). If PSW changes them, change them here too. Light only. The layout and text
+// sizes stay the site's own. The fonts are Public Sans and Archivo SemiCondensed (licences in public/fonts/psw/),
+// and are only downloaded when the look is used.
+
+@font-face {
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/psw/PublicSans-Regular-latin-ext.woff2') format('woff2');
+  font-family: 'PSW Public Sans';
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-style: normal;
+  font-weight: 400;
+  src: url('/fonts/psw/PublicSans-Regular-latin.woff2') format('woff2');
+  font-family: 'PSW Public Sans';
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/psw/PublicSans-Bold-latin-ext.woff2') format('woff2');
+  font-family: 'PSW Public Sans';
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/psw/PublicSans-Bold-latin.woff2') format('woff2');
+  font-family: 'PSW Public Sans';
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/psw/ArchivoSemiCondensed-Bold-latin-ext.woff2') format('woff2');
+  font-family: 'PSW Archivo';
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F,
+    U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-style: normal;
+  font-weight: 700;
+  src: url('/fonts/psw/ArchivoSemiCondensed-Bold-latin.woff2') format('woff2');
+  font-family: 'PSW Archivo';
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
+    U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root[data-look='psw'] {
+  color-scheme: light;
+
+  --page-color: #fff8f0; // cream
+  --surface-color: #ffffff;
+  --text-color: #02283f; // navy
+  --text-muted-color: #4a5060;
+  --border-subtle-color: #f3e3cf;
+  --pool-color: #0568a6; // blue
+  --pool-hover-color: #044f7e;
+  --on-pool-color: #ffffff;
+  --featured-bg: #02283f;
+  --featured-border: #02283f;
+  --featured-ink: #02283f;
+  --badge-info-text: #044f7e;
+  --radius-card: 24px;
+  --font-body: 'PSW Public Sans', sans-serif;
+  --font-heading: 'PSW Archivo', sans-serif;
+
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .ev-card__number,
+  .ev-card__progress-number,
+  .embed-countdown__number {
+    font-family: var(--font-heading);
+  }
+
+  // "All events on the calendar" as PSW's orange button
+  .embed__more a {
+    display: inline-flex;
+    align-items: center;
+    border-radius: var(--radius-pill);
+    background-color: #b95503;
+    padding-inline: 1.5em;
+    min-block-size: 44px;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      background-color: #02283f;
+    }
+  }
+}

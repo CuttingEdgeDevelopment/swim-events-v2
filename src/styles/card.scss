@@ -1,5 +1,5 @@
 // The event card of the Upcoming list and the blue "Happening now" and "Next up" cards, from
-// src/components/events/EventCard.tsx. The embed has its own small card (event-list.scss).
+// src/components/events/CardFrame.tsx, on the site and in the embed.
 @use '../assets/scss/base/breakpoint' as *;
 
 // Rows of cards: the months of the Upcoming list and the blue "Happening now" / "Next up" cards. Every card
@@ -56,8 +56,8 @@
   padding-inline: var(--space-2xs);
   min-block-size: 44px;
   color: var(--pool-color);
-  font-size: var(--font-size-small);
   font-weight: 700;
+  font-size: var(--font-size-small);
   text-decoration: underline;
   text-underline-offset: 4px;
 
@@ -68,6 +68,9 @@
 
 .card-row__list {
   display: flex;
+  // the list is the containing block of the screen-reader-only text and the hidden labels inside its cards;
+  // without it they sit where the cards are, outside the scroll area, and make the whole page wider
+  position: relative;
   flex-direction: row;
   // every card is as tall as the tallest one of its row; the buttons stay at the bottom of each card
   align-items: stretch;
@@ -76,9 +79,6 @@
   margin: -4px calc(var(--space-2xs) * -1);
   padding: 4px var(--space-2xs);
   inline-size: auto;
-  // the list is the containing block of the screen-reader-only text and the hidden labels inside its cards;
-  // without it they sit where the cards are, outside the scroll area, and make the whole page wider
-  position: relative;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
