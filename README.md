@@ -43,6 +43,8 @@ In short: the build writes the list as HTML (no JavaScript needed to read it), t
 the same markup (hydration), and from then on the browser keeps it current: today's date from the visitor's own clock, the
 latest events from Supabase, filters and shared links from the URL. The embed (`/embed`, `src/components/embed/`) is a second, smaller
 island that runs in the browser only, because its options are in the query string and the build cannot know them.
+It shows the same card as the site, with names linking to the event pages. Its options are listed at the top of `src/pages/embed.astro`;
+`look=psw` gives it ProSwimWorkouts' colours and fonts (`src/styles/embed-psw.scss`).
 
 **Size limits.** `npm run test:size` (part of CI) fails when the JavaScript a page loads passes 150 KB gzip or its HTML
 passes 100 KB gzip on a build with 1000 sample events; see `scripts/check-size.mjs`. Past that the list should get a "load

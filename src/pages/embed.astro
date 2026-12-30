@@ -5,10 +5,10 @@
  *   <iframe src="https://swim-events.com/embed/" title="Upcoming swim meets" ...></iframe>
  *
  * Running events show under "Happening now"; when none are running, "Next up" counts down to the
- * next event instead. `limit` counts the "Upcoming" list.
- * Options (query string): limit=1..20 (default 5), country=SUI,ITA, theme=light|dark|auto (default auto),
- * heading=0 to hide the heading. The page reports its height to the parent page (postMessage), so the
- * snippet can size the iframe. Only the sites in netlify.toml (frame-ancestors) may frame it.
+ * events of the nearest day instead. `limit` counts the "Upcoming" list.
+ * Options (query string): limit=1..20 (default 6), country=SUI,ITA, theme=light|dark|auto (default auto),
+ * heading=0 to hide the headings, look=psw for ProSwimWorkouts' colours and fonts (light only). The page
+ * reports its height to the parent page (postMessage), so the snippet can size the iframe. Only the sites in netlify.toml (frame-ancestors) may frame it.
  *
  * The widget is a Preact island (src/components/embed/) that runs in the browser only (`client:only`): the page is
  * static but the options are in the query string, so the build can't know what to draw. The markup in the
@@ -19,6 +19,11 @@ import '../assets/scss/index.scss'
 import themeConfig from '@theme-config'
 import { EmbedWidget } from '@components/embed/EmbedWidget'
 import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
+import '../styles/embed-psw.scss'
+import { loadBuildEvents } from '../lib/events-source'
+
+// The events that have a page of their own, so the widget knows which names can link to one
+const pageIds = (await loadBuildEvents()).events.map((event) => event.id)
 ---
 
 <html lang="en" dir="ltr">
@@ -41,34 +46,26 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
     <script is:inline>
       // Before the first paint, so the widget never flashes the wrong colours
       ;(() => {
-        const theme = new URLSearchParams(location.search).get('theme')
-        const dark = theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
+        const params = new URLSearchParams(location.search)
+        const theme = params.get('theme')
+        // a host site's look (embed-psw.scss) is light only
+        const psw = params.get('look') === 'psw'
+        const dark =
+          !psw && (theme === 'dark' || (theme !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches))
         document.documentElement.classList.toggle('darkmode', dark)
+        if (psw) document.documentElement.dataset.look = 'psw'
       })()
     </script>
   </head>
   <body class="embed">
-    <EmbedWidget client:only="preact">
+    <EmbedWidget client:only="preact" pageIds={pageIds}>
       <main slot="fallback" class="embed__main">
-        <section id="live" class="embed__section" aria-labelledby="live-heading" hidden>
-          <h2 id="live-heading" class="embed__heading">
-            Happening now
-          </h2>
-          <ul class="live-strip"></ul>
-        </section>
-        <section id="next" class="embed__section" aria-labelledby="next-heading" hidden>
-          <h2 id="next-heading" class="embed__heading">
-            Next up
-          </h2>
-          <div class="next-up live-strip"></div>
-        </section>
-        <h2 id="embed-heading" class="embed__heading">
-          Upcoming
-        </h2>
-        <p id="embed-status" class="embed__status" role="status">
-          Loading events…
-        </p>
-        <ul id="embed-events" class="event-list" aria-labelledby="embed-heading"></ul>
+        <div class="state-card">
+          <svg class="embed__swimmer" viewBox="0 0 220 64" aria-hidden="true"></svg>
+          <div class="embed__message" role="status">
+            <p>Loading events…</p>
+          </div>
+        </div>
         <p class="embed__more">
           <a href="https://swim-events.com/" target="_blank" rel="noopener">
             All events on the calendar<span class="sr-only"> (opens in new tab)</span>
@@ -80,8 +77,6 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
     {import.meta.env.PROD && <script is:inline async src="https://scripts.simpleanalyticscdn.com/latest.js" />}
 
     <style lang="scss" is:global>
-      @use '../assets/scss/base/breakpoint' as *;
-
       body.embed {
         background-color: var(--background-color);
         padding: var(--space-s);
@@ -91,102 +86,98 @@ import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
         margin-block-end: var(--space-m);
       }
 
-      // Running events (one compact line each) and the "Next up" countdown share this box
-      .live-strip {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-2xs);
-        margin: 0;
-        border: 2px solid var(--brand-primary);
-        border-radius: var(--radius-card);
-        background-color: var(--surface-color);
-        padding: var(--space-xs) var(--space-s);
-        list-style: none;
-      }
-
-      .live-strip__item {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: baseline;
-        gap: 0 var(--space-2xs);
-        line-height: 1.4;
-      }
-
-      .live-strip__name {
-        font-weight: 600;
-      }
-
-      .live-strip__details {
-        color: var(--text-muted-color);
-        font-size: var(--font-size-small);
-      }
-
-      /* the same size as the cards' place and dates, and the flag as far under the name */
-      .next-up__details {
-        margin-block-start: 0.125rem;
-        color: var(--text-muted-color);
-      }
-
-      .next-up {
-        gap: 0;
-        padding-block: var(--space-s);
-      }
-
-      /* One line at any width: the numbers shrink with the frame instead of wrapping */
-      .next-up__countdown {
-        display: flex;
-        flex-wrap: nowrap;
-        gap: var(--space-s);
-        margin: 0;
-      }
-
-      .next-up__part {
-        display: inline-flex;
-        align-items: baseline;
-        gap: 0.25em;
-      }
-
-      .next-up__number {
-        color: var(--pool-color);
-        font-weight: 700;
-        font-size: min(var(--font-size-countdown-event), 6.5vw);
-        line-height: 1.1;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .next-up__unit {
-        color: var(--text-muted-color);
-      }
-
-      .next-up__name {
-        margin-block-start: var(--space-2xs);
-        font-size: var(--font-size-name);
-        line-height: 1.3;
-      }
-
       .embed__heading {
         margin-block-end: var(--space-s);
         font-size: var(--font-size-section);
       }
 
-      .embed__status:empty {
-        display: none;
+      // two columns once the frame is wide enough, as on the site
+      .embed-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-xs);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+
+        @media (min-width: 750px) {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      /* The numbers shrink with the frame, to stay on one line */
+      .embed-countdown {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 var(--space-xs);
+        margin: 0;
+        color: var(--featured-muted);
+      }
+
+      .embed-countdown__part {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 0.25em;
+      }
+
+      .embed-countdown__number {
+        color: var(--featured-text);
+        font-weight: 700;
+        font-size: min(var(--font-size-countdown-event), 8vw);
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .embed-website {
+        display: inline-grid;
+        place-items: center;
+        margin-inline: auto calc(var(--space-2xs) * -1);
+        border-radius: var(--radius-small);
+        min-inline-size: 44px;
+        min-block-size: 44px;
+        color: var(--pool-color);
+
+        svg {
+          inline-size: 1.25rem;
+          block-size: 1.25rem;
+        }
+
+        &:hover {
+          color: var(--pool-hover-color);
+        }
+
+        &:focus-visible {
+          outline: 3px solid var(--outline-color);
+          outline-offset: 2px;
+        }
+      }
+
+      .ev-card--featured .embed-website {
+        color: var(--featured-text);
+      }
+
+      .embed__swimmer {
+        mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+        aspect-ratio: 220 / 64;
+        inline-size: 13.75rem;
+        max-inline-size: 100%;
+        block-size: auto;
+        color: var(--pool-color);
+      }
+
+      .embed__message {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-s);
+
+        strong {
+          color: var(--text-color);
+        }
       }
 
       .embed__more {
         margin-block-start: var(--space-s);
         font-size: var(--font-size-small);
-      }
-
-      // the widget leaves out the calendar and share buttons
-      .embed .event-card {
-        grid-template-areas:
-          'countdown badge'
-          'info info';
-
-        @include breakpoint(m) {
-          grid-template-areas: 'info badge countdown';
-        }
       }
     </style>
   </body>
