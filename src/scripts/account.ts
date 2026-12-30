@@ -272,12 +272,12 @@ export function initAccount(): void {
         .sort((a, b) => a.dateStart.localeCompare(b.dateStart))
       renderSubmissions()
       renderOwned(events)
-      showNotice(field('load-notice'), null)
+      field('load-notice').hidden = true
     } catch (error) {
       console.error('Loading the account failed:', error)
       show('loading')
       $('[data-view="loading"]').hidden = true
-      showNotice(field('load-notice'), 'We couldn’t load your account. Check your connection and reload the page.')
+      field('load-notice').hidden = false
       return
     }
 
@@ -287,6 +287,14 @@ export function initAccount(): void {
   }
 
   signIn = initSignIn($('[data-sign-in]'), () => loadSignedIn(true))
+
+  $('[data-action="retry-load"]').addEventListener('click', () => {
+    field('load-notice').hidden = true
+    show('loading')
+    // the button is gone: keep focus on the page
+    $('#account-heading').focus()
+    loadSignedIn(false)
+  })
 
   $('[data-action="sign-out"]').addEventListener('click', async () => {
     await auth.auth.signOut({ scope: 'local' })

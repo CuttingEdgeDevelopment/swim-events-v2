@@ -493,7 +493,7 @@ export function initSubmit(): void {
       if (pending.error) throw pending.error
       waiting = pending.count ?? 0
       events = listed.filter((event) => event.dateEnd >= today)
-      showNotice(field('load-notice'), null)
+      field('load-notice').hidden = true
 
       if (profile?.blocked) {
         show('blocked')
@@ -504,7 +504,7 @@ export function initSubmit(): void {
       console.error('Loading the account failed:', error)
       show('loading')
       $('[data-view="loading"]').hidden = true
-      showNotice(field('load-notice'), 'We couldn’t load your account. Check your connection and reload the page.')
+      field('load-notice').hidden = false
       return
     }
 
@@ -603,6 +603,14 @@ export function initSubmit(): void {
     email = ''
     show('signed-out')
     $('#signin-heading').focus()
+  })
+
+  $('[data-action="retry-load"]').addEventListener('click', () => {
+    field('load-notice').hidden = true
+    show('loading')
+    // the button is gone: keep focus on the page
+    $('#submit-heading').focus()
+    loadSignedIn(false)
   })
 
   $('[data-action="another"]').addEventListener('click', () => {

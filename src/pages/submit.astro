@@ -1,6 +1,8 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import SignIn from '@components/SignIn.astro'
+import SwimLoader from '@components/SwimLoader.astro'
+import LoadError from '@components/LoadError.astro'
 import { Icon } from 'astro-icon/components'
 import { COUNTRIES } from '../lib/countries'
 import { NOTE_MAX } from '../lib/submission'
@@ -16,7 +18,9 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
   <div class="container">
     <div class="page-column" id="submit-page">
       <div class="page-intro">
-        <h1>Submit a swim competition</h1>
+        <h1 id="submit-heading" tabindex="-1">
+          Submit a swim competition
+        </h1>
         <div class="page-intro__text" data-view="signed-out">
           <p class="muted">
             Organising a competition that's missing? Sign in with your email and send it to us. We check every event
@@ -24,9 +28,8 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           </p>
           <ul class="muted">
             <li>
-              Only organisers can submit events. Participants and fans can tell us at <a
-                href="mailto:swim-events@proton.me">swim-events@proton.me</a
-              >.
+              Only organisers can submit events. Participants and fans can tell us at{' '}
+              <a href="mailto:swim-events@proton.me">swim-events@proton.me</a>.
             </li>
             <li>Competitions only, in the pool or open water.</li>
             <li>The first day must be at least 3 days from today.</li>
@@ -39,7 +42,9 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           </p>
           <p class="muted">
             Signed in as <strong data-field="user-email"></strong> ·
-            <button type="button" class="link-button" data-action="sign-out">Sign out</button>
+            <button type="button" class="link-button" data-action="sign-out">
+              Sign out
+            </button>
           </p>
         </div>
       </div>
@@ -53,14 +58,16 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
         </div>
       </noscript>
 
-      <p class="muted" data-view="loading" role="status">Loading…</p>
-      <div class="notice notice--error" data-field="load-notice" role="alert" hidden></div>
+      <SwimLoader />
+      <LoadError />
 
       <SignIn heading="Sign in to continue" />
 
       <section class="panel" data-view="closed" aria-labelledby="closed-heading" hidden>
         <div class="panel__body">
-          <h2 id="closed-heading" tabindex="-1">Submissions are paused</h2>
+          <h2 id="closed-heading" tabindex="-1">
+            Submissions are paused
+          </h2>
           <p>
             We're not taking new events at the moment. Please try again in a few days, or write to
             <a href="mailto:swim-events@proton.me">swim-events@proton.me</a>.
@@ -70,11 +77,12 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
 
       <section class="panel" data-view="blocked" aria-labelledby="blocked-heading" hidden>
         <div class="panel__body">
-          <h2 id="blocked-heading" tabindex="-1">Your account can't submit events</h2>
+          <h2 id="blocked-heading" tabindex="-1">
+            Your account can't submit events
+          </h2>
           <p>
-            If you think this is a mistake, write to <a href="mailto:swim-events@proton.me"
-              >swim-events@proton.me</a
-            >. You can still see your submissions on your <a href="/account">account page</a>.
+            If you think this is a mistake, write to <a href="mailto:swim-events@proton.me">swim-events@proton.me</a>.
+            You can still see your submissions on your <a href="/account">account page</a>.
           </p>
         </div>
       </section>
@@ -98,28 +106,42 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           <div class="notice notice--info" data-field="draft-notice" hidden>
             <p>
               We restored your unsent draft from <span data-field="draft-date"></span>.
-              <button type="button" class="link-button" data-action="clear-draft">Clear draft</button>
+              <button type="button" class="link-button" data-action="clear-draft">
+                Clear draft
+              </button>
             </p>
           </div>
 
-          <h2 id="form-heading" tabindex="-1">Competition details</h2>
+          <h2 id="form-heading" tabindex="-1">
+            Competition details
+          </h2>
 
           <div class="field">
-            <label for="name">Event name <span class="field__required">(required)</span></label>
-            <p class="hint" id="name-hint">As the organiser writes it, e.g. Swiss Swimming Championships 2027</p>
+            <label for="name">
+              Event name <span class="field__required">(required)</span>
+            </label>
+            <p class="hint" id="name-hint">
+              As the organiser writes it, e.g. Swiss Swimming Championships 2027
+            </p>
             <input id="name" name="name" type="text" maxlength="120" aria-describedby="name-hint" />
           </div>
 
           <div class="field-row">
             <div class="field">
-              <label for="city">City <span class="field__required">(required)</span></label>
+              <label for="city">
+                City <span class="field__required">(required)</span>
+              </label>
               <input id="city" name="city" type="text" maxlength="80" autocomplete="address-level2" />
             </div>
             <div class="field">
-              <label for="country">Country <span class="field__required">(required)</span></label>
+              <label for="country">
+                Country <span class="field__required">(required)</span>
+              </label>
               <select id="country" name="country">
                 <option value="">Choose a country</option>
-                {countries.map(([code, country]) => <option value={code}>{country.name}</option>)}
+                {countries.map(([code, country]) => (
+                  <option value={code}>{country.name}</option>
+                ))}
               </select>
             </div>
           </div>
@@ -132,11 +154,15 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
             </p>
             <div class="field-row">
               <div class="field">
-                <label for="dateStart">First day <span class="field__required">(required)</span></label>
+                <label for="dateStart">
+                  First day <span class="field__required">(required)</span>
+                </label>
                 <input id="dateStart" name="dateStart" type="date" aria-describedby="dates-hint" />
               </div>
               <div class="field">
-                <label for="dateEnd">Last day <span class="field__required">(required)</span></label>
+                <label for="dateEnd">
+                  Last day <span class="field__required">(required)</span>
+                </label>
                 <input id="dateEnd" name="dateEnd" type="date" />
               </div>
             </div>
@@ -146,7 +172,9 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
             <Icon aria-hidden="true" name="lucide:info" size="1.25rem" />
             <div class="duplicates__text">
               <p class="duplicates__title">Is it one of these?</p>
-              <p>Already listed in <span data-field="duplicates-country"></span> on these dates.</p>
+              <p>
+                Already listed in <span data-field="duplicates-country"></span> on these dates.
+              </p>
               <p>
                 If it's the same competition and you organise it, claim it instead of sending it again. We'll check that
                 you're the organiser, then link it to your account. Fill in your role and tick the box below first.
@@ -156,7 +184,9 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           </div>
 
           <div class="field">
-            <label for="link">Event website <span class="field__required">(optional)</span></label>
+            <label for="link">
+              Event website <span class="field__required">(optional)</span>
+            </label>
             <input
               id="link"
               name="link"
@@ -169,77 +199,77 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           </div>
 
           <details class="more-details" data-field="more-details">
-            <summary>More details <span class="field__required">(all optional)</span></summary>
+            <summary>
+              More details <span class="field__required">(all optional)</span>
+            </summary>
             <div class="more-details__body">
-            <p class="hint">Everything here helps swimmers decide. Leave out what you don't know.</p>
+              <p class="hint">Everything here helps swimmers decide. Leave out what you don't know.</p>
 
-            <div class="field-row">
-              <div class="field">
-                <label for="course">Course <span class="field__required">(optional)</span></label>
-                <select id="course" name="course">
-                  <option value="">Select</option>
-                  <option value="SCM">SCM (25 m)</option>
-                  <option value="LCM">LCM (50 m)</option>
-                  <option value="SCY">SCY (25 yards)</option>
-                  <option value="OW">OW (open water)</option>
-                </select>
+              <div class="field-row">
+                <div class="field">
+                  <label for="course">
+                    Course <span class="field__required">(optional)</span>
+                  </label>
+                  <select id="course" name="course">
+                    <option value="">Select</option>
+                    <option value="SCM">SCM (25 m)</option>
+                    <option value="LCM">LCM (50 m)</option>
+                    <option value="SCY">SCY (25 yards)</option>
+                    <option value="OW">OW (open water)</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="startTime">
+                    Start time <span class="field__required">(optional)</span>
+                  </label>
+                  <input id="startTime" name="startTime" type="time" aria-describedby="start-time-hint" />
+                </div>
               </div>
-              <div class="field">
-                <label for="startTime">Start time <span class="field__required">(optional)</span></label>
-                <input id="startTime" name="startTime" type="time" aria-describedby="start-time-hint" />
-              </div>
-            </div>
-            <p class="hint" id="start-time-hint">The start time is local to the venue. Leave it empty if unknown.</p>
+              <p class="hint" id="start-time-hint">
+                The start time is local to the venue. Leave it empty if unknown.
+              </p>
 
-            <div class="field-row">
-              <div class="field">
-                <label for="venue">Venue <span class="field__required">(optional)</span></label>
-                <input id="venue" name="venue" type="text" maxlength="120" placeholder="Name of the pool or lake" />
+              <div class="field-row">
+                <div class="field">
+                  <label for="venue">
+                    Venue <span class="field__required">(optional)</span>
+                  </label>
+                  <input id="venue" name="venue" type="text" maxlength="120" placeholder="Name of the pool or lake" />
+                </div>
+                <div class="field">
+                  <label for="host">
+                    Host <span class="field__required">(optional)</span>
+                  </label>
+                  <input id="host" name="host" type="text" maxlength="120" placeholder="Club or organiser" />
+                </div>
               </div>
-              <div class="field">
-                <label for="host">Host <span class="field__required">(optional)</span></label>
-                <input id="host" name="host" type="text" maxlength="120" placeholder="Club or organiser" />
-              </div>
-            </div>
 
-            <div class="field-row">
-              <div class="field">
-                <label for="federationId">Governing body <span class="field__required">(optional)</span></label>
-                <select id="federationId" name="federationId" data-field="federations">
-                  <option value="">Select</option>
-                </select>
+              <div class="field-row">
+                <div class="field">
+                  <label for="federationId">
+                    Governing body <span class="field__required">(optional)</span>
+                  </label>
+                  <select id="federationId" name="federationId" data-field="federations">
+                    <option value="">Select</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="seriesId">
+                    Series <span class="field__required">(optional)</span>
+                  </label>
+                  <select id="seriesId" name="seriesId" data-field="series">
+                    <option value="">Select</option>
+                  </select>
+                </div>
               </div>
-              <div class="field">
-                <label for="seriesId">Series <span class="field__required">(optional)</span></label>
-                <select id="seriesId" name="seriesId" data-field="series">
-                  <option value="">Select</option>
-                </select>
-              </div>
-            </div>
 
-            <div class="field">
-              <label for="resultsLink">Results link <span class="field__required">(optional)</span></label>
-              <input
-                id="resultsLink"
-                name="resultsLink"
-                type="url"
-                inputmode="url"
-                maxlength="500"
-                spellcheck="false"
-                placeholder="https://"
-              />
-            </div>
-
-            <div class="field-row">
               <div class="field">
-                <label for="price">Price <span class="field__required">(optional)</span></label>
-                <input id="price" name="price" type="text" maxlength="40" placeholder="Free, or CHF 15" />
-              </div>
-              <div class="field">
-                <label for="ticketsLink">Tickets link <span class="field__required">(optional)</span></label>
+                <label for="resultsLink">
+                  Results link <span class="field__required">(optional)</span>
+                </label>
                 <input
-                  id="ticketsLink"
-                  name="ticketsLink"
+                  id="resultsLink"
+                  name="resultsLink"
                   type="url"
                   inputmode="url"
                   maxlength="500"
@@ -247,25 +277,57 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
                   placeholder="https://"
                 />
               </div>
-            </div>
 
-            <div class="field">
-              <label for="athletes">Featured athletes <span class="field__required">(optional, up to 5)</span></label>
-              <p class="hint" id="athletes-hint">Separate the names with commas. Every submission is reviewed first.</p>
-              <input id="athletes" name="athletes" type="text" maxlength="400" aria-describedby="athletes-hint" />
-            </div>
+              <div class="field-row">
+                <div class="field">
+                  <label for="price">
+                    Price <span class="field__required">(optional)</span>
+                  </label>
+                  <input id="price" name="price" type="text" maxlength="40" placeholder="Free, or CHF 15" />
+                </div>
+                <div class="field">
+                  <label for="ticketsLink">
+                    Tickets link <span class="field__required">(optional)</span>
+                  </label>
+                  <input
+                    id="ticketsLink"
+                    name="ticketsLink"
+                    type="url"
+                    inputmode="url"
+                    maxlength="500"
+                    spellcheck="false"
+                    placeholder="https://"
+                  />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="athletes">
+                  Featured athletes <span class="field__required">(optional, up to 5)</span>
+                </label>
+                <p class="hint" id="athletes-hint">
+                  Separate the names with commas. Every submission is reviewed first.
+                </p>
+                <input id="athletes" name="athletes" type="text" maxlength="400" aria-describedby="athletes-hint" />
+              </div>
             </div>
           </details>
 
           <div class="field">
-            <label for="note">Anything we should know? <span class="field__required">(optional)</span></label>
+            <label for="note">
+              Anything we should know? <span class="field__required">(optional)</span>
+            </label>
             <textarea id="note" name="note" rows="4" maxlength={NOTE_MAX} aria-describedby="note-count"></textarea>
-            <p class="hint" id="note-count">0 of 1,000 characters</p>
+            <p class="hint" id="note-count">
+              0 of 1,000 characters
+            </p>
             <p class="sr-only" role="status" data-field="note-status"></p>
           </div>
 
           <div class="field">
-            <label for="role">Your role <span class="field__required">(required)</span></label>
+            <label for="role">
+              Your role <span class="field__required">(required)</span>
+            </label>
             <p class="hint" id="role-hint">
               Only organisers can submit events. Tell us how you're involved, e.g. Meet director, SC Basel
             </p>
@@ -276,13 +338,12 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
             <input id="organiser" name="organiser" type="checkbox" aria-describedby="organiser-hint" />
             <div>
               <label for="organiser">
-                I organise this event or officially act for its organiser <span class="field__required">(required)</span
-                >
+                I organise this event or officially act for its organiser{' '}
+                <span class="field__required">(required)</span>
               </label>
               <p class="hint" id="organiser-hint">
-                We check this before we publish, for example against the event website. See the <a href="/terms"
-                  >terms of service</a
-                >.
+                We check this before we publish, for example against the event website. See the{' '}
+                <a href="/terms">terms of service</a>.
               </p>
             </div>
           </div>
@@ -301,8 +362,12 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
       <section class="panel" data-view="success" aria-labelledby="done-heading" hidden>
         <div class="panel__body">
           <div class="success__heading">
-            <span class="success__icon" aria-hidden="true"><Icon name="lucide:check" size="1.5rem" /></span>
-            <h2 id="done-heading" tabindex="-1" data-field="done-heading">Thanks, we've got it</h2>
+            <span class="success__icon" aria-hidden="true">
+              <Icon name="lucide:check" size="1.5rem" />
+            </span>
+            <h2 id="done-heading" tabindex="-1" data-field="done-heading">
+              Thanks, we've got it
+            </h2>
           </div>
           <p>
             <strong data-field="done-name"></strong> (<span data-field="done-details"></span>)
@@ -310,14 +375,20 @@ const countries = Object.entries(COUNTRIES).sort(([, a], [, b]) => a.name.locale
           </p>
           <p>
             We'll email <strong data-field="done-email"></strong> as soon as it's reviewed, usually within a few days.
-            <span data-field="done-after"
-              >Once it's approved, it's listed right away. Its own event page can take up to 24 hours to appear.</span
-            >
+            <span data-field="done-after">
+              Once it's approved, it's listed right away. Its own event page can take up to 24 hours to appear.
+            </span>
           </p>
           <div class="actions">
-            <button type="button" class="button" data-action="another">Submit another</button>
-            <a class="button button--secondary" href="/account">See my submissions</a>
-            <a class="button button--quiet" href="/">Back to all events</a>
+            <button type="button" class="button" data-action="another">
+              Submit another
+            </button>
+            <a class="button button--secondary" href="/account">
+              See my submissions
+            </a>
+            <a class="button button--quiet" href="/">
+              Back to all events
+            </a>
           </div>
         </div>
       </section>

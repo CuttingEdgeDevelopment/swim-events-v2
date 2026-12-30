@@ -94,3 +94,10 @@ const relatedRows = related.map((other) => {
   </div>
   <ShareMenu />
 </DefaultLayout>
+
+<script>
+  import { linkBackToList } from '../../lib/list-return'
+
+  const page = document.querySelector<HTMLElement>('.event-page')
+  if (page) linkBackToList(page)
+</script>

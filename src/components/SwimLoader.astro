@@ -1,0 +1,65 @@
+---
+// Shown while Submit and Account wait for the account. The text is announced; the drawing is decoration.
+---
+
+<div class="swim-loader" data-view="loading">
+  <svg viewBox="0 0 220 64" aria-hidden="true"></svg>
+  <p class="muted" role="status">
+    Loading…
+  </p>
+</div>
+
+<script>
+  import { LAP_MS, swimmerFrame } from '../lib/swimmer'
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)')
+
+  document.querySelectorAll<HTMLElement>('.swim-loader').forEach((loader) => {
+    const svg = loader.querySelector('svg')!
+    let frame = 0
+
+    // Runs only while the loader is shown, and sets off with butterfly each time
+    const start = () => {
+      cancelAnimationFrame(frame)
+      if (loader.hidden) return
+      if (still.matches || document.documentElement.classList.contains('reduce-motion')) {
+        svg.innerHTML = swimmerFrame(LAP_MS * 0.45)
+        return
+      }
+      let from: number | undefined
+      const draw = (now: number) => {
+        from ??= now
+        svg.innerHTML = swimmerFrame(now - from)
+        frame = requestAnimationFrame(draw)
+      }
+      frame = requestAnimationFrame(draw)
+    }
+    new MutationObserver(start).observe(loader, { attributeFilter: ['hidden'] })
+    still.addEventListener('change', start)
+    start()
+  })
+</script>
+
+<style>
+  .swim-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-2xs);
+  }
+
+  .swim-loader[hidden] {
+    display: none;
+  }
+
+  svg {
+    mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent);
+    inline-size: 13.75rem;
+    max-inline-size: 100%;
+    color: var(--pool-color);
+  }
+
+  p {
+    margin: 0;
+  }
+</style>
