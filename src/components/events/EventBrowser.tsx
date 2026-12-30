@@ -341,7 +341,11 @@ export function EventBrowser(props: Props) {
             <h2 id="events-heading" class="events-toolbar__heading" tabindex={-1}>
               All events
             </h2>
-            <p id="events-status" class={`events-status${problem ? 'events-status--problem' : ''}`} tabindex={-1}>
+            <p
+              id="events-status"
+              class={problem ? 'events-status events-status--problem' : 'events-status'}
+              tabindex={-1}
+            >
               {problem ? (
                 <>
                   {noticeLine(updatedAt)}{' '}
