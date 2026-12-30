@@ -76,6 +76,74 @@
 
 .events-status {
   color: var(--text-muted-color);
+
+  &--problem {
+    color: var(--badge-live-text);
+  }
+}
+
+.events-status__retry {
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  min-block-size: 44px;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+// Floats in the middle of the screen over the list; a modal dialog (the filters) still covers it
+.refresh-notice {
+  display: flex;
+  position: fixed;
+  align-items: center;
+  gap: var(--space-2xs);
+  translate: 0 -50%;
+  z-index: 100;
+  margin-inline: auto;
+  inset-block-start: 50%;
+  inset-inline: var(--space-s);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 30%);
+  border: 2px solid var(--badge-live-text);
+  border-radius: var(--radius-card);
+  background-color: var(--badge-live-bg);
+  padding: var(--space-s);
+  max-inline-size: 26rem;
+  max-block-size: 100dvb;
+  overflow-y: auto;
+  color: var(--badge-live-text);
+  font-weight: 700;
+  font-size: var(--font-size-small);
+
+  p {
+    flex: 1;
+    margin: 0;
+  }
+}
+
+.refresh-notice__button {
+  cursor: pointer;
+  border: 2px solid var(--badge-live-text);
+  border-radius: var(--radius-pill);
+  background-color: var(--badge-live-text);
+  padding-inline: var(--space-s);
+  min-block-size: 44px;
+  color: var(--badge-live-bg);
+  font-weight: 700;
+}
+
+.refresh-notice__close {
+  cursor: pointer;
+  border: none;
+  background: none;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  color: inherit;
+  font-size: 1.625rem;
+  line-height: 1;
 }
 
 // Under the past events, when the picked year has more than one page
@@ -585,24 +653,6 @@ html[data-search-pinned] .event-filters::before {
   margin-block-start: var(--space-2xs);
   color: var(--text-muted-color);
   font-size: var(--font-size-fine);
-}
-
-// Message in a panel when there is nothing to list (no events yet, or loading failed)
-.event-message {
-  align-self: stretch;
-  border: 1px dashed var(--disabled-border);
-  border-radius: var(--radius-card);
-  background-color: var(--surface-color);
-  padding: var(--space-l) var(--space-m);
-  color: var(--text-muted-color);
-
-  &[hidden] {
-    display: none;
-  }
-
-  strong {
-    color: var(--text-color);
-  }
 }
 
 // The base look of the tabs from accessible-astro-components (Tabs, TabsList, TabsPanel), as the home page

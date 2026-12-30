@@ -82,3 +82,30 @@ body > header {
     text-decoration-color: currentColor;
   }
 }
+
+// Nothing to list, or a load that failed: a centred card with a bold sentence, a short line and one button
+.state-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-s);
+  border: 1px solid var(--border-subtle-color);
+  border-radius: var(--radius-card);
+  background-color: var(--surface-color);
+  padding: var(--space-l) var(--space-m);
+  color: var(--text-muted-color);
+  text-align: center;
+
+  &[hidden] {
+    display: none;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  strong {
+    color: var(--text-color);
+  }
+}
