@@ -332,6 +332,12 @@ calendar-holder {
     &:focus-visible {
       background-color: var(--featured-text);
       color: var(--featured-ink);
+
+      // forced colours would leave white on white here, so use the system's selection colours
+      @media (forced-colors: active) {
+        background-color: Highlight;
+        color: HighlightText;
+      }
     }
   }
 

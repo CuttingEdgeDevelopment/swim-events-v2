@@ -578,7 +578,8 @@ html[data-search-pinned] .event-filters::before {
 
 .filters-sheet__done {
   cursor: pointer;
-  border: 0;
+  // the same colour as the fill; forced colours drop the fill and keep this outline
+  border: 2px solid var(--pool-color);
   border-radius: var(--radius-pill);
   background-color: var(--pool-color);
   min-block-size: 48px;
