@@ -24,6 +24,7 @@ import {
   type RefreshNotice as Notice,
 } from '../../lib/refresh-notice'
 import { rememberList, restoredTab } from '../../lib/list-return'
+import { isOffline, readList, saveList, setOffline } from '../../lib/offline'
 import { initClickTracking } from '../../lib/analytics'
 import { initShare } from '../../scripts/share'
 import { Featured } from './Featured'
@@ -160,6 +161,8 @@ export function EventBrowser(props: Props) {
       if (!loadedOnce.current || failedLast.current) setFirstUpdatedAt(time)
       failedLast.current = false
       setNotice(null)
+      saveList(loaded)
+      setOffline(false)
       // a shared link to an event that only the latest events have
       if (!loadedOnce.current && !found.current) reveal(loaded, latest.current.filters, now)
       loadedOnce.current = true
@@ -169,7 +172,14 @@ export function EventBrowser(props: Props) {
       console.error('Error fetching events:', error)
       failedLast.current = true
       const byVisitor = askedAgain.current
-      setNotice((current) => loadFailed(current, byVisitor))
+      const saved = readList()
+      // the list saved on this device is newer than the one the page was built with
+      if (!loadedOnce.current && saved) showSaved(saved.events)
+      if (await isOffline()) {
+        // the offline bar says so, in place of the "couldn't load" notice
+        setNotice(null)
+        setOffline(true, saved?.at ?? null)
+      } else setNotice((current) => loadFailed(current, byVisitor))
       return false
     } finally {
       loadingNow.current = false
@@ -177,6 +187,13 @@ export function EventBrowser(props: Props) {
       setLoading(false)
       setRetrying(false)
     }
+  }
+
+  const showSaved = (saved: ListEvent[]) => {
+    const now = localToday()
+    setEvents(saved)
+    setToday(now)
+    if (!found.current) found.current = reveal(saved, latest.current.filters, now)
   }
 
   // Focus must not be lost with a button that goes away: to the line by the heading, without scrolling there
@@ -214,6 +231,7 @@ export function EventBrowser(props: Props) {
     const forgetList = rememberList()
     found.current = reveal(events, fromUrl, now)
     const stopRefreshing = autoRefresh(load)
+    window.addEventListener('online', load)
     // a shared link opened while the page is already showing (pasted into the address bar, or a link on the page)
     const onHashChange = () => {
       const { events: list, filters: current, today: now } = latest.current
@@ -222,6 +240,7 @@ export function EventBrowser(props: Props) {
     window.addEventListener('hashchange', onHashChange)
     return () => {
       stopRefreshing()
+      window.removeEventListener('online', load)
       forgetList()
       window.removeEventListener('hashchange', onHashChange)
     }

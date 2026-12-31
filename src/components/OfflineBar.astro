@@ -1,0 +1,53 @@
+---
+/** The bar under the header while there is no connection; on the home page, with the date of the saved list. */
+---
+
+<p class="offline-bar" role="status"></p>
+
+<script>
+  import { OFFLINE_EVENT, offlineText, readList, setOffline, type OfflineChange } from '../lib/offline'
+
+  const bar = document.querySelector<HTMLElement>('.offline-bar')!
+  window.addEventListener(OFFLINE_EVENT, (event) => {
+    const { offline, at } = (event as CustomEvent<OfflineChange>).detail
+    // only the list has a date: other pages are saved at other times
+    const listed = location.pathname === '/' ? (at ?? readList()?.at ?? null) : null
+    bar.textContent = offline ? offlineText(listed) : ''
+  })
+  window.addEventListener('offline', () => setOffline(true))
+  window.addEventListener('online', () => setOffline(false))
+  if (!navigator.onLine) setOffline(true)
+
+  // only the built site has a service worker
+  if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+    const register = () => void navigator.serviceWorker.register('/sw.js').catch(() => {})
+    if (document.readyState === 'complete') register()
+    else window.addEventListener('load', register)
+  }
+</script>
+
+<style lang="scss" is:global>
+  .offline-bar {
+    margin: 0;
+    border-block-end: 1px solid var(--offline-border);
+    background-color: var(--offline-bg);
+    padding: var(--space-2xs) var(--space-s);
+    color: var(--offline-text);
+    font-size: var(--font-size-fine);
+    font-weight: 700;
+    text-align: center;
+
+    &:empty {
+      border: 0;
+      padding: 0;
+    }
+  }
+
+  // Without a connection, signing in and submitting can't work, and nothing can be installed
+  html[data-offline] li[data-auth],
+  html[data-offline] .submit-hint,
+  html[data-offline][data-app-bar] .app-bar,
+  html[data-offline] .get-app__install {
+    display: none !important;
+  }
+</style>

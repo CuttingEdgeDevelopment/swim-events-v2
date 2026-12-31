@@ -24,6 +24,9 @@ lives in [CuttingEdgeDevelopment/swim-events](https://github.com/CuttingEdgeDeve
 - **Install as an app:** the site has a web app manifest (`public/site.webmanifest`). The About page explains how to
   add it on each device, and phones see a bar on the home page that offers it (`src/components/InstallBar.astro`;
   closed, it stays away for 7 days, 14 on iPhone, see `src/lib/install.ts`).
+- **Works without a connection**: a service worker (`src/sw/sw.js`) keeps the home page, About, Privacy, Terms,
+  Security, the event pages already opened and the last event list on the device. Pages still come from the network first. To switch it off again, set
+  `OFFLINE=off` for a build and deploy: the new service worker deletes what was saved and removes itself
 - **Submit an event:** organisers sign in with a one-time code sent by email (no password), submit competitions and see
   their status on the Account page.
 - **About, Privacy and Terms** pages, light and dark mode, and accessible keyboard and screen reader support throughout.
@@ -105,6 +108,7 @@ Requires Node 24.19 or newer.
 | `npm test`        | Runs the unit tests (Vitest)                |
 | `npm run flags`   | Copies the country flags to `public/flags/` |
 | `npm run test:a11y` | Scans the built pages with axe (run `npm run build` first) |
+| `npm run test:offline` | Checks the built site without a connection (run `npm run build` first) |
 | `npm run test:deps` | Fails on a dependency nothing references   |
 | `npm run test:size` | Fails when the home page JavaScript or HTML gets too big (run `npm run build` first) |
 

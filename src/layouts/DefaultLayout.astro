@@ -6,6 +6,7 @@ import { SEO } from 'astro-seo'
 import AuthState from '@components/AuthState.astro'
 import Header from '@components/Header.astro'
 import Footer from '@components/Footer.astro'
+import OfflineBar from '@components/OfflineBar.astro'
 import SimpleAnalyticsEvents from '@components/SimpleAnalyticsEvents.astro'
 import { jsonLd, siteData } from '../lib/structured-data'
 import type { ImageMetadata } from 'astro'
@@ -137,6 +138,7 @@ const siteJsonLd = jsonLd(siteData((themeConfig.socials ?? []).map((social) => s
   <body>
     <slot name="top" />
     <Header />
+    <OfflineBar />
     <main id="main-content">
       <slot />
     </main>

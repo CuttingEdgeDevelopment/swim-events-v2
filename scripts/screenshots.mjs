@@ -237,6 +237,8 @@ async function settled(page) {
 
 async function photograph(browser, base, view, size, theme, outDir) {
   const context = await browser.newContext({
+    // the pages as the server sends them, not a saved copy
+    serviceWorkers: 'block',
     viewport: sizes[size],
     ...themes[theme],
     reducedMotion: 'reduce',
