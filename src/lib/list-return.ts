@@ -10,7 +10,7 @@ const RETURN_KEY = 'swim-events:return-tab'
 
 export type SavedList = { search: string; tab: Tab }
 
-const asTab = (value: unknown): Tab | null => (value === 'upcoming' || value === 'past' ? value : null)
+const asTab = (value: unknown): Tab | null => (value === 'upcoming' || value === 'past' || value === 'favourites' ? value : null)
 
 export function parseSaved(value: string | null): SavedList | null {
   try {

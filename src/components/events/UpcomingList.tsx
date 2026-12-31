@@ -16,10 +16,12 @@ export function UpcomingList({
   events,
   today,
   resetKey,
+  idPrefix = '',
 }: {
   events: ListEvent[]
   today: CalendarDate
   resetKey: string
+  idPrefix?: string
 }) {
   const [opened, setOpened] = useState<{ key: string; months: string[] }>({ key: resetKey, months: [] })
   const months = opened.key === resetKey ? opened.months : []
@@ -27,7 +29,7 @@ export function UpcomingList({
     setOpened({ key: resetKey, months: open ? [...months, month] : months.filter((item) => item !== month) })
 
   return (
-    <ul id="upcoming-events" class="event-groups">
+    <ul id={`${idPrefix}upcoming-events`} class="event-groups">
       {groupBy(events, startMonth).map((group) => (
         <li class="event-group" key={group.label}>
           <CardRow
@@ -44,7 +46,7 @@ export function UpcomingList({
             listClass="event-list"
           >
             {group.items.map((event) => (
-              <EventCard key={event.id} event={event} today={today} />
+              <EventCard key={event.id} event={event} today={today} idPrefix={idPrefix} />
             ))}
           </CardRow>
         </li>

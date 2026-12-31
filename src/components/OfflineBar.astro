@@ -5,6 +5,7 @@
 <p class="offline-bar" role="status"></p>
 
 <script>
+  import { FAVOURITES_EVENT, readFavourites } from '../lib/favourites'
   import { OFFLINE_EVENT, offlineText, readList, setOffline, type OfflineChange } from '../lib/offline'
 
   const bar = document.querySelector<HTMLElement>('.offline-bar')!
@@ -20,7 +21,17 @@
 
   // only the built site has a service worker
   if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-    const register = () => void navigator.serviceWorker.register('/sw.js').catch(() => {})
+    // asks for the favourite events' pages to be saved: on each page, and when the favourites change
+    const saveFavourites = () => {
+      const favourites = readFavourites()
+      if (favourites.length === 0 || !navigator.onLine) return
+      void navigator.serviceWorker.ready.then((registration) => registration.active?.postMessage({ favourites }))
+    }
+    window.addEventListener(FAVOURITES_EVENT, saveFavourites)
+    const register = () => {
+      void navigator.serviceWorker.register('/sw.js').catch(() => {})
+      saveFavourites()
+    }
     if (document.readyState === 'complete') register()
     else window.addEventListener('load', register)
   }

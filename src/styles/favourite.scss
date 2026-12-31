@@ -1,0 +1,59 @@
+// The heart button, on the cards, the past rows of the Favourites tab and the event page
+.favourite {
+  display: inline-flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-2xs);
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  color: var(--pool-color);
+  font-weight: 700;
+  font-size: var(--font-size-small);
+  font-family: var(--font-body);
+
+  svg {
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  &[aria-pressed='true'] svg {
+    fill: currentColor;
+  }
+
+  &:hover {
+    background-color: var(--badge-info-bg);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--outline-color);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--focus-halo);
+  }
+}
+
+.ev-card--featured .favourite {
+  color: var(--featured-text);
+
+  &:hover {
+    background-color: var(--featured-wash);
+  }
+}
+
+// on a narrow screen the past row is a column: the heart goes to its end, not the middle
+.past-row .favourite {
+  align-self: flex-end;
+
+  @media (width >= 48rem) {
+    align-self: center;
+  }
+}
+
+// on the event page, outlined like Share beside it
+.event-btns .favourite {
+  border: 2px solid var(--pool-color);
+}

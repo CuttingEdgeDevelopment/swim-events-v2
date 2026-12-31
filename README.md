@@ -19,6 +19,8 @@ lives in [CuttingEdgeDevelopment/swim-events](https://github.com/CuttingEdgeDeve
   filtered list can be shared.
 - **Add to calendar:** Apple, Google, Outlook, Yahoo or an `.ics` file, using
   [add-to-calendar-button](https://github.com/add2cal/add-to-calendar-button).
+- **Favourites:** a heart on cards and event pages; a Favourites tab shows while there is one. Kept on the device
+  only (`src/lib/favourites.ts`), finished events drop off after 30 days, and their pages are saved for offline use.
 - **Share:** opens the device's share sheet, or a menu with Copy link, WhatsApp and Email. The message names the event,
   place, dates and days to go on separate lines, with a calendar call to action, and links to `/#event-123`.
 - **Install as an app:** the site has a web app manifest (`public/site.webmanifest`). The About page explains how to

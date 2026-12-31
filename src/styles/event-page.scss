@@ -273,6 +273,23 @@
   display: none;
 }
 
+// phones: a little tighter, so the heart stays on the line with Add to calendar and Share
+@media (width < 26rem) {
+  .event-btns {
+    gap: var(--space-3xs);
+  }
+
+  .event-btns .share-button {
+    padding-inline: var(--space-xs);
+    font-size: var(--font-size-fine);
+  }
+
+  .event-btns add-to-calendar-button::part(atcb-button) {
+    padding-inline: var(--space-xs);
+    font-size: var(--font-size-fine);
+  }
+}
+
 .quick-links {
   margin: 0;
   border-block-start: 1px solid var(--border-subtle-color);
