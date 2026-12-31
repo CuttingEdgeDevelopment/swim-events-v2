@@ -9,7 +9,9 @@ import { access, readdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const PAGES = ['/', '/offline/']
+/** Pages whose text changes only with a release, so a change to them saves them afresh. */
+const LEGAL_PAGES = ['/privacy/', '/terms/', '/security/']
+const PAGES = ['/', '/offline/', '/about/', ...LEGAL_PAGES]
 const FILES = ['/site.webmanifest', '/favicon.svg', '/favicon.ico', '/icons/icon-192.png']
 /** Fonts used on the pages; italics and the light weights are saved when first used. */
 const FONTS = /\/fonts\/AtkinsonHyperlegibleNext-(Regular|Medium|SemiBold|Bold)\.woff2/g
@@ -61,6 +63,8 @@ export default function serviceWorker(): AstroIntegration {
         const hash = createHash('sha256').update(template + precache.join('\n'))
         // fonts and icons keep their names when they change
         for (const path of [...fonts, ...FILES]) hash.update(await readFile(join(dist, path)))
+        // not About: it shows the time of the nightly build
+        for (const page of LEGAL_PAGES) hash.update(await read(`${page}index.html`))
         const version = hash.digest('hex').slice(0, 10)
         const worker = template
           .replace("'__VERSION__'", JSON.stringify(version))

@@ -3,7 +3,8 @@
  * fills in the three values below after each build and writes the result to /sw.js.
  *
  * - Pages come from the network first, so a new release shows on the next load. The saved copy is used when
- *   the network fails, or has not answered after 3 seconds. Only the home page and event pages are saved.
+ *   the network fails, or has not answered after 3 seconds. Only the pages listed at the build (home, About and
+ *   the legal pages) and opened event pages are saved.
  * - The site's own files (scripts, styles, fonts, flags, icons) come from the saved copy first.
  * - The embed, the events themselves and anything on another site are left alone.
  */
@@ -20,9 +21,11 @@ const PAGE_WAIT_MS = 3000
 const KEPT_EVENT_PAGES = 30
 const OWN_FILES = /^\/(_astro|fonts|flags|icons)\/|^\/(favicon\.(ico|svg)|apple-touch-icon\.png|site\.webmanifest)$/
 
-/** Where a page is saved: the home page, or /events/<id>/ whatever name follows the number. */
+/** Where a page is saved: a listed page, or /events/<id>/ whatever name follows the number. */
 function pageKey(pathname) {
-  if (pathname === '/') return '/'
+  // /about and /about/ are the same page
+  const listed = pathname.endsWith('/') ? pathname : `${pathname}/`
+  if (PRECACHE.includes(listed)) return listed
   const event = /^\/events\/(\d+)(\/|$)/.exec(pathname)
   return event ? `/events/${event[1]}/` : null
 }

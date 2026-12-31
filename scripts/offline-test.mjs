@@ -110,6 +110,17 @@ try {
   assert.equal(await page.getByText('This page isn’t saved').count(), 0)
   step('offline, an opened event page shows')
 
+  for (const [path, heading] of [
+    ['/about', 'About'],
+    ['/privacy', 'Privacy'],
+    ['/terms', 'Terms'],
+    ['/security', 'Security'],
+  ]) {
+    await page.goto(base + path)
+    await page.getByRole('heading', { level: 1, name: new RegExp(heading, 'i') }).waitFor()
+  }
+  step('offline, About and the legal pages show without having been opened')
+
   for (const path of ['/events/999999/never-opened', '/submit', '/account']) {
     await page.goto(base + path)
     await page.getByText('This page isn’t saved on your device yet.').waitFor()
