@@ -71,6 +71,19 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+/** Saves the pages of the favourite events, so they open offline without having been visited. */
+self.addEventListener('message', (event) => {
+  const ids = event.data?.favourites
+  if (!Array.isArray(ids)) return
+  const pages = ids
+    .filter((id) => Number.isInteger(id) && id > 0)
+    .slice(-KEPT_EVENT_PAGES)
+    .map((id) => `/events/${id}/`)
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => Promise.allSettled(pages.map((path) => cache.add(path)))),
+  )
+})
+
 async function page(event, url) {
   const cache = await caches.open(CACHE)
   const key = pageKey(url.pathname)

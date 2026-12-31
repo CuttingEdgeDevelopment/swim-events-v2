@@ -96,6 +96,21 @@ try {
   await page.locator('h1').waitFor()
   step('the first visit saves the site')
 
+  // a favourite's page is saved without being opened
+  await page.goto(`${base}/`)
+  const card = page.locator('#upcoming-events .ev-card').first()
+  const heart = card.locator('.favourite')
+  // the hearts come with the browser's own list: wait for the latest events before picking a card
+  await page.getByText('Offline Test Meet').first().waitFor()
+  await heart.waitFor()
+  const favouriteId = await card.getAttribute('data-event-id')
+  assert.notEqual(`/events/${favouriteId}`, eventPath.replace(/\/[^/]*$/, ''), 'not the page opened above')
+  await heart.click()
+  assert.equal(await heart.getAttribute('aria-pressed'), 'true')
+  await page.getByRole('tab', { name: /Favourites/ }).waitFor()
+  await until(`caches.match('/events/${favouriteId}/').then(Boolean)`, 'the favourite page is saved')
+  step('a favourite gets its own tab and its page is saved')
+
   await offline(true)
   await page.goto(`${base}/`)
   await page.getByText('Offline Test Meet').first().waitFor()
@@ -109,6 +124,12 @@ try {
   await page.getByText('You’re offline.').first().waitFor()
   assert.equal(await page.getByText('This page isn’t saved').count(), 0)
   step('offline, an opened event page shows')
+
+  await page.goto(`${base}/events/${favouriteId}/`)
+  await page.locator('h1').waitFor()
+  assert.equal(await page.getByText('This page isn’t saved').count(), 0)
+  assert.equal(await page.locator('.favourite').getAttribute('aria-pressed'), 'true')
+  step('offline, a favourite’s page shows without having been opened')
 
   for (const [path, heading] of [
     ['/about', 'About'],
@@ -153,6 +174,16 @@ try {
   await assert.rejects(embed.goto(`${base}/embed/`), 'the embed gets no offline support')
   await embed.close()
   step('the embed is left alone')
+
+  // online for a moment: the embed has no heart
+  await offline(false)
+  const widget = await context.newPage()
+  await widget.goto(`${base}/embed/`)
+  await widget.getByText('Offline Test Meet').first().waitFor()
+  assert.equal(await widget.locator('.favourite').count(), 0)
+  await widget.close()
+  await offline(true)
+  step('the embed has no heart')
 
   await page.goto(`${base}/`)
   await bar.getByText(/offline/).waitFor()

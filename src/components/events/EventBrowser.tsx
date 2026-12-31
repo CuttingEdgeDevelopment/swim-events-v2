@@ -16,6 +16,7 @@ import {
 } from '../../lib/filters'
 import { autoRefresh } from '../../lib/auto-refresh'
 import { fetchEvents } from '../../lib/supabase'
+import { canFavourite, dropOldFavourites, useFavourites } from '../../lib/favourites'
 import {
   closeNotice,
   loadFailed,
@@ -28,6 +29,7 @@ import { isOffline, readList, saveList, setOffline } from '../../lib/offline'
 import { initClickTracking } from '../../lib/analytics'
 import { initShare } from '../../scripts/share'
 import { Featured } from './Featured'
+import { FavouriteList } from './FavouriteList'
 import { FeaturedStripe } from './FeaturedStripe'
 import { EventPages } from './pages'
 import { ShareOrigin } from './ShareButton'
@@ -162,6 +164,7 @@ export function EventBrowser(props: Props) {
       failedLast.current = false
       setNotice(null)
       saveList(loaded)
+      dropOldFavourites(loaded, now)
       setOffline(false)
       // a shared link to an event that only the latest events have
       if (!loadedOnce.current && !found.current) reveal(loaded, latest.current.filters, now)
@@ -291,6 +294,12 @@ export function EventBrowser(props: Props) {
   const { shown, past } = lists
   const { kind: featuredKind, featured, upcoming } = splitFeatured(lists)
   const filtered = hasFilters(filters)
+  // favourites still recent enough to show; the tab is there while there is one, or while it is open
+  const favouriteIds = useFavourites()
+  const favourites = events.filter((event) => favouriteIds?.includes(event.id) && canFavourite(event, today))
+  const favouriteLists = deriveLists(favourites, filters, today)
+  const favouriteUpcoming = [...favouriteLists.live, ...favouriteLists.upcoming]
+  const showFavourites = favourites.length > 0 || tab === 'favourites'
   // opened rows close again when the filters change
   const filterKey = JSON.stringify(filters)
   const above = shownAbove(filtered, upcoming.length, featuredKind, featured)
@@ -398,7 +407,7 @@ export function EventBrowser(props: Props) {
             filters={filters}
             onChange={changeFilters}
             seriesNames={seriesNames(events, filters, today)}
-            countries={countryChips(events, filters, today, tab)}
+            countries={countryChips(tab === 'favourites' ? favourites : events, filters, today, tab)}
             expanded={expanded}
             onExpand={() => setExpanded(true)}
             filtered={filtered}
@@ -416,8 +425,45 @@ export function EventBrowser(props: Props) {
             tabs={[
               { id: 'upcoming', label: 'Upcoming', count: upcoming.length },
               { id: 'past', label: 'Past', count: past.length },
+              ...(showFavourites
+                ? [
+                    {
+                      id: 'favourites' as const,
+                      label: 'Favourites',
+                      count: favouriteUpcoming.length + favouriteLists.past.length,
+                    },
+                  ]
+                : []),
             ]}
             panels={{
+              // built only while open: the events are already on the other tabs
+              favourites: tab === 'favourites' && (
+                <FavouriteList
+                  upcoming={favouriteUpcoming}
+                  finished={favouriteLists.past}
+                  today={today}
+                  resetKey={filterKey}
+                  empty={
+                    <Message>
+                      {favourites.length > 0 ? (
+                        <>
+                          <p>
+                            <strong>No favourites match your filters.</strong>
+                          </p>
+                          {clearButton}
+                        </>
+                      ) : (
+                        <>
+                          <p>
+                            <strong>No favourites left.</strong>
+                          </p>
+                          <p>Tap the heart on an event to add one.</p>
+                        </>
+                      )}
+                    </Message>
+                  }
+                />
+              ),
               upcoming: (
                 <>
                   <UpcomingList events={upcoming} today={today} resetKey={filterKey} />

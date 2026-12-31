@@ -195,6 +195,8 @@
 // room for the arrows of the first month. Two classes, so the shared .tabs-list rule further down can't remove it
 .event-tabs__list.tabs-list {
   margin-block-end: var(--space-s);
+  // three tabs with Favourites, on one line even on a narrow phone
+  flex-wrap: nowrap;
 }
 
 .event-tabs__tab.tab {
@@ -234,6 +236,25 @@
 
 .event-tabs__count {
   font-weight: 400;
+}
+
+// three tabs on a narrow phone
+@include breakpoint(m, 'max') {
+  .event-tabs__tab.tab:first-child:nth-last-child(3),
+  .event-tabs__tab.tab:first-child:nth-last-child(3) ~ .event-tabs__tab {
+    padding-inline: var(--space-3xs);
+    font-size: var(--font-size-fine);
+  }
+}
+
+.favourite-note {
+  margin: 0;
+  color: var(--text-muted-color);
+  font-size: var(--font-size-fine);
+}
+
+.favourite-finished {
+  inline-size: 100%;
 }
 
 .event-tabs__panel.tab-panel {

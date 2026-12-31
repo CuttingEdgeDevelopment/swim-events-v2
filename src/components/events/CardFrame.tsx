@@ -80,6 +80,7 @@ export function CardFrame({
   level,
   countdown,
   actions,
+  idPrefix = '',
 }: {
   event: ListEvent
   today: CalendarDate
@@ -89,12 +90,14 @@ export function CardFrame({
   /** Shown instead of the number at the top left. */
   countdown?: ComponentChildren
   actions: ComponentChildren
+  /** Keeps the ids apart where an event is in the page twice (the Favourites tab). */
+  idPrefix?: string
 }) {
   const [open, setOpen] = useState(false)
   const code = parseLocation(event)?.code
   const expandable = hasDetails(event)
   const Heading = level ?? (mode === 'list' ? 'h4' : 'h3')
-  const detailsId = `event-details-${event.id}`
+  const detailsId = `${idPrefix}event-details-${event.id}`
   const classes = [
     'ev-card',
     mode !== 'list' && 'ev-card--featured',
@@ -105,7 +108,7 @@ export function CardFrame({
   return (
     <li
       class={classes.filter(Boolean).join(' ')}
-      id={`event-${event.id}`}
+      id={`${idPrefix}event-${event.id}`}
       data-event-id={event.id}
       data-event-name={event.name}
     >

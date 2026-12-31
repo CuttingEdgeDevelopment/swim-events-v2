@@ -16,7 +16,7 @@ import { rangeText } from './format'
 import { COUNTRIES } from '../../lib/countries'
 import type { ListEvent } from './types'
 
-export type Tab = 'upcoming' | 'past'
+export type Tab = 'upcoming' | 'past' | 'favourites'
 
 /** Chips beyond this many hide behind "More countries" on small screens. */
 export const VISIBLE_CHIPS = 8
@@ -96,7 +96,11 @@ export function shownAbove(
  */
 export function countryChips(events: ListEvent[], filters: EventFilters, today: CalendarDate, tab: Tab) {
   const unlessCountry = events.filter((event) => matchesFilters(event, { ...filters, countries: [] }, today))
-  const inTab = unlessCountry.filter((event) => (kindOf(event, today) === 'past') === (tab === 'past'))
+  // the Favourites tab is given the favourites alone, and lists past ones too
+  const inTab =
+    tab === 'favourites'
+      ? unlessCountry
+      : unlessCountry.filter((event) => (kindOf(event, today) === 'past') === (tab === 'past'))
   const countries = eventCountries(inTab)
   for (const code of filters.countries) {
     if (!countries.some((country) => country.code === code)) {
