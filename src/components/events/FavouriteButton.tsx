@@ -16,7 +16,6 @@ export function FavouriteButton({ event, today }: { event: ListEvent; today: Cal
     <button
       type="button"
       class="favourite"
-      title="Favourite"
       aria-pressed={on}
       onClick={(click) => {
         // on the Favourites tab the card goes with its heart: focus moves to the tab, not to nowhere
