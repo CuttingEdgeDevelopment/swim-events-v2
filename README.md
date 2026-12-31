@@ -21,6 +21,9 @@ lives in [CuttingEdgeDevelopment/swim-events](https://github.com/CuttingEdgeDeve
   [add-to-calendar-button](https://github.com/add2cal/add-to-calendar-button).
 - **Share:** opens the device's share sheet, or a menu with Copy link, WhatsApp and Email. The message names the event,
   place, dates and days to go on separate lines, with a calendar call to action, and links to `/#event-123`.
+- **Install as an app:** the site has a web app manifest (`public/site.webmanifest`). The About page explains how to
+  add it on each device, and phones see a bar on the home page that offers it (`src/components/InstallBar.astro`;
+  closed, it stays away for 7 days, 14 on iPhone, see `src/lib/install.ts`).
 - **Submit an event:** organisers sign in with a one-time code sent by email (no password), submit competitions and see
   their status on the Account page.
 - **About, Privacy and Terms** pages, light and dark mode, and accessible keyboard and screen reader support throughout.

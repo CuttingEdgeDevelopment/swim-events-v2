@@ -1,6 +1,8 @@
 ---
 import LegalLayout from '@layouts/LegalLayout.astro'
 import { Image } from 'astro:assets'
+import GetApp from '@components/GetApp.astro'
+import InstallState from '@components/InstallState.astro'
 import { Link } from 'accessible-astro-components'
 import portrait from '@assets/img/nicolas-messer.jpg'
 
@@ -18,6 +20,7 @@ const refreshedLabel = new Intl.DateTimeFormat('en-GB', {
   title="About"
   description="Swim Events Calendar is part of ProSwimWorkouts: who runs it and how events get listed."
 >
+  <InstallState slot="head" />
   <p>
     Swim Events Calendar lists swimming competitions in Switzerland and abroad, with a countdown to each one, so
     swimmers, coaches and parents can see at a glance what's coming up.
@@ -53,6 +56,8 @@ const refreshedLabel = new Intl.DateTimeFormat('en-GB', {
     refreshed on <time datetime={refreshed}>{refreshedLabel}</time>); the events on the website itself are always up to
     date.
   </p>
+
+  <GetApp />
 
   <section class="about__contact" aria-labelledby="contact-heading">
     <h2 id="contact-heading">Contact</h2>

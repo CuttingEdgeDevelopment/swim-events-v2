@@ -1,0 +1,108 @@
+---
+/** "Get the app" on the About page: how to install on each kind of device, shown on every screen size. */
+---
+
+<section class="get-app" id="get-app" aria-labelledby="get-app-heading">
+  <div class="get-app__head">
+    <img src="/icons/icon-192.png" alt="" width="56" height="56" loading="lazy" />
+    <h2 id="get-app-heading">Get the app</h2>
+  </div>
+  <p>Swim Events on your home screen, in its own window. No app store needed.</p>
+  <ul class="get-app__ways">
+    <li>
+      <h3>iPhone and iPad</h3>
+      <p>Tap Share, then “Add to Home Screen”.</p>
+    </li>
+    <li>
+      <h3>Android</h3>
+      <p>Open the browser menu, then “Add to Home screen” or “Install app”.</p>
+      <button type="button" class="get-app__install" data-for="android" hidden>Install app</button>
+    </li>
+    <li>
+      <h3>Computer</h3>
+      <p>Chrome and Edge: the install icon in the address bar. Safari on Mac: File, then “Add to Dock”.</p>
+      <button type="button" class="get-app__install" data-for="other" hidden>Install app</button>
+    </li>
+  </ul>
+</section>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.get-app__install')
+  // the button sits with the steps for this device, and only where the browser lets the page start the install
+  const update = () => {
+    for (const button of buttons) {
+      button.hidden = !window.swimInstall?.event || button.dataset.for !== document.documentElement.dataset.platform
+    }
+  }
+  window.addEventListener('swim-events:install', update)
+  update()
+  for (const button of buttons) button.addEventListener('click', () => void window.swimInstall?.prompt())
+</script>
+
+<style lang="scss">
+  .get-app {
+    margin-block-start: var(--space-xl);
+    border: 1px solid var(--featured-border);
+    border-radius: var(--radius-card);
+    background-color: var(--featured-bg);
+    padding: var(--space-m);
+    scroll-margin-block-start: 6rem;
+    color: var(--featured-text);
+
+    h2,
+    h3,
+    p {
+      margin: 0;
+      color: inherit;
+    }
+
+    > p {
+      margin-block-start: var(--space-xs);
+    }
+  }
+
+  .get-app__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+
+    img {
+      border: 1px solid var(--featured-ring);
+      border-radius: var(--radius-small);
+    }
+  }
+
+  .get-app .get-app__ways {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--space-2xs);
+    margin: var(--space-s) 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      margin: 0;
+      border-radius: var(--radius-small);
+      background-color: var(--featured-wash);
+      padding: var(--space-xs);
+      font-size: var(--font-size-small);
+    }
+
+    h3 {
+      font-size: var(--font-size-small);
+    }
+  }
+
+  .get-app__install {
+    cursor: pointer;
+    margin-block-start: var(--space-2xs);
+    border: 1px solid #fff;
+    border-radius: var(--radius-pill);
+    background-color: #fff;
+    padding-inline: var(--space-s);
+    min-block-size: 44px;
+    color: var(--featured-ink);
+    font: inherit;
+    font-weight: 700;
+  }
+</style>

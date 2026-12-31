@@ -78,6 +78,10 @@ const siteJsonLd = jsonLd(siteData((themeConfig.socials ?? []).map((social) => s
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
+    <!-- installing as an app -->
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="apple-mobile-web-app-title" content="Swim Events" />
+
     <!-- theme colors from config -->
     <style
       define:vars={{
@@ -131,6 +135,7 @@ const siteJsonLd = jsonLd(siteData((themeConfig.socials ?? []).map((social) => s
     <SimpleAnalyticsEvents />
   </head>
   <body>
+    <slot name="top" />
     <Header />
     <main id="main-content">
       <slot />
