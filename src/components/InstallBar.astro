@@ -1,0 +1,118 @@
+---
+/**
+ * The bar above the header that offers the app, on phones only. InstallState.astro decides whether it is
+ * due. "Install" shows where the browser lets the page start it; elsewhere "How" leads to the steps.
+ */
+---
+
+<aside class="app-bar" aria-label="Swim Events app">
+  <button type="button" class="app-bar__close" aria-label="Close">
+    <span aria-hidden="true">×</span>
+  </button>
+  <img src="/icons/icon-192.png" alt="" width="40" height="40" loading="lazy" />
+  <p class="app-bar__text">
+    <strong>Swim Events app</strong>
+    Add it to your home screen.
+  </p>
+  <a class="app-bar__action" href="/about#get-app">How<span class="sr-only"> to install the app</span></a>
+  <button type="button" class="app-bar__action app-bar__install" hidden>
+    Install<span class="sr-only"> the app</span>
+  </button>
+</aside>
+
+<script>
+  const bar = document.querySelector<HTMLElement>('.app-bar')!
+  const how = bar.querySelector<HTMLAnchorElement>('a.app-bar__action')!
+  const button = bar.querySelector<HTMLButtonElement>('.app-bar__install')!
+  const root = document.documentElement
+
+  const update = () => {
+    button.hidden = !window.swimInstall?.event
+    how.hidden = !button.hidden
+  }
+  window.addEventListener('swim-events:install', update)
+  update()
+
+  button.addEventListener('click', () => void window.swimInstall?.prompt())
+  how.addEventListener('click', () => window.swimInstall?.close())
+  bar.querySelector('.app-bar__close')!.addEventListener('click', () => {
+    window.swimInstall?.close()
+    // focus must not be lost with the button: to the page's content
+    const main = document.getElementById('main-content')!
+    main.setAttribute('tabindex', '-1')
+    main.focus({ preventScroll: true })
+    root.removeAttribute('data-app-bar')
+  })
+</script>
+
+<style lang="scss" is:global>
+  .app-bar {
+    display: none;
+  }
+
+  // phones only: a narrow window on a computer is not one
+  @media (max-width: 767.98px) and (pointer: coarse) {
+    html[data-app-bar] .app-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      border-block-end: 1px solid var(--featured-border);
+      background-color: var(--featured-bg);
+      padding: var(--space-2xs) var(--space-xs) var(--space-2xs) var(--space-3xs);
+      color: var(--featured-text);
+      font-size: var(--font-size-fine);
+      line-height: 1.35;
+    }
+  }
+
+  .app-bar img {
+    border: 1px solid var(--featured-ring);
+    border-radius: var(--radius-small);
+  }
+
+  .app-bar__text {
+    flex: 1;
+    margin: 0;
+
+    strong {
+      display: block;
+      font-size: var(--font-size-small);
+    }
+  }
+
+  .app-bar__close {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    color: inherit;
+    font-size: var(--font-size-icon);
+  }
+
+  .app-bar__action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border: 1px solid #fff;
+    border-radius: var(--radius-pill);
+    background-color: #fff;
+    padding-inline: var(--space-s);
+    min-inline-size: 5.5rem;
+    min-block-size: 44px;
+    color: var(--featured-ink);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+
+    &[hidden] {
+      display: none;
+    }
+
+    &:hover {
+      color: var(--featured-ink);
+    }
+  }
+</style>

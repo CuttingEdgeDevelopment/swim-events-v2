@@ -1,6 +1,8 @@
 ---
 import DefaultLayout from '@layouts/DefaultLayout.astro'
 import ShareMenu from '@components/ShareMenu.astro'
+import InstallBar from '@components/InstallBar.astro'
+import InstallState from '@components/InstallState.astro'
 import { EventBrowser } from '@components/events/EventBrowser'
 import { toListEvent } from '@components/events/types'
 import { Notification } from 'accessible-astro-components'
@@ -30,6 +32,8 @@ const eventsJsonLd = jsonLd(eventsData(events, isoDate(today)))
   description="Find and share your next swimming event with a live countdown: competitions and more worldwide, from local swim meets to world championships."
   useTitleTemplate={false}
 >
+  <InstallState slot="head" />
+  <InstallBar slot="top" />
   <script slot="head" is:inline type="application/ld+json" set:html={eventsJsonLd} />
   <section class="all-events">
     <div class="container">

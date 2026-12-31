@@ -1,0 +1,59 @@
+---
+/**
+ * Runs in the <head> of the pages that offer the app (home and About). Before the first paint it marks
+ * `<html data-app-bar>` when the home page's bar is due, so the page does not jump, and it keeps the
+ * browser's install prompt for our own buttons: `window.swimInstall`, announced with `swim-events:install`.
+ */
+import { appBarDue, BAR_CLOSED_KEY, INSTALLED_KEY } from '../lib/install'
+
+const script = `(() => {
+  const appBarDue = ${appBarDue.toString()}
+  const read = (key) => { try { return localStorage.getItem(key) } catch { return null } }
+  const write = (key, value) => {
+    try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, value) } catch {}
+  }
+  const root = document.documentElement
+  const agent = navigator.userAgent
+  const ios = /iPhone|iPad|iPod/.test(agent) || (agent.includes('Macintosh') && navigator.maxTouchPoints > 1)
+  root.dataset.platform = ios ? 'ios' : /Android/.test(agent) ? 'android' : 'other'
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true
+  const due = appBarDue({
+    standalone, ios, now: Date.now(),
+    installed: read(${JSON.stringify(INSTALLED_KEY)}) === '1',
+    closedAt: read(${JSON.stringify(BAR_CLOSED_KEY)}),
+  })
+  root.toggleAttribute('data-app-bar', due)
+
+  const install = (window.swimInstall = {
+    event: null,
+    close() {
+      write(${JSON.stringify(BAR_CLOSED_KEY)}, String(Date.now()))
+    },
+    async prompt() {
+      const event = install.event
+      if (!event) return
+      // a prompt can be used once
+      install.event = null
+      await event.prompt()
+      await event.userChoice
+      changed()
+    },
+  })
+  const changed = () => window.dispatchEvent(new Event('swim-events:install'))
+  window.addEventListener('beforeinstallprompt', (event) => {
+    event.preventDefault()
+    install.event = event
+    // the browser only offers this when the app is not installed (any more)
+    write(${JSON.stringify(INSTALLED_KEY)}, null)
+    changed()
+  })
+  window.addEventListener('appinstalled', () => {
+    install.event = null
+    write(${JSON.stringify(INSTALLED_KEY)}, '1')
+    root.removeAttribute('data-app-bar')
+    changed()
+  })
+})()`
+---
+
+<script is:inline set:html={script} />
