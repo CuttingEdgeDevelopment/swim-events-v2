@@ -91,14 +91,28 @@ async function page(event, url) {
   return Promise.race([network.catch(offline), late])
 }
 
+/** Another size of a picture that comes in several: /_astro/<name>.<hash>_<size>.webp */
+async function otherSize(cache, pathname) {
+  const picture = /^(\/_astro\/.+?\.[^._]+_)[^/]*\.(webp|avif|jpe?g|png)$/.exec(pathname)
+  if (!picture) return undefined
+  const other = (await cache.keys()).find((request) => new URL(request.url).pathname.startsWith(picture[1]))
+  return other && cache.match(other, { ignoreVary: true })
+}
+
 async function ownFile(request) {
   const cache = await caches.open(CACHE)
   // ignoreVary: saved without the page's headers, asked for with them
   const saved = await cache.match(request, { ignoreVary: true })
   if (saved) return saved
-  const response = await fetch(request)
-  if (response.ok) await cache.put(request, response.clone())
-  return response
+  try {
+    const response = await fetch(request)
+    if (response.ok) await cache.put(request, response.clone())
+    return response
+  } catch (error) {
+    const other = await otherSize(cache, new URL(request.url).pathname)
+    if (other) return other
+    throw error
+  }
 }
 
 self.addEventListener('fetch', (event) => {

@@ -120,6 +120,28 @@ try {
     await page.getByRole('heading', { level: 1, name: new RegExp(heading, 'i') }).waitFor()
   }
   step('offline, About and the legal pages show without having been opened')
+  await page.goto(`${base}/about`)
+  const pictures = await page
+    .locator('main img')
+    .evaluateAll((images) =>
+      Promise.all(
+        images.map(async (image) => {
+          image.loading = 'eager'
+          await image.decode().catch(() => {})
+          return image.naturalWidth
+        }),
+      ),
+    )
+  assert.ok(pictures.length >= 2 && pictures.every((width) => width > 0), 'every picture on About shows')
+  // a sharper screen asks for a size that isn't saved, and gets the saved one
+  const largest = await page.evaluate(async () => {
+    const image = document.querySelector('main img[srcset]')
+    const path = image.srcset.split(',').at(-1).trim().split(' ')[0]
+    const response = await fetch(path)
+    return { ok: response.ok, saved: !!(await caches.match(path, { ignoreVary: true })) }
+  })
+  assert.deepEqual(largest, { ok: true, saved: false })
+  step('offline, the pictures on About show')
 
   for (const path of ['/events/999999/never-opened', '/submit', '/account']) {
     await page.goto(base + path)

@@ -33,6 +33,24 @@ export async function pageAssets(html: string, read: (path: string) => Promise<s
   return [...found].sort()
 }
 
+/** The width saved of a picture that comes in several: sharp enough, without the large ones. */
+const PICTURE_WIDTH = 960
+
+/** One size of each picture on the pages; the service worker answers for the other sizes with it. */
+export function pagePictures(html: string): string[] {
+  const found = [...html.matchAll(/srcset="([^"]+)"/g)].flatMap(([, srcset]) => {
+    const sizes = srcset
+      .split(',')
+      .map((candidate) => candidate.trim().split(/\s+/))
+      .filter(([path]) => path.startsWith('/_astro/'))
+      .map(([path, width]) => ({ path, width: parseInt(width ?? '', 10) || 0 }))
+      .sort((a, b) => a.width - b.width)
+    const size = sizes.findLast((one) => one.width <= PICTURE_WIDTH) ?? sizes[0]
+    return size ? [size.path] : []
+  })
+  return [...new Set(found)].sort()
+}
+
 export default function serviceWorker(): AstroIntegration {
   return {
     name: 'service-worker',
@@ -54,10 +72,11 @@ export default function serviceWorker(): AstroIntegration {
         const assets = await pageAssets(`${html}\n${eventHtml}`, read)
         const styles = await Promise.all(assets.filter((path) => path.endsWith('.css')).map(read))
         const fonts = [...new Set([html, ...styles].join('\n').match(FONTS) ?? [])].sort()
-        const precache = [...PAGES, ...assets, ...fonts, ...FILES]
+        const pictures = pagePictures(html)
+        const precache = [...PAGES, ...assets, ...pictures, ...fonts, ...FILES]
         // the flags on the home page, which change with the events and so are not part of the version
         const extras = [...new Set(html.match(/\/flags\/[A-Za-z0-9-]+\.svg/g) ?? [])].sort()
-        for (const path of [...assets, ...fonts, ...FILES, ...extras]) await access(join(dist, path))
+        for (const path of [...assets, ...pictures, ...fonts, ...FILES, ...extras]) await access(join(dist, path))
 
         const template = await source('sw.js')
         const hash = createHash('sha256').update(template + precache.join('\n'))
