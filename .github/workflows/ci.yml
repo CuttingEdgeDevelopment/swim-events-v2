@@ -58,6 +58,11 @@ jobs:
         # Reads dist/ from the build above, so it needs no Supabase variables of its own.
         run: npm run test:a11y
 
+      - name: Offline test
+        # Opens the built site in Chromium, cuts the connection, and checks what still shows and that a new
+        # release replaces the saved copy (scripts/offline-test.mjs).
+        run: npm run test:offline
+
       - name: Size check
         # Fails when the JavaScript a page loads passes 150 KB (gzip) or its HTML passes 100 KB (gzip, on a build
         # with 1000 sample events); see scripts/check-size.mjs. It makes that second build itself, so it needs no

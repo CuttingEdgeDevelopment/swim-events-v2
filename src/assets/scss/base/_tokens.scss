@@ -41,6 +41,11 @@
   --badge-info-bg: light-dark(#e5f0fb, #0f2a45);
   --badge-info-text: light-dark(#0b4f94, #b3dcff);
 
+  // the offline bar
+  --offline-bg: light-dark(#fdf1d6, #3a2b08);
+  --offline-border: light-dark(#d9a93a, #8a6a1f);
+  --offline-text: light-dark(#4a3500, #ffe2a3);
+
   // loading and disabled
   --placeholder-color: light-dark(#e3e9ef, #1c3047);
   --disabled-bg: light-dark(#eef2f6, #16283b);

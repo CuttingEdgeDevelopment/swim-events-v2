@@ -1,0 +1,25 @@
+---
+import DefaultLayout from '@layouts/DefaultLayout.astro'
+
+/** Shown by the service worker (src/sw/sw.js) in place of a page that isn't saved on the device. */
+---
+
+<DefaultLayout title="Offline" noindex>
+  <div class="container offline-page">
+    <div class="state-card">
+      <h1>You’re offline.</h1>
+      <p>This page isn’t saved on your device yet.</p>
+      <a class="button button--secondary" href="/">Back to the list</a>
+    </div>
+  </div>
+</DefaultLayout>
+
+<style lang="scss">
+  .offline-page {
+    margin-block: var(--space-xl);
+
+    h1 {
+      font-size: var(--font-size-section);
+    }
+  }
+</style>
