@@ -22,7 +22,7 @@ export function EventButtons({ event, today, path }: { event: ListEvent; today: 
       <div class="event-actions">
         <AddToCalendar event={event} labelled path={path} />
         <ShareButton event={event} today={today} path={path} />
-        <FavouriteButton event={event} today={today} labelled />
+        <FavouriteButton event={event} today={today} />
       </div>
     </div>
   )

@@ -69,7 +69,7 @@ function defineHolder() {
 /**
  * An "Add to calendar" button (add-to-calendar-button web component) for an all-day event. Screen readers
  * hear "Add to calendar: <event name>", so every button has its own name. The component's script is fetched in
- * the browser and fills the button. `labelled` keeps the text on phones too (the event's own page has room for it).
+ * the browser and fills the button. `labelled` shows the text beside the icon (the event's own page has room for it).
  */
 export function AddToCalendar({
   event,
@@ -93,20 +93,16 @@ export function AddToCalendar({
     defineHolder()
     calendarScript ??= import('add-to-calendar-button')
 
-    // Phones show only the calendar icon, tablets and up the icon and "Add to calendar"
-    const phone = window.matchMedia('(max-width: 767.98px)')
-    const sync = () => element.firstElementChild?.toggleAttribute('hide-text-label-button', !labelled && phone.matches)
     element.make = () => {
       const button = document.createElement('add-to-calendar-button')
       for (const [name, value] of Object.entries(buttonAttributes(event, pageUrl))) button.setAttribute(name, value)
+      // on a card only the calendar icon shows, so the actions share a line with "More details"
+      button.toggleAttribute('hide-text-label-button', !labelled)
       element.replaceChildren(button)
-      sync()
     }
     element.make()
     element.made = true
-    phone.addEventListener('change', sync)
     return () => {
-      phone.removeEventListener('change', sync)
       element.made = false
       element.replaceChildren()
     }
