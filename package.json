@@ -69,7 +69,7 @@
     "add-to-calendar-button": "3.7.0",
     "astro-seo": "^1.1.0",
     "preact": "^11.3.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.1.2"
   },
   "engines": {
     "node": ">=24.19.0",
